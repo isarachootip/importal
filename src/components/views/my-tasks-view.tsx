@@ -5,12 +5,12 @@ import React, { useMemo } from "react";
 import { useTracker } from "@/components/context/tracker-context";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { SlaChip, StatusPill } from "@/components/ui/status-badges";
-import { DESIGNER_NAMES, IMPORTER_NAMES, sdeptLabel, SUB_MAP } from "@/lib/domain/aw-constants";
+import { sdeptLabel, SUB_MAP } from "@/lib/domain/aw-constants";
 import { curStatus, curSub, dayInStage, isOverdue, jobPattern, slaOf } from "@/lib/domain/sla-engine";
 import { fmtThaiDate } from "@/lib/domain/working-days";
 
 export function MyTasksView() {
-  const { jobs, session, today, holidaySet, drafts, tasksFilter, setTasksFilter } = useTracker();
+  const { jobs, session, today, holidaySet, drafts, tasksFilter, setTasksFilter, importerOptions, designerOptions } = useTracker();
 
   const allMyTasks = useMemo(
     () => jobs.filter((j) => SUB_MAP[curSub(j)].roles.includes(session.role)),
@@ -64,7 +64,7 @@ export function MyTasksView() {
           <SearchableSelect
             ariaLabel="Import Name"
             value={tasksFilter.importer}
-            options={IMPORTER_NAMES}
+            options={importerOptions}
             allLabel="ทั้งหมด"
             onChange={(v) => setTasksFilter((prev) => ({ ...prev, importer: v }))}
           />
@@ -74,7 +74,7 @@ export function MyTasksView() {
           <SearchableSelect
             ariaLabel="Designer's Name"
             value={tasksFilter.designer}
-            options={DESIGNER_NAMES}
+            options={designerOptions}
             allLabel="ทั้งหมด"
             onChange={(v) => setTasksFilter((prev) => ({ ...prev, designer: v }))}
           />

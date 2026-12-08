@@ -3,12 +3,12 @@
 import React, { useMemo } from "react";
 import { useTracker } from "@/components/context/tracker-context";
 import { SearchableSelect } from "@/components/ui/searchable-select";
-import { BRANDS, DESIGNER_NAMES, IMPORTER_NAMES, sdeptLabel } from "@/lib/domain/aw-constants";
+import { BRANDS, sdeptLabel } from "@/lib/domain/aw-constants";
 import type { DesignerDashboardData } from "@/lib/domain/dashboard-designer";
 import { KpiCard, PctBar, pctText, SectionHeading } from "./dash-shared";
 
 export function DashDesignerPart1({ data }: { data: DesignerDashboardData }) {
-  const { jobs, dash2Filter, setDash2Filter } = useTracker();
+  const { jobs, dash2Filter, setDash2Filter, importerOptions, designerOptions } = useTracker();
 
   const sdAll = useMemo(() => {
     const codes = [...new Set(jobs.flatMap((j) => j.sdepts))].sort((a, b) => a - b);
@@ -61,11 +61,11 @@ export function DashDesignerPart1({ data }: { data: DesignerDashboardData }) {
         </label>
         <label className="fl">
           Designer
-          <SearchableSelect ariaLabel="Designer ส่วนที่ 2" value={dash2Filter.designer} options={DESIGNER_NAMES} allLabel="ทั้งหมด" onChange={(v) => setDash2Filter((p) => ({ ...p, designer: v }))} />
+          <SearchableSelect ariaLabel="Designer ส่วนที่ 2" value={dash2Filter.designer} options={designerOptions} allLabel="ทั้งหมด" onChange={(v) => setDash2Filter((p) => ({ ...p, designer: v }))} />
         </label>
         <label className="fl">
           Import
-          <SearchableSelect ariaLabel="Import ส่วนที่ 2" value={dash2Filter.importer} options={IMPORTER_NAMES} allLabel="ทั้งหมด" onChange={(v) => setDash2Filter((p) => ({ ...p, importer: v }))} />
+          <SearchableSelect ariaLabel="Import ส่วนที่ 2" value={dash2Filter.importer} options={importerOptions} allLabel="ทั้งหมด" onChange={(v) => setDash2Filter((p) => ({ ...p, importer: v }))} />
         </label>
         <label className="fl">
           House Brand

@@ -13,7 +13,13 @@ export interface StaffClientEntry {
   jobTitle: string;
   role: string;
   orgLevel: string;
+  groupName?: string | null;
+  teamName?: string | null;
+  teamColor?: string | null;
+  isTeamLead: boolean;
+  productGroup?: string | null;
   sdeptCodes: number[];
+  isActive: boolean;
 }
 
 export interface GlobalFilterState {
@@ -58,6 +64,8 @@ export interface MailModalState {
 
 export interface TrackerContextValue extends BootstrapPayload {
   holidaySet: ReadonlySet<string>;
+  importerOptions: string[];
+  designerOptions: string[];
   filter: GlobalFilterState;
   setFilter: React.Dispatch<React.SetStateAction<GlobalFilterState>>;
   resetFilter: () => void;
@@ -86,5 +94,6 @@ export interface TrackerContextValue extends BootstrapPayload {
   updateHolidaysRemote: (dates: string[], resetDefault?: boolean) => Promise<void>;
   saveReviewRemote: (key: string, st: string, note: string) => Promise<void>;
   updateNotifModeRemote: (eventKey: string, mode: NotifMode) => Promise<void>;
+  refreshStaffRemote: () => Promise<void>;
   resetDemoRemote: () => Promise<void>;
 }

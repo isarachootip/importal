@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useMemo } from "react";
+import { useTracker } from "@/components/context/tracker-context";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import {
   BRANDS,
   BU_LIST,
-  DESIGNER_NAMES,
   LICENSE_LIST,
   OTHER_SUPPLIER,
   PACKAGES,
@@ -32,6 +32,7 @@ export function JobFormFields({
   today: string;
   onChange: React.Dispatch<React.SetStateAction<JobFormValues>>;
 }) {
+  const { designerOptions } = useTracker();
   const sdeptOpts = useMemo(
     () => SDEPT_MASTER.map((s): [number, string] => [s.code, `${s.code} ${s.name} (${s.vpGroup})`]),
     []
@@ -106,7 +107,7 @@ export function JobFormFields({
 
       <label className="fld">
         Designer
-        <SearchableSelect ariaLabel="Designer" value={values.designer} options={DESIGNER_NAMES} onChange={(val) => onChange((p) => ({ ...p, designer: val }))} />
+        <SearchableSelect ariaLabel="Designer" value={values.designer} options={designerOptions} onChange={(val) => onChange((p) => ({ ...p, designer: val }))} />
         <small>ทีมออกแบบยืนยันอีกครั้งตอนตรวจข้อมูล</small>
       </label>
 

@@ -1,5 +1,6 @@
 export type TrackerRoleKey = "import" | "mdsg" | "evp" | "designer" | "photographer" | "mgmt";
 export type OrgLevelCode = "DIV" | "DM" | "GM" | "VP" | "EVP" | "TEAM";
+export type ImportTeamColor = "blue" | "orange" | "green";
 
 export interface StaffMemberDef {
   email: string;
@@ -10,8 +11,18 @@ export interface StaffMemberDef {
   role: TrackerRoleKey;
   orgLevel: OrgLevelCode;
   groupName?: string;
+  teamName?: string;
+  teamColor?: ImportTeamColor;
+  isTeamLead?: boolean;
+  productGroup?: string;
   sdeptCodes: number[];
 }
+
+export const IMPORT_TEAMS = [
+  { name: "ทีมคุณหมู (Construction & Home Solution)", color: "blue" as const },
+  { name: "ทีมคุณกิ่ง (Household & Lifestyle)", color: "orange" as const },
+  { name: "ทีมคุณเก๋ (Home Fur, Gardening & Hardware)", color: "green" as const },
+] as const;
 
 export interface SdeptDef {
   code: number;
@@ -28,38 +39,37 @@ export const DESIGNER_STAFF: StaffMemberDef[] = [
   { email: "thteedsanu@chg.co.th", fullName: "Teedsanu Thapanamahakun", displayName: "คุณเบนซ์ (Teedsanu)", nickname: "คุณเบนซ์", jobTitle: "Packaging Designer", role: "designer", orgLevel: "DM", sdeptCodes: [] },
 ];
 
+const T1 = IMPORT_TEAMS[0].name;
+const T2 = IMPORT_TEAMS[1].name;
+const T3 = IMPORT_TEAMS[2].name;
+
 export const IMPORT_STAFF: StaffMemberDef[] = [
-  { email: "ChThiranun@chg.co.th", fullName: "Thiranun Chiammanchit", displayName: "คุณหมู", nickname: "คุณหมู", jobTitle: "Global Sourcing Sr.Manager (Construction and Home Solution)", role: "import", orgLevel: "DIV", sdeptCodes: [] },
-  { email: "raamonwan@chg.co.th", fullName: "Amonwan Rakau", displayName: "คุณบีม", nickname: "คุณบีม", jobTitle: "Global Sourcing Team Leader (CE&Electrical)", role: "import", orgLevel: "DM", sdeptCodes: [] },
-  { email: "lenapapath@chg.co.th", fullName: "Napapath Lerdpakdeeporn", displayName: "คุณแคร์", nickname: "คุณแคร์", jobTitle: "Global Sourcing Team Leader (Bathware&Fitting)", role: "import", orgLevel: "DM", sdeptCodes: [] },
-  { email: "SoNatcha@chg.co.th", fullName: "Natcha Somsawang", displayName: "คุณเอิง", nickname: "คุณเอิง", jobTitle: "Global Sourcing Manager (Floor&Tile)", role: "import", orgLevel: "DIV", sdeptCodes: [] },
-  { email: "SaParanee@chg.co.th", fullName: "Paranee Sakthanachanon", displayName: "คุณแพรว", nickname: "คุณแพรว", jobTitle: "Global Sourcing Manager (Lighting)", role: "import", orgLevel: "DIV", sdeptCodes: [] },
-  { email: "koworrada@chg.co.th", fullName: "Worrada Kongsangbutr", displayName: "คุณองุ่น", nickname: "คุณองุ่น", jobTitle: "Global Sourcing Team Leader (Floor&Tile)", role: "import", orgLevel: "DM", sdeptCodes: [] },
-  { email: "tepatcharada@chg.co.th", fullName: "Patcharada Techajaruwit", displayName: "คุณพัชรดา (Patcharada)", nickname: "คุณพัชรดา", jobTitle: "Global Sourcing Manager (CE&Electrical)", role: "import", orgLevel: "DM", sdeptCodes: [] },
-  { email: "ViNaparat@chg.co.th", fullName: "Naparat Vichienprakarn", displayName: "คุณกิ่ง", nickname: "คุณกิ่ง", jobTitle: "Global Sourcing Sr.Manager (Household & Home Furnishing)", role: "import", orgLevel: "DIV", sdeptCodes: [] },
-  { email: "kaarnakorn@chg.co.th", fullName: "Arnakorn Kantubtim", displayName: "คุณใหม่", nickname: "คุณใหม่", jobTitle: "Global Sourcing Manager (Fashion & Beauty, Home Dec.)", role: "import", orgLevel: "DIV", sdeptCodes: [] },
-  { email: "ChuChidapha@chg.co.th", fullName: "Chidapha Chumsaeng", displayName: "คุณออย", nickname: "คุณออย", jobTitle: "Global Sourcing Team Leader (Home Dec., Toy, Sport)", role: "import", orgLevel: "DM", sdeptCodes: [] },
-  { email: "PoPattarapan@chg.co.th", fullName: "Pattarapan Potising", displayName: "คุณตาล", nickname: "คุณตาล", jobTitle: "Global Sourcing Manager (Houseware&Dining Ware)", role: "import", orgLevel: "DIV", sdeptCodes: [] },
-  { email: "RoPiyaorn@chg.co.th", fullName: "Piyaorn Rojkitpanyakul", displayName: "คุณเก๋ (Piyaorn)", nickname: "คุณเก๋", jobTitle: "Global Sourcing Manager (Toy, Sport, Office supplies)", role: "import", orgLevel: "DIV", sdeptCodes: [] },
-  { email: "BoSunisa@chg.co.th", fullName: "Sunisa Boriboon", displayName: "คุณตุ๊ก", nickname: "คุณตุ๊ก", jobTitle: "Global Sourcing Manager (Home Decorative & festive)", role: "import", orgLevel: "DIV", sdeptCodes: [] },
-  { email: "chwarumporn@chg.co.th", fullName: "Warumporn Chanchamchoi", displayName: "คุณหวานเย็น", nickname: "คุณหวานเย็น", jobTitle: "Global Sourcing Team Leader (Houseware & Dining ware)", role: "import", orgLevel: "DM", sdeptCodes: [] },
-  { email: "ChKawaree@chg.co.th", fullName: "Kawaree Chaloenlap", displayName: "คุณเก๋ (Kawaree)", nickname: "คุณเก๋", jobTitle: "Global Sourcing Sr.Manager (Home Fur, Gardening & Hardware)", role: "import", orgLevel: "DIV", sdeptCodes: [] },
-  { email: "TaKanitha@chg.co.th", fullName: "Kanitha Tangpongthiti", displayName: "คุณนิด", nickname: "คุณนิด", jobTitle: "Global Sourcing Manager (Tools)", role: "import", orgLevel: "DIV", sdeptCodes: [] },
-  { email: "chkusuma@chg.co.th", fullName: "Kusuma Chanthawong", displayName: "คุณปุ้มปุ้ย", nickname: "คุณปุ้มปุ้ย", jobTitle: "Global Sourcing Team Leader (Furniture&Garden)", role: "import", orgLevel: "DM", sdeptCodes: [] },
-  { email: "prnutsinee@chg.co.th", fullName: "Nutsinee Preechasanongkit", displayName: "คุณเฟิร์น", nickname: "คุณเฟิร์น", jobTitle: "Global Sourcing Team Leader (Hardware&Tools)", role: "import", orgLevel: "DM", sdeptCodes: [] },
-  { email: "SoPanrawee@chg.co.th", fullName: "Panrawee Songsuwan", displayName: "ชมพู่", nickname: "ชมพู่", jobTitle: "Global Sourcing Manager (Indoor Furniture)", role: "import", orgLevel: "DIV", sdeptCodes: [] },
-  { email: "pothanyarin@chg.co.th", fullName: "Thanyarin Pornjiratikarn", displayName: "คุณอาร์ต", nickname: "คุณอาร์ต", jobTitle: "Global Sourcing Manager (Building Material)", role: "import", orgLevel: "DIV", sdeptCodes: [] },
-  { email: "PiWaraporn@chg.co.th", fullName: "Waraporn Pitaktewa", displayName: "คุณแก้ว", nickname: "คุณแก้ว", jobTitle: "Global Sourcing Manager (Hardware)", role: "import", orgLevel: "DIV", sdeptCodes: [] },
-  { email: "imp.aom@chg.co.th", fullName: "Import Aom", displayName: "คุณอ้อม (Import)", nickname: "คุณอ้อม", jobTitle: "Global Sourcing Officer", role: "import", orgLevel: "DM", sdeptCodes: [] },
-  { email: "imp.maybe@chg.co.th", fullName: "Import Maybe", displayName: "คุณเมบี", nickname: "คุณเมบี", jobTitle: "Global Sourcing Officer", role: "import", orgLevel: "DM", sdeptCodes: [] },
-  { email: "imp.koy@chg.co.th", fullName: "Import Koy", displayName: "คุณก้อย", nickname: "คุณก้อย", jobTitle: "Global Sourcing Officer", role: "import", orgLevel: "DM", sdeptCodes: [] },
-  { email: "imp.ben@chg.co.th", fullName: "Import Ben", displayName: "คุณเบญ", nickname: "คุณเบญ", jobTitle: "Global Sourcing Officer", role: "import", orgLevel: "DM", sdeptCodes: [] },
-  { email: "imp.dear@chg.co.th", fullName: "Import Dear", displayName: "คุณเดียร์", nickname: "คุณเดียร์", jobTitle: "Global Sourcing Officer", role: "import", orgLevel: "DM", sdeptCodes: [] },
-  { email: "imp.may@chg.co.th", fullName: "Import May", displayName: "คุณเมย์", nickname: "คุณเมย์", jobTitle: "Global Sourcing Officer", role: "import", orgLevel: "DM", sdeptCodes: [] },
-  { email: "imp.arm@chg.co.th", fullName: "Import Arm", displayName: "อาร์ม", nickname: "อาร์ม", jobTitle: "Global Sourcing Officer", role: "import", orgLevel: "DM", sdeptCodes: [] },
-  { email: "imp.bart@chg.co.th", fullName: "Import Bart", displayName: "คุณบาร์ท", nickname: "คุณบาร์ท", jobTitle: "Global Sourcing Officer", role: "import", orgLevel: "DM", sdeptCodes: [] },
-  { email: "imp.baitong@chg.co.th", fullName: "Import Baitong", displayName: "คุณใบตอง", nickname: "คุณใบตอง", jobTitle: "Global Sourcing Officer", role: "import", orgLevel: "DM", sdeptCodes: [] },
-  { email: "dusit@chg.co.th", fullName: "Dusit", displayName: "คุณเบิ้ล", nickname: "คุณเบิ้ล", jobTitle: "Global Sourcing Sr.Manager", role: "import", orgLevel: "DIV", sdeptCodes: [] },
+  // Team 1 (Blue) — Head: คุณหมู
+  { email: "ChThiranun@chg.co.th", fullName: "Thiranun Chiammanchit", displayName: "คุณหมู", nickname: "คุณหมู", jobTitle: "Global Sourcing Sr.Manager", role: "import", orgLevel: "DIV", teamName: T1, teamColor: "blue", isTeamLead: true, productGroup: "Construction and Home Solution", sdeptCodes: [] },
+  { email: "raamonwan@chg.co.th", fullName: "Amonwan Rakau", displayName: "คุณบีม", nickname: "คุณบีม", jobTitle: "Global Sourcing Team Leader", role: "import", orgLevel: "DM", teamName: T1, teamColor: "blue", isTeamLead: false, productGroup: "CE&Electrical", sdeptCodes: [] },
+  { email: "lenapapath@chg.co.th", fullName: "Napapath Lerdpakdeeporn", displayName: "คุณแคร์", nickname: "คุณแคร์", jobTitle: "Global Sourcing Team Leader", role: "import", orgLevel: "DM", teamName: T1, teamColor: "blue", isTeamLead: false, productGroup: "Bathware&Fitting", sdeptCodes: [] },
+  { email: "SoNatcha@chg.co.th", fullName: "Natcha Somsawang", displayName: "คุณเอิง", nickname: "คุณเอิง", jobTitle: "Global Sourcing Manager", role: "import", orgLevel: "DIV", teamName: T1, teamColor: "blue", isTeamLead: false, productGroup: "Floor&Tile", sdeptCodes: [] },
+  { email: "SaParanee@chg.co.th", fullName: "Paranee Sakthanachanon", displayName: "คุณแพรว", nickname: "คุณแพรว", jobTitle: "Global Sourcing Manager", role: "import", orgLevel: "DIV", teamName: T1, teamColor: "blue", isTeamLead: false, productGroup: "Lighting", sdeptCodes: [] },
+  { email: "koworrada@chg.co.th", fullName: "Worrada Kongsangbutr", displayName: "คุณองุ่น", nickname: "คุณองุ่น", jobTitle: "Global Sourcing Team Leader", role: "import", orgLevel: "DM", teamName: T1, teamColor: "blue", isTeamLead: false, productGroup: "Floor&Tile", sdeptCodes: [] },
+  { email: "tepatcharada@chg.co.th", fullName: "Patcharada Techajaruwit", displayName: "คุณพัชรดา (Patcharada)", nickname: "คุณพัชรดา", jobTitle: "Global Sourcing Manager", role: "import", orgLevel: "DM", teamName: T1, teamColor: "blue", isTeamLead: false, productGroup: "CE&Electrical", sdeptCodes: [] },
+
+  // Team 2 (Orange) — Head: คุณกิ่ง
+  { email: "ViNaparat@chg.co.th", fullName: "Naparat Vichienprakarn", displayName: "คุณกิ่ง", nickname: "คุณกิ่ง", jobTitle: "Global Sourcing Sr.Manager", role: "import", orgLevel: "DIV", teamName: T2, teamColor: "orange", isTeamLead: true, productGroup: "Household & Home Furnishing, Fashion & Beauty, Sport, Toy, Office supp", sdeptCodes: [] },
+  { email: "kaarnakorn@chg.co.th", fullName: "Arnakorn Kantubtim", displayName: "คุณใหม่", nickname: "คุณใหม่", jobTitle: "Global Sourcing Manager", role: "import", orgLevel: "DIV", teamName: T2, teamColor: "orange", isTeamLead: false, productGroup: "Fashion & Beauty, Home Dec., Home chemical", sdeptCodes: [] },
+  { email: "ChuChidapha@chg.co.th", fullName: "Chidapha Chumsaeng", displayName: "คุณออย", nickname: "คุณออย", jobTitle: "Global Sourcing Team Leader", role: "import", orgLevel: "DM", teamName: T2, teamColor: "orange", isTeamLead: false, productGroup: "Home Dec., Fashion & Beauty, Toy, Sport, Office supplies & stationary", sdeptCodes: [] },
+  { email: "PoPattarapan@chg.co.th", fullName: "Pattarapan Potising", displayName: "คุณตาล", nickname: "คุณตาล", jobTitle: "Global Sourcing Manager", role: "import", orgLevel: "DIV", teamName: T2, teamColor: "orange", isTeamLead: false, productGroup: "Houseware&Dining Ware", sdeptCodes: [] },
+  { email: "RoPiyaorn@chg.co.th", fullName: "Piyaorn Rojkitpanyakul", displayName: "คุณเก๋ (Piyaorn)", nickname: "คุณเก๋", jobTitle: "Global Sourcing Manager", role: "import", orgLevel: "DIV", teamName: T2, teamColor: "orange", isTeamLead: false, productGroup: "Toy, Sport, Office supplies & stationary", sdeptCodes: [] },
+  { email: "BoSunisa@chg.co.th", fullName: "Sunisa Boriboon", displayName: "คุณตุ๊ก", nickname: "คุณตุ๊ก", jobTitle: "Global Sourcing Manager", role: "import", orgLevel: "DIV", teamName: T2, teamColor: "orange", isTeamLead: false, productGroup: "Home Decorative & festive product", sdeptCodes: [] },
+  { email: "chwarumporn@chg.co.th", fullName: "Warumporn Chanchamchoi", displayName: "คุณหวานเย็น", nickname: "คุณหวานเย็น", jobTitle: "Global Sourcing Team Leader", role: "import", orgLevel: "DM", teamName: T2, teamColor: "orange", isTeamLead: false, productGroup: "Houseware & Dining ware", sdeptCodes: [] },
+
+  // Team 3 (Green) — Head: คุณเก๋ (Kawaree)
+  { email: "ChKawaree@chg.co.th", fullName: "Kawaree Chaloenlap", displayName: "คุณเก๋ (Kawaree)", nickname: "คุณเก๋", jobTitle: "Global Sourcing Sr.Manager", role: "import", orgLevel: "DIV", teamName: T3, teamColor: "green", isTeamLead: true, productGroup: "Home Fur, Gardening and Hardware Product", sdeptCodes: [] },
+  { email: "TaKanitha@chg.co.th", fullName: "Kanitha Tangpongthiti", displayName: "คุณนิด", nickname: "คุณนิด", jobTitle: "Global Sourcing Manager", role: "import", orgLevel: "DIV", teamName: T3, teamColor: "green", isTeamLead: false, productGroup: "Tools", sdeptCodes: [] },
+  { email: "chkusuma@chg.co.th", fullName: "Kusuma Chanthawong", displayName: "คุณปุ้มปุ้ย", nickname: "คุณปุ้มปุ้ย", jobTitle: "Global Sourcing Team Leader", role: "import", orgLevel: "DM", teamName: T3, teamColor: "green", isTeamLead: false, productGroup: "Furniture&Garden", sdeptCodes: [] },
+  { email: "prnutsinee@chg.co.th", fullName: "Nutsinee Preechasanongkit", displayName: "คุณเฟิร์น", nickname: "คุณเฟิร์น", jobTitle: "Global Sourcing Team Leader", role: "import", orgLevel: "DM", teamName: T3, teamColor: "green", isTeamLead: false, productGroup: "Hardware&Tools", sdeptCodes: [] },
+  { email: "SoPanrawee@chg.co.th", fullName: "Panrawee Songsuwan", displayName: "ชมพู่", nickname: "ชมพู่", jobTitle: "Global Sourcing Manager", role: "import", orgLevel: "DIV", teamName: T3, teamColor: "green", isTeamLead: false, productGroup: "Indoor Furniture", sdeptCodes: [] },
+  { email: "pothanyarin@chg.co.th", fullName: "Thanyarin Pornjiratikarn", displayName: "คุณอาร์ต", nickname: "คุณอาร์ต", jobTitle: "Global Sourcing Manager", role: "import", orgLevel: "DIV", teamName: T3, teamColor: "green", isTeamLead: false, productGroup: "Building Material", sdeptCodes: [] },
+  { email: "PiWaraporn@chg.co.th", fullName: "Waraporn Pitaktewa", displayName: "คุณแก้ว", nickname: "คุณแก้ว", jobTitle: "Global Sourcing Manager", role: "import", orgLevel: "DIV", teamName: T3, teamColor: "green", isTeamLead: false, productGroup: "Hardware", sdeptCodes: [] },
 ];
 
 export const SPECIAL_STAFF: StaffMemberDef[] = [

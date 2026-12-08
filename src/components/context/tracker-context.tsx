@@ -2,6 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 import type { TrackerSession } from "@/lib/auth/types";
+import { DESIGNER_NAMES, IMPORTER_NAMES } from "@/lib/domain/aw-constants";
 import type { TrackerRoleKey } from "@/lib/domain/directory-import-design";
 import type { DraftData, JobRecord, OutboxMail } from "@/lib/domain/job-types";
 import type { NotifMode } from "@/lib/domain/rules-metadata";
@@ -125,6 +126,13 @@ export function TrackerProvider({ initial, children }: { initial: BootstrapPaylo
     });
   }, []);
 
+  const refreshStaffRemote = useCallback(async () => {
+    const res = await fetch("/api/users?includeInactive=false", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = (await res.json()) as { users?: BootstrapPayload["staff"] };
+    if (data.users) setState((prev) => ({ ...prev, staff: data.users! }));
+  }, []);
+
   const resetDemoRemote = useCallback(async () => {
     const res = await fetch("/api/demo/reset", { method: "POST" });
     if (res.ok) {
@@ -136,16 +144,24 @@ export function TrackerProvider({ initial, children }: { initial: BootstrapPaylo
   }, [refreshAll, showToast]);
 
   const holidaySet = useMemo(() => new Set(state.holidays), [state.holidays]);
+  const importerOptions = useMemo(() => {
+    const list = state.staff.filter((s) => s.isActive && s.role === "import").map((s) => s.displayName);
+    return list.length > 0 ? list : [...IMPORTER_NAMES];
+  }, [state.staff]);
+  const designerOptions = useMemo(() => {
+    const list = state.staff.filter((s) => s.isActive && s.role === "designer").map((s) => s.displayName);
+    return list.length > 0 ? list : [...DESIGNER_NAMES];
+  }, [state.staff]);
   const resetFilter = useCallback(() => setFilter({ ...DEFAULT_FILTER, year: state.today.slice(0, 4) }), [state.today]);
 
   return (
     <TrackerContext.Provider
       value={{
-        ...state, holidaySet, filter, setFilter, resetFilter, jobsTab, setJobsTab, jobsQuery, setJobsQuery,
+        ...state, holidaySet, importerOptions, designerOptions, filter, setFilter, resetFilter, jobsTab, setJobsTab, jobsQuery, setJobsQuery,
         tasksFilter, setTasksFilter, dash2Filter, setDash2Filter, showMailPopOnSend, setShowMailPopOnSend,
         mailPop, setMailPop, mailModal, setMailModal, cancelJobId, setCancelJobId, toast, showToast,
         switchSession, upsertJobState, saveDraftRemote, deleteDraftRemote, updateHolidaysRemote,
-        saveReviewRemote, updateNotifModeRemote, resetDemoRemote,
+        saveReviewRemote, updateNotifModeRemote, refreshStaffRemote, resetDemoRemote,
       }}
     >
       {children}

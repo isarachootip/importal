@@ -51,6 +51,10 @@ export async function seedDatabase(prisma: PrismaClient): Promise<void> {
         role: ROLE_ENUM_MAP[u.role],
         orgLevel: u.orgLevel as OrgLevel,
         groupName: u.groupName ?? null,
+        teamName: u.teamName ?? null,
+        teamColor: u.teamColor ?? null,
+        isTeamLead: u.isTeamLead ?? false,
+        productGroup: u.productGroup ?? null,
         sdeptCodes: u.sdeptCodes,
       },
       create: {
@@ -62,10 +66,20 @@ export async function seedDatabase(prisma: PrismaClient): Promise<void> {
         role: ROLE_ENUM_MAP[u.role],
         orgLevel: u.orgLevel as OrgLevel,
         groupName: u.groupName ?? null,
+        teamName: u.teamName ?? null,
+        teamColor: u.teamColor ?? null,
+        isTeamLead: u.isTeamLead ?? false,
+        productGroup: u.productGroup ?? null,
         sdeptCodes: u.sdeptCodes,
       },
     });
   }
+
+  // Deactivate legacy placeholder import accounts if previously seeded
+  await prisma.user.updateMany({
+    where: { email: { startsWith: "imp." } },
+    data: { isActive: false },
+  });
 
   const existingJobs = await prisma.packagingJob.count();
   if (existingJobs === 0) {

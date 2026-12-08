@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useTracker } from "@/components/context/tracker-context";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { SaveDraftButton } from "@/components/ui/status-badges";
-import { CHECK_ITEMS, DESIGNER_NAMES, type SubStatus } from "@/lib/domain/aw-constants";
+import { CHECK_ITEMS, type SubStatus } from "@/lib/domain/aw-constants";
 import type { DraftData, JobRecord } from "@/lib/domain/job-types";
 import { briefLabelTh, roundsCount } from "@/lib/domain/sla-engine";
 
@@ -26,6 +27,7 @@ export function ActionOpenAndDesignerForms({
   onSubmitSimple: (kind: "photo" | "more", note: string) => void;
   onSubmitDesignerFile: (kind: "draft" | "present" | "evpfix" | "final", linkUrl: string, files: File[], note: string) => void;
 }) {
+  const { designerOptions } = useTracker();
   const [note, setNote] = useState("");
   const [linkUrl, setLinkUrl] = useState("");
   const [files, setFiles] = useState<File[]>([]);
@@ -62,7 +64,7 @@ export function ActionOpenAndDesignerForms({
         </div>
         <label className="fld">
           Designer&apos;s name
-          <SearchableSelect ariaLabel="Designer's name" value={checkDesigner} options={DESIGNER_NAMES} onChange={setCheckDesigner} />
+          <SearchableSelect ariaLabel="Designer's name" value={checkDesigner} options={designerOptions} onChange={setCheckDesigner} />
         </label>
         <div className="check" style={{ fontWeight: 600 }}>
           <span>Available Photos from Factory</span>

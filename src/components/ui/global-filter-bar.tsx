@@ -2,12 +2,12 @@
 
 import React, { useMemo } from "react";
 import { useTracker } from "@/components/context/tracker-context";
-import { BRANDS, DESIGNER_NAMES, IMPORTER_NAMES, sdeptLabel } from "@/lib/domain/aw-constants";
+import { BRANDS, sdeptLabel } from "@/lib/domain/aw-constants";
 import { TH_MONTHS_FULL } from "@/lib/domain/working-days";
 import { SearchableSelect } from "./searchable-select";
 
 export function GlobalFilterBar() {
-  const { jobs, filter, setFilter, resetFilter } = useTracker();
+  const { jobs, filter, setFilter, resetFilter, importerOptions, designerOptions } = useTracker();
 
   const years = useMemo(() => [...new Set(jobs.map((j) => j.piDate.slice(0, 4)))].sort().reverse(), [jobs]);
   const sdepts = useMemo(() => {
@@ -56,7 +56,7 @@ export function GlobalFilterBar() {
         <SearchableSelect
           ariaLabel="Import Name"
           value={filter.importer}
-          options={IMPORTER_NAMES}
+          options={importerOptions}
           allLabel="ทั้งหมด"
           onChange={(v) => setFilter((prev) => ({ ...prev, importer: v }))}
         />
@@ -66,7 +66,7 @@ export function GlobalFilterBar() {
         <SearchableSelect
           ariaLabel="Designer's Name"
           value={filter.designer}
-          options={DESIGNER_NAMES}
+          options={designerOptions}
           allLabel="ทั้งหมด"
           onChange={(v) => setFilter((prev) => ({ ...prev, designer: v }))}
         />

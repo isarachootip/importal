@@ -4,6 +4,7 @@ import type { DraftData, OutboxMail } from "@/lib/domain/job-types";
 import { NOTIF_DEFS, type NotifMode } from "@/lib/domain/rules-metadata";
 import { HOL_DEFAULT, timeBangkokHm, todayBangkok } from "@/lib/domain/working-days";
 import { listAllJobs } from "./job-service";
+import { toStaffClientEntry } from "./user-service";
 
 export async function getBootstrapState(session: TrackerSession) {
   const [jobs, holRows, draftRows, reviewRows, notifRows, outboxRows, staffRows] = await Promise.all([
@@ -63,17 +64,7 @@ export async function getBootstrapState(session: TrackerSession) {
     smtpDelivered: m.smtpDelivered,
   }));
 
-  const staff = staffRows.map((u) => ({
-    id: u.id,
-    email: u.email,
-    fullName: u.fullName,
-    displayName: u.displayName,
-    nickname: u.nickname ?? u.displayName,
-    jobTitle: u.jobTitle ?? "",
-    role: u.role.toLowerCase(),
-    orgLevel: u.orgLevel,
-    sdeptCodes: u.sdeptCodes,
-  }));
+  const staff = staffRows.map(toStaffClientEntry);
 
   return {
     today: todayBangkok(),

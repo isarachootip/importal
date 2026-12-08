@@ -17,19 +17,24 @@ enum OrgLevel {
 }
 
 model User {
-  id          String      @id @default(cuid())
-  email       String      @unique
-  fullName    String
-  displayName String      @unique
-  nickname    String?
-  jobTitle    String?
-  role        TrackerRole
-  orgLevel    OrgLevel    @default(DM)
-  groupName   String?
-  sdeptCodes  Int[]
-  isActive    Boolean     @default(true)
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
+  id           String      @id @default(cuid())
+  email        String      @unique
+  fullName     String
+  displayName  String      @unique
+  nickname     String?
+  jobTitle     String?
+  role         TrackerRole
+  orgLevel     OrgLevel    @default(DM)
+  groupName    String?
+  teamName     String?
+  teamColor    String?
+  isTeamLead   Boolean     @default(false)
+  productGroup String?
+  sdeptCodes   Int[]
+  isActive     Boolean     @default(true)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
 
   @@index([role])
+  @@index([teamName])
 }
