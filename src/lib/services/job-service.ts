@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db/prisma";
 import type { SubStatus } from "@/lib/domain/aw-constants";
 import { resolveFolderLinks } from "@/lib/domain/folder-links";
 import type { HistoryMark, JobRecord, OutboxMail } from "@/lib/domain/job-types";
-import { computeNextPiNumber, formatPiDatePrefix, PI_PREFIX } from "@/lib/domain/pi-number";
+import { computeNextJobNo, formatJobNoDatePrefix, JOB_NO_PREFIX } from "@/lib/domain/job-number";
 import { isSdeptAllowedForUser } from "@/lib/domain/team-access";
 import { HOL_DEFAULT, todayBangkok } from "@/lib/domain/working-days";
 import type { JobFormSchema } from "@/lib/validations/aw-schemas";
@@ -28,7 +28,7 @@ export function mapDbJobToRecord(row: DbJobWithRelations): JobRecord {
   const folders = resolveFolderLinks(row.folderUrl, row.folderUrls);
   return {
     id: row.id,
-    jobCode: row.jobCode,
+    jobNo: row.jobNo,
     pi: row.piNumber,
     piDate: row.piDate,
     bu: row.bu,
@@ -100,7 +100,7 @@ export async function listAllJobs(): Promise<JobRecord[]> {
 
 export async function getJobByIdOrCode(idOrCode: string): Promise<JobRecord | null> {
   const row = await prisma.packagingJob.findFirst({
-    where: { OR: [{ id: idOrCode }, { jobCode: idOrCode }, { piNumber: idOrCode }] },
+    where: { OR: [{ id: idOrCode }, { jobNo: idOrCode }, { piNumber: idOrCode }] },
     include: JOB_INCLUDE,
   });
   return row ? mapDbJobToRecord(row) : null;
@@ -132,25 +132,23 @@ export async function createNewJob(
     );
   }
   const today = todayBangkok();
-  const datePrefix = `${PI_PREFIX}${formatPiDatePrefix(today)}`;
+  const datePrefix = `${JOB_NO_PREFIX}${formatJobNoDatePrefix(today)}`;
   let created: DbJobWithRelations | null = null;
 
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
       created = await prisma.$transaction(async (tx) => {
         const todayRows = await tx.packagingJob.findMany({
-          where: { piNumber: { startsWith: datePrefix } },
-          select: { piNumber: true },
+          where: { jobNo: { startsWith: datePrefix } },
+          select: { jobNo: true },
         });
-        const nextPi = computeNextPiNumber(today, todayRows.map((r) => r.piNumber));
-        const totalCount = await tx.packagingJob.count();
-        const jobCode = `J${1001 + totalCount + Math.floor(Math.random() * 900)}`;
+        const nextJobNo = computeNextJobNo(today, todayRows.map((r) => r.jobNo));
 
         await tx.formDraft.deleteMany({ where: { draftKey: `create:${session.role}` } });
         return tx.packagingJob.create({
           data: {
-            jobCode,
-            piNumber: nextPi,
+            jobNo: nextJobNo,
+            piNumber: input.pi,
             piDate: input.piDate,
             bu: input.bu,
             supplier: input.supplier,
@@ -188,7 +186,7 @@ export async function createNewJob(
     }
   }
 
-  if (!created) throw new ApiError(500, "ไม่สามารถสร้างเลขที่ PI อัตโนมัติได้ กรุณาลองใหม่");
+  if (!created) throw new ApiError(500, "ไม่สามารถสร้างเลขที่ Job No. อัตโนมัติได้ กรุณาลองใหม่");
 
   const job = mapDbJobToRecord(created);
   const holidays = await fetchHolidaySet();

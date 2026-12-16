@@ -1,4 +1,5 @@
 import { NEXT_ACTION_LABEL, sdeptLabel, SUB_MAP, type SubStatus } from "./aw-constants";
+import { formatJobRef } from "./job-number";
 import type { JobRecord, OutboxMail } from "./job-types";
 import { findStaffByDisplayName, resolveMdsgRecipients } from "./mdsg-resolver";
 import { NOTIF_DEFS, REMIND_DEFS } from "./rules-metadata";
@@ -66,21 +67,26 @@ export function buildClientEventPreviewMail(
   const p = jobPattern(sample);
   const shortTodo = def.todo.split(/ [(·]/)[0] ?? def.todo;
 
+  const sampleRef = formatJobRef(sample.jobNo, sample.pi);
+
   return {
     id: "PREVIEW",
     t: today,
     key,
     jid: sample.id,
+    jobNo: sample.jobNo,
     pi: sample.pi,
     to,
     toEmails,
     cc,
     ccEmails,
-    subj: `[TPT] ${sample.pi} · ${fyi ? def.whenLabel : `รอคุณ: ${shortTodo}`}${due ? ` (ครบกำหนด ${fmtThaiDate(due)})` : ""}`,
+    subj: `[TPT] ${sampleRef} · ${fyi ? def.whenLabel : `รอคุณ: ${shortTodo}`}${due ? ` (ครบกำหนด ${fmtThaiDate(due)})` : ""}`,
     head: def.whenLabel,
     todo: def.todo,
     due,
     info: [
+      ["Job No.", sample.jobNo],
+      ["PI Number", sample.pi],
       ["House Brand", sample.brand],
       ["Pattern", p.name],
       ["Sdept", sample.sdepts.map(sdeptLabel).join(" / ")],
@@ -111,21 +117,26 @@ export function buildClientRemindPreviewMail(
   const toName =
     r === "designer" ? j.designer : r === "import" ? j.importer : r === "mdsg" ? mdsg.displayLabel : r === "evp" ? "K.Chodok (EVP)" : r === "photographer" ? "Photo Team" : "Factory";
 
+  const jobRef = formatJobRef(j.jobNo, j.pi);
+
   return {
     id: "PREVIEW_REMIND",
     t: today,
     key: remindId,
     jid: j.id,
+    jobNo: j.jobNo,
     pi: j.pi,
     to: [toName],
     toEmails: [],
     cc: late ? ["หัวหน้าทีม", ...(remindId === "r3" ? ["Director Omnichannel"] : [])] : [],
     ccEmails: [],
-    subj: `[TPT] ${late ? "เกิน SLA" : "ใกล้ครบ SLA"} · ${j.pi} · ${NEXT_ACTION_LABEL[s] ?? s}${late ? ` (+${Math.max(dayInStage(j, today, holidays) - (slaOf(j) ?? 1), 1)} วัน)` : ""}`,
+    subj: `[TPT] ${late ? "เกิน SLA" : "ใกล้ครบ SLA"} · ${jobRef} · ${NEXT_ACTION_LABEL[s] ?? s}${late ? ` (+${Math.max(dayInStage(j, today, holidays) - (slaOf(j) ?? 1), 1)} วัน)` : ""}`,
     head: late ? `งานเกิน SLA ของขั้น ${s}` : "งานใกล้ครบกำหนด",
     todo: n ? n.todo : SUB_MAP[s].label,
     due: addWorkingDays(stageStart(j), slaOf(j) ?? 1, holidays),
     info: [
+      ["Job No.", j.jobNo],
+      ["PI Number", j.pi],
       ["House Brand", j.brand],
       ["Pattern", jobPattern(j).name],
       ["Status", `${curStatus(j)} › ${s}`],

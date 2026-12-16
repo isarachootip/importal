@@ -1,7 +1,7 @@
 model PackagingJob {
   id            String   @id @default(cuid())
-  jobCode       String   @unique
-  piNumber      String   @unique
+  jobNo         String   @unique
+  piNumber      String
   piDate        String
   bu            String
   supplier      String
@@ -28,6 +28,7 @@ model PackagingJob {
   files   JobFile[]
   skus    JobSku[]
 
+  @@index([piNumber])
   @@index([piDate])
   @@index([brand])
   @@index([importerName])

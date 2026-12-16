@@ -62,7 +62,7 @@ export function ActionFactoryAndGrView({
     const res = await fetch("/api/jobs/sku-template", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mode: "demo", pi: job.pi, items: job.items, piDate: job.piDate }),
+      body: JSON.stringify({ mode: "demo", jobNo: job.jobNo, pi: job.pi, items: job.items, piDate: job.piDate }),
     });
     const data = (await res.json()) as { file: string; storageKey: string | null; list: JobSkuEntry[]; warn: string[] };
     setSkuDraft(data);
@@ -91,7 +91,7 @@ export function ActionFactoryAndGrView({
         <span>SKU number</span>
         <div className="drop" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-            <a href={`/api/jobs/sku-template?pi=${encodeURIComponent(job.pi)}`} className="btn sm" onClick={() => showToast("กำลังดาวน์โหลดแบบฟอร์ม · กรอกเลข SKU ใน Column A เท่านั้น")}>
+            <a href={`/api/jobs/sku-template?jobNo=${encodeURIComponent(job.jobNo)}`} className="btn sm" onClick={() => showToast("กำลังดาวน์โหลดแบบฟอร์ม · กรอกเลข SKU ใน Column A เท่านั้น")}>
               ดาวน์โหลดแบบฟอร์ม Excel
             </a>
             <span className="hint">กรอกเลข SKU ใน <b>Column A เท่านั้น</b> (แถวแรกเป็นหัว &quot;SKU&quot;)</span>

@@ -27,7 +27,7 @@ const MAIN_STEPS: MainStatus[] = ["Open", "Draft AW", "Final AW", "Production", 
 
 export function JobDetailView({ jobId }: { jobId: string }) {
   const { jobs, session, today, holidaySet, setCancelJobId } = useTracker();
-  const job = jobs.find((x) => x.id === jobId || x.jobCode === jobId || x.pi === jobId);
+  const job = jobs.find((x) => x.id === jobId || x.jobNo === jobId || x.pi === jobId);
 
   if (!job) {
     return (
@@ -67,7 +67,8 @@ export function JobDetailView({ jobId }: { jobId: string }) {
         >
           <div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
-              <h2 style={{ fontSize: 22, margin: 0 }}>{job.pi}</h2>
+              <h2 style={{ fontSize: 22, margin: 0 }}>{job.jobNo}</h2>
+              <span className="chip neu">PI: {job.pi}</span>
               <StatusPill status={st} />
               <span className="chip neu">{curSub(job)}</span>
               {hasLicense(job) && (

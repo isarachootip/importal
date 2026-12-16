@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import React from "react";
+import { formatJobRef } from "@/lib/domain/job-number";
 import type { OutboxMail } from "@/lib/domain/job-types";
 import { fmtThaiDate } from "@/lib/domain/working-days";
 
@@ -29,7 +30,7 @@ export function SingleMailCard({ m, onClose }: { m: OutboxMail; onClose: () => v
       <div style={{ padding: "16px 18px", fontSize: 14, lineHeight: 1.7 }}>
         <p style={{ margin: "0 0 10px" }}>เรียน {greet}</p>
         <p style={{ margin: "0 0 12px" }}>
-          {m.head} · งาน <b>{m.pi}</b>
+          {m.head} · งาน <b>{formatJobRef(m.jobNo, m.pi)}</b>
           {m.due ? (
             <> รอคุณดำเนินการ: <b>{m.todo}</b> ภายใน <b style={{ color: "var(--org-d)" }}>{fmtThaiDate(m.due)}</b></>
           ) : (

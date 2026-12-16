@@ -5,7 +5,7 @@ import {
   parseSkuCsvText,
   parseSkuXlsxBuffer,
 } from "@/lib/domain/sku-parser";
-import { formatPiNumber } from "@/lib/domain/pi-number";
+import { formatJobNo } from "@/lib/domain/job-number";
 import { sanitizeFileName, putObjectBuffer } from "@/lib/storage/s3";
 import { todayBangkok } from "@/lib/domain/working-days";
 import { handleApiError, jsonOk } from "@/lib/services/api-helpers";
@@ -13,13 +13,13 @@ import { handleApiError, jsonOk } from "@/lib/services/api-helpers";
 export async function GET(req: Request) {
   try {
     const url = new URL(req.url);
-    const pi = sanitizeFileName(url.searchParams.get("pi") ?? "PI");
+    const ref = sanitizeFileName(url.searchParams.get("jobNo") ?? url.searchParams.get("pi") ?? "JOB");
     const buf = await buildSkuFormXlsx();
     return new NextResponse(new Uint8Array(buf), {
       status: 200,
       headers: {
         "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        "Content-Disposition": `attachment; filename="SKU_Form_${pi}.xlsx"`,
+        "Content-Disposition": `attachment; filename="SKU_Form_${ref}.xlsx"`,
       },
     });
   } catch (err) {
@@ -33,12 +33,12 @@ export async function POST(req: Request) {
     const today = todayBangkok();
 
     if (contentType.includes("application/json")) {
-      const body = (await req.json()) as { mode?: string; pi?: string; items?: number; piDate?: string };
-      const pi = body.pi ?? formatPiNumber(today, 1);
+      const body = (await req.json()) as { mode?: string; jobNo?: string; pi?: string; items?: number; piDate?: string };
+      const ref = sanitizeFileName(body.jobNo ?? body.pi ?? formatJobNo(today, 1));
       const items = Number(body.items ?? 12);
       const piDate = body.piDate ?? today;
-      const parsed = generateDemoSkuList(pi, items, piDate, today);
-      return jsonOk({ file: `SKU_${pi}.xlsx`, storageKey: null, ...parsed });
+      const parsed = generateDemoSkuList(ref, items, piDate, today);
+      return jsonOk({ file: `SKU_${ref}.xlsx`, storageKey: null, ...parsed });
     }
 
     const form = await req.formData();

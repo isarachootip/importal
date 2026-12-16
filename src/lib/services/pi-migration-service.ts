@@ -1,81 +1,66 @@
 import type { PrismaClient } from "@prisma/client";
 import {
-  allocateDailyPiNumber,
-  formatPiDatePrefix,
-  isBareNumericPiNumber,
-  isLegacyDemoPiNumber,
-  isValidPiNumber,
-  PI_PREFIX,
-} from "@/lib/domain/pi-number";
+  allocateDailyJobNo,
+  formatJobNoDatePrefix,
+  isValidJobNo,
+  JOB_NO_PREFIX,
+} from "@/lib/domain/job-number";
 
 /**
- * Idempotently upgrades legacy PI numbers (`PI-YYMM-NNN` and bare `yymmddxxxx`)
- * in PostgreSQL to `PIyymmddxxxx` while preserving existing valid PI numbers.
+ * Idempotently upgrades legacy `jobNo` values (such as `J1001`) in PostgreSQL
+ * to `JOByymmddxxxx` while preserving existing Supplier `piNumber` values intact,
+ * and backfills `EmailOutbox.jobNo` where empty.
  */
-export async function migrateLegacyDemoPiNumbers(prisma: PrismaClient): Promise<number> {
+export async function migrateLegacyJobNumbers(prisma: PrismaClient): Promise<number> {
   const jobs = await prisma.packagingJob.findMany({
-    select: { id: true, jobCode: true, piNumber: true, piDate: true, folderUrl: true, folderUrls: true },
-    orderBy: [{ piDate: "asc" }, { jobCode: "asc" }],
+    select: { id: true, jobNo: true, piNumber: true, piDate: true },
+    orderBy: [{ piDate: "asc" }, { createdAt: "asc" }],
   });
 
-  const toUpgrade = jobs.filter(
-    (j) => isBareNumericPiNumber(j.piNumber) || isLegacyDemoPiNumber(j.piNumber)
-  );
-  if (toUpgrade.length === 0) return 0;
-
-  const usedPis = new Set<string>();
+  const usedJobNos = new Set<string>();
   const counters = new Map<string, number>();
   for (const job of jobs) {
-    if (!isValidPiNumber(job.piNumber)) continue;
-    usedPis.add(job.piNumber);
-    const digits = job.piNumber.slice(PI_PREFIX.length);
+    if (!isValidJobNo(job.jobNo)) continue;
+    usedJobNos.add(job.jobNo);
+    const digits = job.jobNo.slice(JOB_NO_PREFIX.length);
     const prefix = digits.slice(0, 6);
     const running = Number(digits.slice(6, 10));
     counters.set(prefix, Math.max(counters.get(prefix) ?? 0, running));
   }
 
+  const toUpgrade = jobs.filter((j) => !isValidJobNo(j.jobNo));
+  const idToJobNo = new Map<string, string>();
+  for (const job of jobs) {
+    if (isValidJobNo(job.jobNo)) idToJobNo.set(job.id, job.jobNo);
+  }
+
   for (const job of toUpgrade) {
-    const oldPi = job.piNumber;
-    let newPi: string;
-
-    if (isBareNumericPiNumber(oldPi) && !usedPis.has(`${PI_PREFIX}${oldPi}`)) {
-      newPi = `${PI_PREFIX}${oldPi}`;
-      const prefix = oldPi.slice(0, 6);
-      const running = Number(oldPi.slice(6, 10));
-      counters.set(prefix, Math.max(counters.get(prefix) ?? 0, running));
-    } else {
-      const prefix = formatPiDatePrefix(job.piDate);
-      if (!counters.has(prefix)) counters.set(prefix, 0);
-      newPi = allocateDailyPiNumber(job.piDate, counters);
-      while (usedPis.has(newPi)) {
-        newPi = allocateDailyPiNumber(job.piDate, counters);
-      }
+    const prefix = formatJobNoDatePrefix(job.piDate);
+    if (!counters.has(prefix)) counters.set(prefix, 0);
+    let nextJobNo = allocateDailyJobNo(job.piDate, counters);
+    while (usedJobNos.has(nextJobNo)) {
+      nextJobNo = allocateDailyJobNo(job.piDate, counters);
     }
-    usedPis.add(newPi);
-
-    const replacePiSuffix = (url: string) =>
-      url.endsWith(`/${oldPi}`) ? `${url.slice(0, -oldPi.length)}${newPi}` : url;
-    const nextFolder = replacePiSuffix(job.folderUrl);
-    const nextFolders = (job.folderUrls.length > 0 ? job.folderUrls : [job.folderUrl]).map(replacePiSuffix);
+    usedJobNos.add(nextJobNo);
+    idToJobNo.set(job.id, nextJobNo);
 
     await prisma.packagingJob.update({
       where: { id: job.id },
-      data: { piNumber: newPi, folderUrl: nextFolder, folderUrls: nextFolders },
+      data: { jobNo: nextJobNo },
     });
+  }
 
-    const relatedMails = await prisma.emailOutbox.findMany({
-      where: { piNumber: oldPi },
-      select: { id: true, subject: true },
+  const emptyOutbox = await prisma.emailOutbox.findMany({
+    where: { jobNo: "" },
+    select: { id: true, jobId: true },
+  });
+  for (const mail of emptyOutbox) {
+    const resolvedJobNo = mail.jobId ? idToJobNo.get(mail.jobId) : undefined;
+    if (!resolvedJobNo) continue;
+    await prisma.emailOutbox.update({
+      where: { id: mail.id },
+      data: { jobNo: resolvedJobNo },
     });
-    for (const mail of relatedMails) {
-      await prisma.emailOutbox.update({
-        where: { id: mail.id },
-        data: {
-          piNumber: newPi,
-          subject: mail.subject.split(oldPi).join(newPi),
-        },
-      });
-    }
   }
 
   return toUpgrade.length;

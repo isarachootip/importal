@@ -6,6 +6,7 @@ import {
   resolveEventRecipientsFromStaff,
   type DirectoryUserRecord,
 } from "@/lib/domain/email-recipients";
+import { formatJobRef } from "@/lib/domain/job-number";
 import type { JobRecord, OutboxMail } from "@/lib/domain/job-types";
 import { NOTIF_DEFS } from "@/lib/domain/rules-metadata";
 import { briefLabelTh, curStatus, curSub, jobPattern, lastNoteEntry, stageStart } from "@/lib/domain/sla-engine";
@@ -61,20 +62,25 @@ export function buildMailData(
   const sdeptsStr = j.sdepts.map(sdeptLabel).join(" / ");
   const shortTodo = def.todo.split(/ [(·]/)[0] ?? def.todo;
 
+  const ref = formatJobRef(j.jobNo, j.pi);
+
   return {
     t: today,
     key,
     jid: j.id,
+    jobNo: j.jobNo,
     pi: j.pi,
     to: rec.to,
     toEmails: rec.toEmails,
     cc: rec.cc,
     ccEmails: rec.ccEmails,
-    subj: `[TPT] ${j.pi} · ${fyi ? def.whenLabel : `รอคุณ: ${shortTodo}`}${due ? ` (ครบกำหนด ${fmtThaiDate(due)})` : ""}`,
+    subj: `[TPT] ${ref} · ${fyi ? def.whenLabel : `รอคุณ: ${shortTodo}`}${due ? ` (ครบกำหนด ${fmtThaiDate(due)})` : ""}`,
     head: def.whenLabel,
     todo: def.todo,
     due,
     info: [
+      ["Job No.", j.jobNo],
+      ["PI Number", j.pi],
       ["House Brand", j.brand],
       ["Pattern", p.name],
       ["Sdept", sdeptsStr],
@@ -106,6 +112,7 @@ export async function dispatchJobNotification(
   let smtpDelivered = false;
   if (mode === "ทันที" && data.toEmails.length > 0) {
     const baseUrl = getEnv().APP_BASE_URL;
+    const jobRef = formatJobRef(j.jobNo, j.pi);
     const html = renderAwEmailHtml({
       toDisplay: data.to,
       ccDisplay: data.cc,
@@ -113,7 +120,7 @@ export async function dispatchJobNotification(
       sentDateFmt: fmtThaiDate(data.t),
       mode: data.mode,
       headText: data.head,
-      piNumber: j.pi,
+      jobRef,
       todoText: data.todo,
       dueFmt: data.due ? fmtThaiDate(data.due) : null,
       infoRows: data.info,
@@ -125,7 +132,7 @@ export async function dispatchJobNotification(
       cc: data.ccEmails,
       subject: data.subj,
       html,
-      text: `${data.head} · ${j.pi} · ${data.todo}`,
+      text: `${data.head} · ${jobRef} · ${data.todo}`,
     });
   }
 
@@ -134,6 +141,7 @@ export async function dispatchJobNotification(
       sentDate: data.t,
       eventKey: data.key,
       jobId: data.jid,
+      jobNo: data.jobNo,
       piNumber: data.pi,
       toList: data.to,
       toEmails: data.toEmails,

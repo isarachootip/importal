@@ -26,6 +26,7 @@ model EmailOutbox {
   sentDate      String
   eventKey      String
   jobId         String?
+  jobNo         String   @default("")
   piNumber      String
   toList        String[]
   toEmails      String[]

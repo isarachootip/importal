@@ -50,7 +50,7 @@ export function renderAwEmailHtml(params: {
   sentDateFmt: string;
   mode: string;
   headText: string;
-  piNumber: string;
+  jobRef: string;
   todoText: string;
   dueFmt: string | null;
   infoRows: Array<[string, string]>;
@@ -78,7 +78,7 @@ export function renderAwEmailHtml(params: {
   </div>
   <div style="padding:18px;font-size:14px;line-height:1.7">
     <p style="margin:0 0 10px">เรียน ${greet}</p>
-    <p style="margin:0 0 12px">${params.headText} · งาน <b>${params.piNumber}</b>${params.dueFmt ? ` รอคุณดำเนินการ: <b>${params.todoText}</b> ภายใน <b style="color:#B4410C">${params.dueFmt}</b>` : ` (${params.todoText})`}</p>
+    <p style="margin:0 0 12px">${params.headText} · งาน <b>${params.jobRef}</b>${params.dueFmt ? ` รอคุณดำเนินการ: <b>${params.todoText}</b> ภายใน <b style="color:#B4410C">${params.dueFmt}</b>` : ` (${params.todoText})`}</p>
     <table style="border-collapse:collapse;font-size:13px;margin-bottom:14px">${rowsHtml}</table>
     ${noteLines ? `<div style="padding:12px 14px;border-radius:8px;background:#FFF6EC;border:1px solid #F5D3B3;font-size:13px;margin-bottom:14px"><b>คอมเมนต์ / เหตุผล</b><br/>${noteLines}</div>` : ""}
     <a href="${params.jobUrl}" style="display:inline-block;background:#7B1120;color:#fff;padding:9px 16px;border-radius:8px;text-decoration:none;font-weight:600">เปิดงานในระบบ</a>

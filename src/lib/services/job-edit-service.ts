@@ -9,7 +9,7 @@ import type { JobFormSchema } from "@/lib/validations/aw-schemas";
 import { getJobByIdOrCode, JOB_INCLUDE, mapDbJobToRecord } from "./job-service";
 
 const FIELD_LABELS: Array<[keyof z.infer<typeof JobFormSchema>, string]> = [
-  ["piDate", "PI approval date"], ["bu", "BU"], ["supplier", "Supplier"],
+  ["pi", "PI Number"], ["piDate", "PI approval date"], ["bu", "BU"], ["supplier", "Supplier"],
   ["brand", "House Brand"], ["pattern", "Type of Pattern"], ["sdepts", "Sdept"],
   ["items", "No. of items"], ["license", "License"], ["designer", "Designer"],
   ["brief", "ประชุม Brief"], ["packages", "Package Design"], ["folders", "Share Folder"],
@@ -54,6 +54,7 @@ export async function editExistingJob(
   const slaBefore = totalSla(existing);
   const previewAfter: JobRecord = {
     ...existing,
+    pi: input.pi,
     piDate: input.piDate,
     bu: input.bu,
     supplier: input.supplier,
@@ -78,6 +79,7 @@ export async function editExistingJob(
     return tx.packagingJob.update({
       where: { id: existing.id },
       data: {
+        piNumber: input.pi,
         piDate: input.piDate,
         bu: input.bu,
         supplier: input.supplier,

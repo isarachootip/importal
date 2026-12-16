@@ -4,6 +4,7 @@ import Link from "next/link";
 import React, { useState } from "react";
 import { useTracker } from "@/components/context/tracker-context";
 import { CANCEL_REASONS, NEXT_ACTION_LABEL, ROLES_META, SUB_MAP } from "@/lib/domain/aw-constants";
+import { formatJobRef } from "@/lib/domain/job-number";
 import type { OutboxMail } from "@/lib/domain/job-types";
 import { curSub, dayInStage, isOverdue, slaOf, stageStart } from "@/lib/domain/sla-engine";
 import { addWorkingDays, fmtThaiDate } from "@/lib/domain/working-days";
@@ -65,7 +66,7 @@ export function OverlayModalsLayer() {
       {cancelJob && (
         <div className="modal-bg" onClick={(e) => { if (e.target === e.currentTarget) setCancelJobId(null); }}>
           <div className="modal">
-            <h2 style={{ margin: 0, fontSize: 18, color: "var(--navy)" }}>ยกเลิกงาน (Cancelled) · {cancelJob.pi}</h2>
+            <h2 style={{ margin: 0, fontSize: 18, color: "var(--navy)" }}>ยกเลิกงาน (Cancelled) · {formatJobRef(cancelJob.jobNo, cancelJob.pi)}</h2>
             <div className="hint">งานที่ยกเลิกจะไม่ถูกนำไปคิด Performance</div>
             <label className="fld">
               เหตุผล
@@ -102,17 +103,18 @@ export function OverlayModalsLayer() {
                 </div>
                 <div style={{ padding: "14px 16px" }}>
                   <table className="tbl sm">
-                    <thead><tr><th>PI</th><th>House Brand</th><th>สิ่งที่ต้องทำ</th><th>ครบกำหนด</th><th className="r">สถานะ</th></tr></thead>
+                    <thead><tr><th>Job No.</th><th>PI No.</th><th>House Brand</th><th>สิ่งที่ต้องทำ</th><th>ครบกำหนด</th><th className="r">สถานะ</th></tr></thead>
                     <tbody>
                       {digestJobs.length > 0 ? digestJobs.map((j) => (
                         <tr key={j.id}>
-                          <td><Link href={`/jobs/${j.id}`} onClick={() => setMailModal(null)}>{j.pi}</Link></td>
+                          <td><Link href={`/jobs/${j.id}`} onClick={() => setMailModal(null)}>{j.jobNo}</Link></td>
+                          <td>{j.pi}</td>
                           <td>{j.brand}</td>
                           <td>{NEXT_ACTION_LABEL[curSub(j)] ?? SUB_MAP[curSub(j)].label}</td>
                           <td>{fmtThaiDate(addWorkingDays(stageStart(j), slaOf(j) ?? 1, holidaySet))}</td>
                           <td className="r"><SlaChip job={j} today={today} holidays={holidaySet} /></td>
                         </tr>
-                      )) : <tr><td colSpan={5} className="hint">ไม่มีงานรอ</td></tr>}
+                      )) : <tr><td colSpan={6} className="hint">ไม่มีงานรอ</td></tr>}
                     </tbody>
                   </table>
                 </div>

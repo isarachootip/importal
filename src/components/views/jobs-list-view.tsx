@@ -39,7 +39,7 @@ export function JobsListView() {
     else if (jobsTab) F = F.filter((j) => curStatus(j) === jobsTab);
     if (jobsQuery.trim()) {
       const q = jobsQuery.trim().toLowerCase();
-      F = F.filter((j) => (j.pi + j.brand + j.supplier + j.importer + j.designer).toLowerCase().includes(q));
+      F = F.filter((j) => (j.jobNo + j.pi + j.brand + j.supplier + j.importer + j.designer).toLowerCase().includes(q));
     }
     return F.sort((a, b) => b.piDate.localeCompare(a.piDate));
   }, [baseFiltered, jobsTab, jobsQuery, today, holidaySet]);
@@ -51,7 +51,7 @@ export function JobsListView() {
     if (jobsTab) params.set("tab", jobsTab);
     if (jobsQuery.trim()) params.set("q", jobsQuery.trim());
     window.location.href = `/api/jobs/export?${params.toString()}`;
-    showToast(`กำลังดาวน์โหลดไฟล์ Excel (${displayed.length} PI · 5 ชีต)`);
+    showToast(`กำลังดาวน์โหลดไฟล์ Excel (${displayed.length} งาน · 5 ชีต)`);
   }
 
   return (
@@ -67,7 +67,7 @@ export function JobsListView() {
             <button type="button" className={`tab${jobsTab === "overdue" ? " on" : ""}`} style={{ color: jobsTab === "overdue" ? "#fff" : "var(--org-d)" }} onClick={() => setJobsTab("overdue")}>เกิน SLA</button>
           </div>
           <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-            <input aria-label="ค้นหา" placeholder="ค้นหา PI / Brand / Supplier / ชื่อ" value={jobsQuery} onChange={(e) => setJobsQuery(e.target.value)} style={{ border: "1px solid #C9D2DE", borderRadius: 8, padding: "8px 12px", minWidth: 260 }} />
+            <input aria-label="ค้นหา" placeholder="ค้นหา Job No. / PI / Brand / Supplier / ชื่อ" value={jobsQuery} onChange={(e) => setJobsQuery(e.target.value)} style={{ border: "1px solid #C9D2DE", borderRadius: 8, padding: "8px 12px", minWidth: 260 }} />
             <button type="button" className="btn sm" onClick={handleExportExcel} title="Export ตามตัวกรองที่เลือก">⬇ Export Excel</button>
           </div>
         </div>
@@ -76,10 +76,11 @@ export function JobsListView() {
           <table className="tbl">
             <thead>
               <tr>
-                <th style={{ width: "10%" }}>PI No.</th>
+                <th style={{ width: "10%" }}>Job No.</th>
+                <th style={{ width: "9%" }}>PI No.</th>
                 <th style={{ width: "8%" }}>PI อนุมัติ</th>
-                <th style={{ width: "10%" }}>House Brand</th>
-                <th style={{ width: "16%" }}>Sdept</th>
+                <th style={{ width: "9%" }}>House Brand</th>
+                <th style={{ width: "14%" }}>Sdept</th>
                 <th style={{ width: "7%" }}>Pattern</th>
                 <th className="r" style={{ width: "5%" }}>Items</th>
                 <th style={{ width: "9%" }}>Status</th>
@@ -97,7 +98,8 @@ export function JobsListView() {
                 const rds = roundsCount(j);
                 return (
                   <tr key={j.id} className="click" onClick={() => router.push(`/jobs/${j.id}`)}>
-                    <td className="nw"><a href={`/jobs/${j.id}`} onClick={(e) => e.preventDefault()}>{j.pi}</a></td>
+                    <td className="nw"><a href={`/jobs/${j.id}`} onClick={(e) => e.preventDefault()}>{j.jobNo}</a></td>
+                    <td className="nw">{j.pi}</td>
                     <td className="nw">{fmtThaiDate(j.piDate)}</td>
                     <td>{j.brand}</td>
                     <td style={{ fontSize: 12 }}>{j.sdepts.map(sdeptLabel).join(" / ")}</td>
@@ -114,7 +116,7 @@ export function JobsListView() {
                     <td className="nw">{j.importer}</td>
                   </tr>
                 );
-              }) : <tr><td colSpan={12} className="hint">ไม่พบงานตามเงื่อนไข</td></tr>}
+              }) : <tr><td colSpan={13} className="hint">ไม่พบงานตามเงื่อนไข</td></tr>}
             </tbody>
           </table>
         </div>

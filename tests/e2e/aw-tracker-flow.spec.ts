@@ -31,49 +31,55 @@ test.describe("Thaiwatsadu Packaging Tracking — Full E2E Verification", () => 
     expect(exportRes.status()).toBe(200);
     expect(exportRes.headers()["content-type"]).toContain("spreadsheetml.sheet");
 
-    // 3. Create Job (/create) + Save Draft in PostgreSQL + Submit New Auto-Generated PI
+    // 3. Create Job (/create) + Save Draft in PostgreSQL + Submit Auto Job No. & Manual Supplier PI
     await page.goto("/create");
     await expect(page.getByRole("heading", { name: "แจ้งงานออกแบบ Packaging" })).toBeVisible();
+    const jobNoInput = page.getByLabel(/Job No\./);
+    await expect(jobNoInput).not.toBeEditable();
+    const previewJobNo = await jobNoInput.inputValue();
+    expect(previewJobNo).toMatch(/^JOB\d{10}$/);
+    const supplierPi = `SUP-E2E-${Date.now().toString().slice(-5)}`;
     const piInput = page.getByLabel(/PI Number/);
-    await expect(piInput).not.toBeEditable();
-    const previewPi = await piInput.inputValue();
-    expect(previewPi).toMatch(/^PI\d{10}$/);
+    await expect(piInput).toBeEditable();
+    await piInput.fill(supplierPi);
     const sdeptInput = page.getByLabel("Sdept & Sdept Name 1");
     await sdeptInput.click();
     await sdeptInput.fill("102");
     await page.getByRole("option", { name: /102 Door Material/ }).click();
     await page.getByText("Y · นัดประชุม Brief").click();
-    await page.getByPlaceholder("https://… (ตั้งชื่อ Folder เป็นเลขที่ PI)").fill(`https://drive.example.com/${previewPi}`);
+    await page.getByPlaceholder("https://… (ตั้งชื่อ Folder เป็นเลขที่ PI)").fill(`https://drive.example.com/${previewJobNo}`);
     await page.getByRole("button", { name: /\+ เพิ่มลิงก์แบบร่าง/ }).click();
-    await page.getByLabel("Link Share Folder แบบร่าง 2").fill(`https://drive.example.com/${previewPi}/draft-2`);
+    await page.getByLabel("Link Share Folder แบบร่าง 2").fill(`https://drive.example.com/${previewJobNo}/draft-2`);
 
     // Save Draft & verify persistence across reload
     await page.getByRole("button", { name: /บันทึกร่าง/ }).click();
     await expect(page.getByText(/บันทึกร่างแล้ว/)).toBeVisible();
     await page.reload();
     await expect(page.getByText(/เปิดจากร่างที่บันทึกไว้/)).toBeVisible();
+    await expect(page.getByLabel(/PI Number/)).toHaveValue(supplierPi);
     await maybeShot(page, "03-create-job.png");
 
-    // Submit Create Job -> Navigates to Job Detail in Info Checking with Server Auto-Generated PI
+    // Submit Create Job -> Navigates to Job Detail in Info Checking with Server Auto-Generated Job No.
     await page.getByRole("button", { name: /Send · แจ้งงานออกแบบ/ }).click();
     await expect(page).toHaveURL(/\/jobs\//);
-    const piHeading = page.getByRole("heading", { name: /^PI\d{10}$/ });
-    await expect(piHeading).toBeVisible();
-    await expect(page.getByRole("link", { name: `https://drive.example.com/${previewPi}/draft-2` })).toBeVisible();
-    const uniquePi = (await piHeading.textContent())?.trim() ?? previewPi;
+    const jobHeading = page.getByRole("heading", { name: /^JOB\d{10}$/ });
+    await expect(jobHeading).toBeVisible();
+    await expect(page.getByText(`PI: ${supplierPi}`)).toBeVisible();
+    await expect(page.getByRole("link", { name: `https://drive.example.com/${previewJobNo}/draft-2` })).toBeVisible();
+    const uniqueJobNo = (await jobHeading.textContent())?.trim() ?? previewJobNo;
 
     // 4. Designer: Info Checking -> Confirm Info Complete -> Drafting -> Send Draft
     await page.locator("#roleSel").selectOption("designer");
     await expect(page.getByRole("button", { name: "บันทึกผลตรวจ" })).toBeVisible();
     await page.getByRole("button", { name: "บันทึกผลตรวจ" }).click();
     await expect(page.getByRole("button", { name: "ส่ง Draft ให้ Import ตรวจ" })).toBeVisible();
-    await page.getByPlaceholder("https://…").fill(`https://drive.example.com/${uniquePi}/draft1`);
+    await page.getByPlaceholder("https://…").fill(`https://drive.example.com/${uniqueJobNo}/draft1`);
     await page.getByRole("button", { name: "ส่ง Draft ให้ Import ตรวจ" }).click();
 
     // 5. Import: Import Review -> Pass -> MDSG Review
     await page.locator("#roleSel").selectOption("import");
     await expect(page.getByRole("button", { name: /บันทึกผล Import/ })).toBeVisible();
-    await page.getByLabel("Link Share Folder").fill(`https://drive.example.com/${uniquePi}/imp-ok`);
+    await page.getByLabel("Link Share Folder").fill(`https://drive.example.com/${uniqueJobNo}/imp-ok`);
     await page.getByRole("button", { name: /บันทึกผล Import/ }).click();
 
     // 6. MDSG: Verify real Sdept 102 Buyer/GM/VP names appear -> Pass -> Present AW
@@ -127,7 +133,7 @@ test.describe("Thaiwatsadu Packaging Tracking — Full E2E Verification", () => 
 
     await page.goto("/notifications");
     await expect(page.getByText("ประวัติอีเมลที่ระบบส่ง (บันทึกในฐานข้อมูล)")).toBeVisible();
-    await expect(page.getByText(new RegExp(uniquePi)).first()).toBeVisible();
+    await expect(page.getByText(new RegExp(uniqueJobNo)).first()).toBeVisible();
     await maybeShot(page, "08-notifications.png");
   });
 });

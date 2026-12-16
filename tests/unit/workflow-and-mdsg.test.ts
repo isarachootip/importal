@@ -6,8 +6,8 @@ import { applyJobTransition } from "@/lib/domain/workflow-transitions";
 function baseJob(pattern = 4): JobRecord {
   return {
     id: "J1",
-    jobCode: "J1001",
-    pi: "PI2611020010",
+    jobNo: "JOB2611020001",
+    pi: "SUP-2611-010",
     piDate: "2026-11-02",
     bu: "TWD",
     supplier: "Supplier A (CN)",

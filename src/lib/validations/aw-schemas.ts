@@ -10,6 +10,11 @@ const FolderUrlSchema = z
 
 export const JobFormSchema = z
   .object({
+    pi: z
+      .string()
+      .trim()
+      .min(1, "กรุณาระบุเลขที่ PI (จาก Supplier)")
+      .max(80, "เลขที่ PI ยาวเกิน 80 ตัวอักษร"),
     piDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "กรุณาระบุ PI approval date"),
     bu: z.enum(BU_LIST),
     supplier: z.string().trim().min(1, "กรุณาระบุชื่อ Supplier").max(160),

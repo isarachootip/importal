@@ -87,6 +87,7 @@ export function JobInfoCard({ job }: { job: JobRecord }) {
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", columnGap: 28, marginTop: 6 }}>
+        {itemCell("Job No.", job.jobNo)}
         {itemCell("PI Number", job.pi)}
         {itemCell("PI approval date by EVP", fmtThaiDate(job.piDate))}
         {itemCell("BU", job.bu)}

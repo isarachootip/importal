@@ -88,7 +88,7 @@ export function applyJobTransition(source: JobRecord, input: TransitionInput): T
       return { job, nextSub: "Info Checking", notifyEventKey: "Info Checking", toastMessage: "ส่งข้อมูลเพิ่มให้ Designer แล้ว" };
     }
     case "draft": {
-      job.files = appendFilesOrLink(job.files, input.linkUrl, input.uploadedFiles, `Draft_R${r + 1}_${job.pi}.pdf`, input.actorRole, input.today);
+      job.files = appendFilesOrLink(job.files, input.linkUrl, input.uploadedFiles, `Draft_R${r + 1}_${job.jobNo}.pdf`, input.actorRole, input.today);
       pushMove("Import Review", `ส่ง Draft รอบ ${r + 1}`, input.note);
       return { job, nextSub: "Import Review", notifyEventKey: "Import Review", toastMessage: "ส่ง Draft ให้ Import ตรวจแล้ว" };
     }
@@ -117,7 +117,7 @@ export function applyJobTransition(source: JobRecord, input: TransitionInput): T
       return { job, nextSub: "Revising", notifyEventKey: "Revising", toastMessage: "รวมผลตรวจทั้ง 2 ทีมแล้ว · ส่งให้ Designer แก้ไขครั้งเดียว" };
     }
     case "present": {
-      job.files = appendFilesOrLink(job.files, input.linkUrl, input.uploadedFiles, `Present_AW_${job.pi}.pdf`, input.actorRole, input.today);
+      job.files = appendFilesOrLink(job.files, input.linkUrl, input.uploadedFiles, `Present_AW_${job.jobNo}.pdf`, input.actorRole, input.today);
       pushMove("EVP Review", "Present AW ให้ EVP", input.note);
       return { job, nextSub: "EVP Review", notifyEventKey: "EVP Review", toastMessage: "ส่งให้ EVP พิจารณาแล้ว" };
     }
@@ -133,12 +133,12 @@ export function applyJobTransition(source: JobRecord, input: TransitionInput): T
       return { job, nextSub: "Final AW", notifyEventKey: "Final AW", toastMessage: "EVP อนุมัติแล้ว · Designer ส่ง Final AW" };
     }
     case "evpfix": {
-      job.files = appendFilesOrLink(job.files, input.linkUrl, input.uploadedFiles, `AW_EVP_fix_${job.pi}.pdf`, input.actorRole, input.today);
+      job.files = appendFilesOrLink(job.files, input.linkUrl, input.uploadedFiles, `AW_EVP_fix_${job.jobNo}.pdf`, input.actorRole, input.today);
       pushMove("EVP Review", "ส่ง AW แก้ไขให้ EVP", input.note);
       return { job, nextSub: "EVP Review", notifyEventKey: "EVP Review", toastMessage: "ส่งกลับให้ EVP แล้ว" };
     }
     case "final": {
-      job.files = appendFilesOrLink(job.files, undefined, input.uploadedFiles, `FinalAW_${job.pi}.ai`, input.actorRole, input.today);
+      job.files = appendFilesOrLink(job.files, undefined, input.uploadedFiles, `FinalAW_${job.jobNo}.ai`, input.actorRole, input.today);
       pushMove("Send to Factory", "Submit Final AW (.ai / .pdf)", input.note, "final");
       return { job, nextSub: "Send to Factory", notifyEventKey: "Send to Factory", toastMessage: "ส่ง Final AW แล้ว · แจ้ง Import ส่งโรงงาน" };
     }

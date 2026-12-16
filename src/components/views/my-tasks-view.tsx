@@ -146,7 +146,8 @@ export function MyTasksView() {
                 <Link key={j.id} href={`/jobs/${j.id}`} className="task">
                   <div>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-                      <b>{j.pi}</b>
+                      <b>{j.jobNo}</b>
+                      <span className="chip neu" style={{ fontSize: 11 }}>PI: {j.pi}</span>
                       <StatusPill status={curStatus(j)} />
                       <span className="hint">
                         {s} · {SUB_MAP[s].label}

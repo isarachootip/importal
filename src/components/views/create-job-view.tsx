@@ -86,7 +86,7 @@ export function CreateJobView() {
       if (!res.ok || !json.job) throw new Error(json.error ?? "แจ้งงานไม่สำเร็จ");
       upsertJobState(json.job, json.mail);
       await deleteDraftRemote(draftKey);
-      showToast(`ส่งงาน ${json.job.pi} แล้ว · รอ Designer ตรวจข้อมูลภายใน 2 วันทำงาน`);
+      showToast(`ส่งงาน ${json.job.jobNo} (PI: ${json.job.pi}) แล้ว · รอ Designer ตรวจข้อมูลภายใน 2 วันทำงาน`);
       router.push(`/jobs/${json.job.id}`);
     } catch (err) {
       showToast(err instanceof Error ? err.message : "เกิดข้อผิดพลาด");

@@ -4,7 +4,7 @@ import { MDSG_STAFF } from "@/lib/domain/directory-mdsg";
 import { generateDemoJobs } from "@/lib/domain/demo-generator";
 import { NOTIF_DEFS } from "@/lib/domain/rules-metadata";
 import { HOL_DEFAULT, todayBangkok } from "@/lib/domain/working-days";
-import { migrateLegacyDemoPiNumbers } from "./pi-migration-service";
+import { migrateLegacyJobNumbers } from "./pi-migration-service";
 
 const ROLE_ENUM_MAP: Record<StaffMemberDef["role"], TrackerRole> = {
   import: TrackerRole.IMPORT,
@@ -89,7 +89,7 @@ export async function seedDatabase(prisma: PrismaClient): Promise<void> {
   if (existingJobs === 0) {
     await resetDemoJobsInDb(prisma);
   } else {
-    await migrateLegacyDemoPiNumbers(prisma);
+    await migrateLegacyJobNumbers(prisma);
   }
 }
 
@@ -108,7 +108,7 @@ export async function resetDemoJobsInDb(prisma: PrismaClient): Promise<number> {
   for (const j of demoJobs) {
     await prisma.packagingJob.create({
       data: {
-        jobCode: j.jobCode,
+        jobNo: j.jobNo,
         piNumber: j.pi,
         piDate: j.piDate,
         bu: j.bu,

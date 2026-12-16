@@ -56,7 +56,7 @@ export function DashDesignerPart2({ data }: { data: DesignerDashboardData }) {
           <table className="tbl">
             <thead>
               <tr>
-                <th>PI No.</th><th>PI Approval</th><th>House Brand · Sdept</th><th className="r">Items</th><th>Status</th><th>ค้างที่</th><th>ขั้นตอนถัดไป</th>
+                <th>Job No.</th><th>PI No.</th><th>PI Approval</th><th>House Brand · Sdept</th><th className="r">Items</th><th>Status</th><th>ค้างที่</th><th>ขั้นตอนถัดไป</th>
                 <th style={{ borderLeft: "2px solid #fff" }}>กำหนดส่ง Final AW</th><th className="r">+/- Day</th>
                 <th style={{ borderLeft: "2px solid #fff" }}>กำหนดสินค้าเข้า</th><th className="r">+/- Day</th>
                 <th style={{ borderLeft: "2px solid #fff" }}>Designer</th><th>Import</th>
@@ -65,7 +65,8 @@ export function DashDesignerPart2({ data }: { data: DesignerDashboardData }) {
             <tbody>
               {od.length > 0 ? od.map((r) => (
                 <tr key={r.job.id} className="click" onClick={() => router.push(`/jobs/${r.job.id}`)}>
-                  <td style={{ whiteSpace: "nowrap" }}><a href={`/jobs/${r.job.id}`} onClick={(e) => e.preventDefault()}>{r.job.pi}</a></td>
+                  <td style={{ whiteSpace: "nowrap" }}><a href={`/jobs/${r.job.id}`} onClick={(e) => e.preventDefault()}>{r.job.jobNo}</a></td>
+                  <td style={{ whiteSpace: "nowrap" }}>{r.job.pi}</td>
                   <td style={{ whiteSpace: "nowrap" }}>{fmtThaiDate(r.job.piDate)}</td>
                   <td>{r.job.brand}<div className="hint" style={{ fontSize: 11 }}>{r.job.sdepts.map(sdeptLabel).join(" / ")}</div></td>
                   <td className="r">{r.job.items}</td>
@@ -79,7 +80,7 @@ export function DashDesignerPart2({ data }: { data: DesignerDashboardData }) {
                   <td style={{ borderLeft: "2px solid #EDF0F4" }}>{r.job.designer}</td>
                   <td style={{ whiteSpace: "nowrap" }}>{r.job.importer}</td>
                 </tr>
-              )) : <tr><td colSpan={13} className="hint">ไม่มีงานที่ยังไม่ส่ง Final AW</td></tr>}
+              )) : <tr><td colSpan={14} className="hint">ไม่มีงานที่ยังไม่ส่ง Final AW</td></tr>}
             </tbody>
           </table>
         </div>

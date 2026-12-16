@@ -50,6 +50,7 @@ export async function getBootstrapState(session: TrackerSession) {
     t: m.sentDate,
     key: m.eventKey,
     jid: m.jobId,
+    jobNo: m.jobNo,
     pi: m.piNumber,
     to: m.toList,
     toEmails: m.toEmails,

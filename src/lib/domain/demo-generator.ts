@@ -11,7 +11,7 @@ import {
 import { simulateJobHistory } from "./demo-simulator";
 import { SDEPT_MASTER } from "./directory-import-design";
 import type { HistoryMark, JobRecord } from "./job-types";
-import { allocateDailyPiNumber } from "./pi-number";
+import { allocateDailyJobNo } from "./job-number";
 import { addCalendarDays, calendarDiff } from "./working-days";
 
 export function hashString(text: string): number {
@@ -42,7 +42,7 @@ export function generateDemoJobs(today: string, holidays: ReadonlySet<string>): 
   const recentAnchor = addCalendarDays(today, -43);
   const cutoff = addCalendarDays(today, -175);
   const span = Math.max(30, calendarDiff(yearStart, addCalendarDays(today, -3)));
-  const piCounters = new Map<string, number>();
+  const jobNoCounters = new Map<string, number>();
   const list: JobRecord[] = [];
 
   for (let i = 0; i < 78; i++) {
@@ -54,14 +54,15 @@ export function generateDemoJobs(today: string, holidays: ReadonlySet<string>): 
     const lr = r();
     const sd = pick(SDEPT_MASTER);
     const sd2 = r() < 0.3 ? pick(SDEPT_MASTER) : null;
-    const pi = allocateDailyPiNumber(piDate, piCounters);
+    const jobNo = allocateDailyJobNo(piDate, jobNoCounters);
+    const pi = `SUP-${piDate.slice(2, 4)}${piDate.slice(5, 7)}-${String(i + 1).padStart(3, "0")}`;
     const license = piDate < cutoff
       ? lr < 0.7 ? "ไม่มี" : lr < 0.86 ? "TISI (มอก.)" : "อย."
       : lr < 0.88 ? "ไม่มี" : lr < 0.95 ? "TISI (มอก.)" : "อย.";
 
     const job: JobRecord = {
       id: `J${1001 + i}`,
-      jobCode: `J${1001 + i}`,
+      jobNo,
       pi,
       piDate,
       bu: pick(BU_LIST),
@@ -70,8 +71,8 @@ export function generateDemoJobs(today: string, holidays: ReadonlySet<string>): 
       pattern,
       sdept: sd.code,
       sdepts: sd2 && sd2.code !== sd.code ? [sd.code, sd2.code] : [sd.code],
-      folder: `https://drive.example.com/AW-Packaging/${pi}`,
-      folders: [`https://drive.example.com/AW-Packaging/${pi}`],
+      folder: `https://drive.example.com/AW-Packaging/${jobNo}`,
+      folders: [`https://drive.example.com/AW-Packaging/${jobNo}`],
       items: ri(4, 72),
       license,
       packages: [...new Set([pick(PACKAGES), pick(PACKAGES)])],
@@ -122,10 +123,11 @@ export function generateDemoJobs(today: string, holidays: ReadonlySet<string>): 
     let d = addCalendarDays(today, -(path.reduce((a, x) => a + x[1], 0) + ago) - 4);
     const piDate = addCalendarDays(d, -4);
     const idx = list.length;
-    const pi = allocateDailyPiNumber(piDate, piCounters);
+    const jobNo = allocateDailyJobNo(piDate, jobNoCounters);
+    const pi = `SUP-${piDate.slice(2, 4)}${piDate.slice(5, 7)}-${String(idx + 1).padStart(3, "0")}`;
     const job: JobRecord = {
       id: `J${1001 + idx}`,
-      jobCode: `J${1001 + idx}`,
+      jobNo,
       pi,
       piDate,
       bu: pick(BU_LIST),
@@ -134,8 +136,8 @@ export function generateDemoJobs(today: string, holidays: ReadonlySet<string>): 
       pattern: p,
       sdept: sd.code,
       sdepts: [sd.code],
-      folder: `https://drive.example.com/AW-Packaging/${pi}`,
-      folders: [`https://drive.example.com/AW-Packaging/${pi}`],
+      folder: `https://drive.example.com/AW-Packaging/${jobNo}`,
+      folders: [`https://drive.example.com/AW-Packaging/${jobNo}`],
       items: ri(6, 40),
       license: "ไม่มี",
       packages: [pick(PACKAGES)],
@@ -171,7 +173,7 @@ export function generateDemoJobs(today: string, holidays: ReadonlySet<string>): 
     const fin = j.history.find((h) => h.mark === "final")?.d;
     const lastSub = j.history.at(-1)!.sub;
     if (fin && ["In Production", "Goods Received"].includes(lastSub)) {
-      const rr = createRng(hashString(j.pi));
+      const rr = createRng(hashString(j.jobNo));
       const gr = j.history.find((h) => h.mark === "gr")?.d ?? null;
       j.skus = Array.from({ length: Math.min(j.items, 40) }, (_, idx) => {
         const sku = String(1000000 + Math.floor(rr() * 8999999));

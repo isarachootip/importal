@@ -11,6 +11,7 @@ import { resolveFolderLinks, validateFolderLinks } from "@/lib/domain/folder-lin
 import type { JobRecord } from "@/lib/domain/job-types";
 
 export interface JobFormValues {
+  jobNo: string;
   pi: string;
   piDate: string;
   bu: string;
@@ -32,6 +33,7 @@ export interface JobFormValues {
 export function buildInitialFormValues(today: string, job?: JobRecord): JobFormValues {
   if (!job) {
     return {
+      jobNo: "",
       pi: "",
       piDate: today,
       bu: BU_LIST[0],
@@ -53,6 +55,7 @@ export function buildInitialFormValues(today: string, job?: JobRecord): JobFormV
   const isKnownSup = (SUPPLIERS as readonly string[]).includes(job.supplier);
   const existingFolders = resolveFolderLinks(job.folder, job.folders);
   return {
+    jobNo: job.jobNo,
     pi: job.pi,
     piDate: job.piDate,
     bu: job.bu,
@@ -74,6 +77,7 @@ export function buildInitialFormValues(today: string, job?: JobRecord): JobFormV
 
 export function serializeFormDraft(v: JobFormValues): Record<string, string | boolean> {
   const out: Record<string, string | boolean> = {
+    pi: v.pi,
     piDate: v.piDate,
     bu: v.bu,
     supplierSelect: v.supplierSelect,
@@ -114,7 +118,8 @@ export function deserializeFormDraft(raw: Record<string, string | boolean>, fall
     folders = fallback.folders;
   }
   return {
-    pi: fallback.pi,
+    jobNo: fallback.jobNo,
+    pi: typeof raw.pi === "string" ? raw.pi : fallback.pi,
     piDate: typeof raw.piDate === "string" ? raw.piDate : fallback.piDate,
     bu: typeof raw.bu === "string" ? raw.bu : fallback.bu,
     supplierSelect: typeof raw.supplierSelect === "string" ? raw.supplierSelect : fallback.supplierSelect,
@@ -134,6 +139,9 @@ export function deserializeFormDraft(raw: Record<string, string | boolean>, fall
 }
 
 export function validateAndBuildApiPayload(v: JobFormValues) {
+  const pi = v.pi.trim();
+  if (!pi) return { err: "กรุณาระบุเลขที่ PI (จาก Supplier)" };
+  if (pi.length > 80) return { err: "เลขที่ PI ยาวเกิน 80 ตัวอักษร" };
   if (!v.piDate) return { err: "กรุณาระบุ PI approval date" };
   if (!v.sd1) return { err: "กรุณาเลือก Sdept & Sdept Name 1" };
   const sdepts = [v.sd1, v.sd2, v.sd3].filter(Boolean).map(Number);
@@ -145,6 +153,7 @@ export function validateAndBuildApiPayload(v: JobFormValues) {
   if ("err" in folderCheck) return { err: folderCheck.err };
   return {
     data: {
+      pi,
       piDate: v.piDate,
       bu: v.bu,
       supplier,

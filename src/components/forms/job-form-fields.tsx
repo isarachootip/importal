@@ -13,7 +13,7 @@ import {
   SUPPLIERS,
 } from "@/lib/domain/aw-constants";
 import { SDEPT_MASTER } from "@/lib/domain/directory-import-design";
-import { computeNextPiNumber } from "@/lib/domain/pi-number";
+import { computeNextJobNo, PI_NUMBER_MAX_LENGTH } from "@/lib/domain/job-number";
 import { FolderLinksField } from "./folder-links-field";
 import type { JobFormValues } from "./job-form-helpers";
 
@@ -51,35 +51,45 @@ export function JobFormFields({
   );
   const supOpts = useMemo(() => [...SUPPLIERS, OTHER_SUPPLIER], []);
   const isEdit = mode === "edit";
-  const autoPiPreview = useMemo(() => {
+  const autoJobNoPreview = useMemo(() => {
     try {
-      return computeNextPiNumber(today, jobs.map((j) => j.pi));
+      return computeNextJobNo(today, jobs.map((j) => j.jobNo));
     } catch {
-      return "PI2612160001";
+      return "JOB2612160001";
     }
   }, [today, jobs]);
-  const displayPi = isEdit ? values.pi : autoPiPreview;
+  const displayJobNo = isEdit ? values.jobNo : autoJobNoPreview;
 
   return (
     <div className="form">
       <label className="fld">
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-          PI Number
+          Job No.
           <span className="chip neu" style={{ fontSize: 11, fontWeight: 500, padding: "1px 7px" }}>
             {isEdit ? "ล็อกอัตโนมัติ" : "Auto"}
           </span>
         </span>
         <input
-          value={displayPi}
+          value={displayJobNo}
           readOnly
           aria-readonly="true"
-          title={isEdit ? "เลขที่ PI ไม่สามารถแก้ไขได้" : "ระบบสร้างเลขที่ PI อัตโนมัติ"}
+          title={isEdit ? "เลขที่ Job No. ไม่สามารถแก้ไขได้" : "ระบบสร้างเลขที่ Job No. อัตโนมัติ"}
         />
         <small>
           {isEdit
-            ? "เลขที่ PI ถูกสร้างอัตโนมัติโดยระบบ ไม่สามารถแก้ไขได้"
-            : "ระบบสร้างอัตโนมัติตามวันที่แจ้งงาน (PI + yymmdd + running 4 หลัก) และยืนยันเลขจริงตอนกดส่งงาน"}
+            ? "เลขที่ Job No. ถูกสร้างอัตโนมัติโดยระบบ ไม่สามารถแก้ไขได้"
+            : "ระบบสร้างอัตโนมัติตามวันที่แจ้งงาน (JOB + yymmdd + running 4 หลัก)"}
         </small>
+      </label>
+
+      <label className="fld">
+        <span>PI Number (จาก Supplier) <span className="req">*</span></span>
+        <input
+          value={values.pi}
+          maxLength={PI_NUMBER_MAX_LENGTH}
+          placeholder="เช่น PI-2026-001 (กรอกเลข PI ของ Supplier)"
+          onChange={(e) => onChange((p) => ({ ...p, pi: e.target.value }))}
+        />
       </label>
 
       <label className="fld">

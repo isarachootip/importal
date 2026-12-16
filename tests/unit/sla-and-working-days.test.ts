@@ -17,8 +17,8 @@ const HOL = new Set<string>(HOL_DEFAULT);
 function makeJob(overrides: Partial<JobRecord> = {}): JobRecord {
   return {
     id: "J1",
-    jobCode: "J1001",
-    pi: "PI2611020001",
+    jobNo: "JOB2611020001",
+    pi: "SUP-2611-001",
     piDate: "2026-11-02",
     bu: "TWD",
     supplier: "Supplier A (CN)",

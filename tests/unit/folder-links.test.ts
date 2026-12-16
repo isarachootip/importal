@@ -14,6 +14,7 @@ import {
 import { JobFormSchema } from "@/lib/validations/aw-schemas";
 
 const BASE_PAYLOAD = {
+  pi: "SUP-PI-2026-001",
   piDate: "2026-12-16",
   bu: "TWD" as const,
   supplier: "Supplier A (CN)",
@@ -138,6 +139,7 @@ describe("Multiple Share Folder links per PI", () => {
     const base = buildInitialFormValues("2026-12-16");
     const filled = {
       ...base,
+      pi: "SUP-PI-2026-001",
       sd1: "102",
       brief: "Y" as const,
       folders: [

@@ -41,7 +41,7 @@ export interface JobSkuEntry {
 
 export interface JobRecord {
   id: string;
-  jobCode: string;
+  jobNo: string;
   pi: string;
   piDate: string;
   bu: string;
@@ -82,6 +82,7 @@ export interface OutboxMail {
   t: string;
   key: string;
   jid: string | null;
+  jobNo: string;
   pi: string;
   to: string[];
   toEmails: string[];

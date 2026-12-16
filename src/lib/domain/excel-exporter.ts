@@ -75,7 +75,7 @@ export async function buildJobsReportXlsx(
   const D = (d: string | null | undefined): XlsxCellValue => (d ? { d } : "");
   const sg = (n: number | null, good?: boolean): XlsxCellValue => (n == null ? "" : { v: n, s: n > 0 ? 5 : good ? 6 : 11 });
 
-  const H2 = ["PI No.", "PI อนุมัติ", "House Brand", "Supplier", "Sdept 1", "Sdept 2", "Sdept 3", "Pattern", "Items", "License", "ประชุม Brief", "Status", "Sub Status", "ค้างที่ (ผู้รับผิดชอบ)", "เริ่มขั้นนี้", "วันในขั้นนี้", "SLA ขั้นนี้", "ผล SLA ขั้นนี้", "รอบแก้ Draft", "วันรวมตั้งแต่ PI อนุมัติ", "ครบกำหนด Final AW", "+/- วัน Final AW", "วันที่ Final AW จริง", "ครบกำหนดสินค้าเข้า", "+/- วัน สินค้าเข้า", "วันที่สินค้าเข้า (SKU แรก)", "On-time Overall", "PO Number", "Designer", "Import", "Link Share Folder"];
+  const H2 = ["Job No.", "PI No.", "PI อนุมัติ", "House Brand", "Supplier", "Sdept 1", "Sdept 2", "Sdept 3", "Pattern", "Items", "License", "ประชุม Brief", "Status", "Sub Status", "ค้างที่ (ผู้รับผิดชอบ)", "เริ่มขั้นนี้", "วันในขั้นนี้", "SLA ขั้นนี้", "ผล SLA ขั้นนี้", "รอบแก้ Draft", "วันรวมตั้งแต่ PI อนุมัติ", "ครบกำหนด Final AW", "+/- วัน Final AW", "วันที่ Final AW จริง", "ครบกำหนดสินค้าเข้า", "+/- วัน สินค้าเข้า", "วันที่สินค้าเข้า (SKU แรก)", "On-time Overall", "PO Number", "Designer", "Import", "Link Share Folder"];
   const r2: XlsxCellValue[][] = [H2.map(H)];
   F.forEach((j) => {
     const sd = j.sdepts;
@@ -90,7 +90,7 @@ export async function buildJobsReportXlsx(
     const res = !open || sla == null || di == null ? "" : di > sla ? `เกิน ${di - sla} วัน` : "ทัน";
     const ot = s === "Cancelled" ? "" : gr ? (diffWorkingDays(j.piDate, gr, holidays) <= totalSla(j) ? "ทัน" : "ช้า") : (diffWorkingDays(j.piDate, today, holidays) > totalSla(j) ? "Pending เลยกำหนด" : "Pending ยังไม่ถึงกำหนด");
     r2.push([
-      { v: j.pi, s: 9 }, D(j.piDate), j.brand, j.supplier,
+      { v: j.jobNo, s: 9 }, j.pi, D(j.piDate), j.brand, j.supplier,
       sd[0] ? sdeptLabel(sd[0]) : "", sd[1] ? sdeptLabel(sd[1]) : "", sd[2] ? sdeptLabel(sd[2]) : "",
       jobPattern(j).name, j.items, j.license, j.brief, curStatus(j), s, open ? ownerLabel(j) : "",
       open ? D(stageStart(j)) : "", di, open ? sla : "",
@@ -103,7 +103,7 @@ export async function buildJobsReportXlsx(
     ]);
   });
 
-  const r3: XlsxCellValue[][] = [["PI No.", "House Brand", "Designer", "Status", "Sub Status ปัจจุบัน", "PI อนุมัติ → แจ้งงาน", ...PHASES.map((p) => `${p[0]}\n(SLA ${p[2]})`), "รวม (วันทำงาน)", "SLA รวม", "ผล"].map(H)];
+  const r3: XlsxCellValue[][] = [["Job No.", "PI No.", "House Brand", "Designer", "Status", "Sub Status ปัจจุบัน", "PI อนุมัติ → แจ้งงาน", ...PHASES.map((p) => `${p[0]}\n(SLA ${p[2]})`), "รวม (วันทำงาน)", "SLA รวม", "ผล"].map(H)];
   F.forEach((j) => {
     const st = buildStepRows(j, today, holidays);
     const curN = isOpenJob(j) && st.length ? st[st.length - 1]!.name : "";
@@ -119,14 +119,14 @@ export async function buildJobsReportXlsx(
     const ts = totalSla(j);
     const done = Boolean(dateOfMark(j, "gr"));
     const outcome: XlsxCellValue = curSub(j) === "Cancelled" ? "" : done ? (tot <= ts ? { v: "ทัน", s: 14 } : { v: `ช้า ${tot - ts} วัน`, s: 4 }) : (tot > ts ? { v: `เกินแล้ว ${tot - ts} วัน`, s: 4 } : { v: `เหลือ ${ts - tot} วัน`, s: 0 });
-    r3.push([{ v: j.pi, s: 9 }, j.brand, j.designer, curStatus(j), curSub(j), pre, ...cells, { v: tot, s: 12 }, ts, outcome]);
+    r3.push([{ v: j.jobNo, s: 9 }, j.pi, j.brand, j.designer, curStatus(j), curSub(j), pre, ...cells, { v: tot, s: 12 }, ts, outcome]);
   });
 
-  const r4: XlsxCellValue[][] = [["PI No.", "House Brand", "Designer", "Import", "ลำดับ", "ขั้นตอน (Sub Status)", "Status", "ผู้รับผิดชอบ", "วันเริ่ม", "วันจบ", "จำนวนวัน", "SLA", "ผล", "เสร็จแล้ว?", "ผลลัพธ์ / การดำเนินการ", "หมายเหตุ"].map(H)];
+  const r4: XlsxCellValue[][] = [["Job No.", "PI No.", "House Brand", "Designer", "Import", "ลำดับ", "ขั้นตอน (Sub Status)", "Status", "ผู้รับผิดชอบ", "วันเริ่ม", "วันจบ", "จำนวนวัน", "SLA", "ผล", "เสร็จแล้ว?", "ผลลัพธ์ / การดำเนินการ", "หมายเหตุ"].map(H)];
   F.forEach((j) => {
     buildStepRows(j, today, holidays).forEach((x, idx) => {
       const ov = x.sla != null && x.days > x.sla;
-      r4.push([j.pi, j.brand, j.designer, j.importer, idx + 1, x.name, x.st, x.who, D(x.start), x.end ? D(x.end) : "", x.cur ? { v: x.days, s: 10 } : x.days, x.sla ?? "", x.sla == null ? "" : ov ? { v: `เกิน ${x.days - x.sla}`, s: 4 } : { v: "ทัน", s: 14 }, x.cur ? "กำลังทำ" : "เสร็จ", x.cur ? "" : x.act, x.note]);
+      r4.push([j.jobNo, j.pi, j.brand, j.designer, j.importer, idx + 1, x.name, x.st, x.who, D(x.start), x.end ? D(x.end) : "", x.cur ? { v: x.days, s: 10 } : x.days, x.sla ?? "", x.sla == null ? "" : ov ? { v: `เกิน ${x.days - x.sla}`, s: 4 } : { v: "ทัน", s: 14 }, x.cur ? "กำลังทำ" : "เสร็จ", x.cur ? "" : x.act, x.note]);
     });
   });
 
@@ -136,14 +136,14 @@ export async function buildJobsReportXlsx(
     [{ v: `ข้อมูล ณ ${fmtThaiDate(today)} · ตัวกรอง: ${filterSummary}`, s: 8 }],
     [{ v: "นับเป็นวันทำงาน (ไม่รวมเสาร์-อาทิตย์และวันหยุด) · ช่องสีเหลือง = ขั้นที่งานอยู่ตอนนี้ · ตัวเลข + สีแดง = เลยกำหนด, − สีเขียว = ยังเหลือเวลา", s: 8 }],
     [],
-    [H("Status"), H("จำนวน PI"), H("Items"), H("เกิน SLA ขั้นปัจจุบัน")],
+    [H("Status"), H("จำนวน Job"), H("Items"), H("เกิน SLA ขั้นปัจจุบัน")],
   ];
   STATUS_LIST.forEach((s) => {
     const g = F.filter((j) => curStatus(j) === s);
     if (g.length) r1.push([s, g.length, g.reduce((a, j) => a + j.items, 0), g.filter((j) => isOverdue(j, today, holidays)).length || ""]);
   });
   r1.push([{ v: "รวม", s: 9 }, { v: F.length, s: 12 }, { v: F.reduce((a, j) => a + j.items, 0), s: 12 }, { v: F.filter((j) => isOverdue(j, today, holidays)).length, s: 12 }]);
-  r1.push([], [H("งานที่ยังค้าง · Sub Status"), H("ค้างที่"), H("จำนวน PI"), H("เกิน SLA"), H("เฉลี่ยวันในขั้น"), H("SLA (วัน)")]);
+  r1.push([], [H("งานที่ยังค้าง · Sub Status"), H("ค้างที่"), H("จำนวน Job"), H("เกิน SLA"), H("เฉลี่ยวันในขั้น"), H("SLA (วัน)")]);
   (Object.keys(SUB_MAP) as SubStatus[]).forEach((s) => {
     const g = op.filter((j) => curSub(j) === s);
     if (!g.length) return;
@@ -170,9 +170,9 @@ export async function buildJobsReportXlsx(
 
   return buildXlsxWorkbookBuffer([
     { name: "สรุป", rows: r1, cols: [34, 18, 14, 18, 18, 18], hts: { 1: 26 } },
-    { name: "รายการงาน", rows: r2, cols: [15, 11, 16, 18, 24, 22, 22, 30, 8, 13, 11, 13, 16, 20, 11, 10, 9, 13, 9, 12, 13, 10, 13, 13, 10, 14, 20, 16, 16, 16, 36], freeze: [1, 1], filter: 1, hts: { 1: 36 } },
-    { name: "วันในแต่ละขั้น", rows: r3, cols: [15, 16, 16, 13, 16, 12, ...PHASES.map(() => 14), 12, 10, 18], freeze: [1, 1], filter: 1, hts: { 1: 44 } },
-    { name: "ประวัติขั้นตอน", rows: r4, cols: [15, 16, 16, 16, 7, 22, 12, 16, 11, 11, 10, 8, 10, 10, 34, 40], freeze: [1, 1], filter: 1, hts: { 1: 32 } },
+    { name: "รายการงาน", rows: r2, cols: [16, 16, 11, 16, 18, 24, 22, 22, 30, 8, 13, 11, 13, 16, 20, 11, 10, 9, 13, 9, 12, 13, 10, 13, 13, 10, 14, 20, 16, 16, 16, 36], freeze: [1, 1], filter: 1, hts: { 1: 36 } },
+    { name: "วันในแต่ละขั้น", rows: r3, cols: [16, 16, 16, 16, 13, 16, 12, ...PHASES.map(() => 14), 12, 10, 18], freeze: [1, 1], filter: 1, hts: { 1: 44 } },
+    { name: "ประวัติขั้นตอน", rows: r4, cols: [16, 16, 16, 16, 16, 7, 22, 12, 16, 11, 11, 10, 8, 10, 10, 34, 40], freeze: [1, 1], filter: 1, hts: { 1: 32 } },
     { name: "คำอธิบาย", rows: r5, cols: [28, 100] },
   ]);
 }

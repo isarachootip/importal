@@ -66,11 +66,11 @@ export function simulateJobHistory(
   }
   if (!go("Final AW", ri(1, 3), "evp", "EVP อนุมัติ AW")) return;
   if (!go("Send to Factory", ri(0, 2), "designer", "Submit Final AW (.ai / .pdf)", "", "final")) return;
-  j.files.push({ name: `FinalAW_${j.pi}.ai`, by: "designer", d });
+  j.files.push({ name: `FinalAW_${j.jobNo}.ai`, by: "designer", d });
   const lt = ri(40, 55);
   if (!go("In Production", ri(0, 2), "import", `ส่ง Final AW ให้โรงงาน · Leadtime ${lt} วัน · Upload SKU number แล้ว`)) return;
   j.leadtime = lt;
-  j.skuFile = `SKU_${j.pi}.xlsx`;
+  j.skuFile = `SKU_${j.jobNo}.xlsx`;
   j.files.push({ name: j.skuFile, by: "import", d });
   const extraLic = j.license === "TISI (มอก.)" ? ri(70, 110) : j.license === "อย." ? ri(40, 75) : 0;
   go("Goods Received", lt + ri(14, 26) + extraLic, "system", "Auto Sync PO · Goods received date", "", "gr");
