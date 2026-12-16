@@ -13,6 +13,7 @@ import {
   SUPPLIERS,
 } from "@/lib/domain/aw-constants";
 import { SDEPT_MASTER } from "@/lib/domain/directory-import-design";
+import { formatPiNumber } from "@/lib/domain/pi-number";
 import type { JobFormValues } from "./job-form-helpers";
 
 export {
@@ -46,12 +47,26 @@ export function JobFormFields({
     []
   );
   const supOpts = useMemo(() => [...SUPPLIERS, OTHER_SUPPLIER], []);
+  const piExample = useMemo(() => {
+    try {
+      return formatPiNumber(values.piDate || today, 1);
+    } catch {
+      return "2612160001";
+    }
+  }, [values.piDate, today]);
 
   return (
     <div className="form">
       <label className="fld">
         <span>PI Number <span className="req">*</span></span>
-        <input value={values.pi} placeholder="เช่น PI-2611-065" onChange={(e) => onChange((p) => ({ ...p, pi: e.target.value }))} />
+        <input
+          value={values.pi}
+          inputMode="numeric"
+          maxLength={10}
+          placeholder={`เช่น ${piExample}`}
+          onChange={(e) => onChange((p) => ({ ...p, pi: e.target.value }))}
+        />
+        <small>รูปแบบ yymmdd + running 4 หลัก (เช่น {piExample})</small>
       </label>
 
       <label className="fld">

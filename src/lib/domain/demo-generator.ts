@@ -11,6 +11,7 @@ import {
 import { simulateJobHistory } from "./demo-simulator";
 import { SDEPT_MASTER } from "./directory-import-design";
 import type { HistoryMark, JobRecord } from "./job-types";
+import { allocateDailyPiNumber } from "./pi-number";
 import { addCalendarDays, calendarDiff } from "./working-days";
 
 export function hashString(text: string): number {
@@ -41,6 +42,7 @@ export function generateDemoJobs(today: string, holidays: ReadonlySet<string>): 
   const recentAnchor = addCalendarDays(today, -43);
   const cutoff = addCalendarDays(today, -175);
   const span = Math.max(30, calendarDiff(yearStart, addCalendarDays(today, -3)));
+  const piCounters = new Map<string, number>();
   const list: JobRecord[] = [];
 
   for (let i = 0; i < 78; i++) {
@@ -52,7 +54,7 @@ export function generateDemoJobs(today: string, holidays: ReadonlySet<string>): 
     const lr = r();
     const sd = pick(SDEPT_MASTER);
     const sd2 = r() < 0.3 ? pick(SDEPT_MASTER) : null;
-    const pi = `PI-${piDate.slice(2, 4)}${piDate.slice(5, 7)}-${String(i + 1).padStart(3, "0")}`;
+    const pi = allocateDailyPiNumber(piDate, piCounters);
     const license = piDate < cutoff
       ? lr < 0.7 ? "ไม่มี" : lr < 0.86 ? "TISI (มอก.)" : "อย."
       : lr < 0.88 ? "ไม่มี" : lr < 0.95 ? "TISI (มอก.)" : "อย.";
@@ -119,7 +121,7 @@ export function generateDemoJobs(today: string, holidays: ReadonlySet<string>): 
     let d = addCalendarDays(today, -(path.reduce((a, x) => a + x[1], 0) + ago) - 4);
     const piDate = addCalendarDays(d, -4);
     const idx = list.length;
-    const pi = `PI-${piDate.slice(2, 4)}${piDate.slice(5, 7)}-${String(idx + 1).padStart(3, "0")}`;
+    const pi = allocateDailyPiNumber(piDate, piCounters);
     const job: JobRecord = {
       id: `J${1001 + idx}`,
       jobCode: `J${1001 + idx}`,

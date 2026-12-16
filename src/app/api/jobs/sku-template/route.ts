@@ -5,6 +5,7 @@ import {
   parseSkuCsvText,
   parseSkuXlsxBuffer,
 } from "@/lib/domain/sku-parser";
+import { formatPiNumber } from "@/lib/domain/pi-number";
 import { sanitizeFileName, putObjectBuffer } from "@/lib/storage/s3";
 import { todayBangkok } from "@/lib/domain/working-days";
 import { handleApiError, jsonOk } from "@/lib/services/api-helpers";
@@ -33,7 +34,7 @@ export async function POST(req: Request) {
 
     if (contentType.includes("application/json")) {
       const body = (await req.json()) as { mode?: string; pi?: string; items?: number; piDate?: string };
-      const pi = body.pi ?? "PI-DEMO";
+      const pi = body.pi ?? formatPiNumber(today, 1);
       const items = Number(body.items ?? 12);
       const piDate = body.piDate ?? today;
       const parsed = generateDemoSkuList(pi, items, piDate, today);

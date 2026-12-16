@@ -7,6 +7,7 @@ import {
   PACKAGES,
   SUPPLIERS,
 } from "@/lib/domain/aw-constants";
+import { isValidPiNumber, PI_NUMBER_ERROR_MSG } from "@/lib/domain/pi-number";
 import type { JobRecord } from "@/lib/domain/job-types";
 
 export interface JobFormValues {
@@ -118,6 +119,7 @@ export function deserializeFormDraft(raw: Record<string, string | boolean>, fall
 
 export function validateAndBuildApiPayload(v: JobFormValues) {
   if (!v.pi.trim() || !v.piDate) return { err: "กรุณาระบุ PI Number และ PI approval date" };
+  if (!isValidPiNumber(v.pi)) return { err: PI_NUMBER_ERROR_MSG };
   if (!v.sd1) return { err: "กรุณาเลือก Sdept & Sdept Name 1" };
   const sdepts = [v.sd1, v.sd2, v.sd3].filter(Boolean).map(Number);
   if (new Set(sdepts).size !== sdepts.length) return { err: "เลือก Sdept ซ้ำกัน" };

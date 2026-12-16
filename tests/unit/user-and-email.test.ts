@@ -129,7 +129,7 @@ const MOCK_STAFF: DirectoryUserRecord[] = [
 
 const MOCK_JOB = {
   id: "job-1",
-  pi: "PI-2026-001",
+  pi: "2612160001",
   importer: "คุณบีม",
   designer: "คุณอ้อม",
   sdepts: [102],

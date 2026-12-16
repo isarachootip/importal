@@ -34,8 +34,9 @@ test.describe("AW Packaging Tracker — Full E2E Verification", () => {
     // 3. Create Job (/create) + Save Draft in PostgreSQL + Submit New PI
     await page.goto("/create");
     await expect(page.getByRole("heading", { name: "แจ้งงานออกแบบ Packaging" })).toBeVisible();
-    const uniquePi = `PI-E2E-${Date.now().toString().slice(-5)}`;
-    await page.getByPlaceholder("เช่น PI-2611-065").fill(uniquePi);
+    const runSeq = String((Date.now() % 8999) + 1000);
+    const uniquePi = `261216${runSeq}`;
+    await page.getByLabel(/PI Number/).fill(uniquePi);
     const sdeptInput = page.getByLabel("Sdept & Sdept Name 1");
     await sdeptInput.click();
     await sdeptInput.fill("102");
