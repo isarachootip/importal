@@ -18,7 +18,7 @@ function makeJob(overrides: Partial<JobRecord> = {}): JobRecord {
   return {
     id: "J1",
     jobCode: "J1001",
-    pi: "2611020001",
+    pi: "PI2611020001",
     piDate: "2026-11-02",
     bu: "TWD",
     supplier: "Supplier A (CN)",
@@ -26,7 +26,7 @@ function makeJob(overrides: Partial<JobRecord> = {}): JobRecord {
     pattern: 3,
     sdept: 102,
     sdepts: [102],
-    folder: "https://drive.example.com/2611020001",
+    folder: "https://drive.example.com/PI2611020001",
     items: 12,
     license: "ไม่มี",
     packages: ["Color Box"],

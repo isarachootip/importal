@@ -35,7 +35,7 @@ test.describe("Thaiwatsadu Packaging Tracking — Full E2E Verification", () => 
     await page.goto("/create");
     await expect(page.getByRole("heading", { name: "แจ้งงานออกแบบ Packaging" })).toBeVisible();
     const runSeq = String((Date.now() % 8999) + 1000);
-    const uniquePi = `261216${runSeq}`;
+    const uniquePi = `PI261216${runSeq}`;
     await page.getByLabel(/PI Number/).fill(uniquePi);
     const sdeptInput = page.getByLabel("Sdept & Sdept Name 1");
     await sdeptInput.click();

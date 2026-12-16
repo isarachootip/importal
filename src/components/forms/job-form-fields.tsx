@@ -51,7 +51,7 @@ export function JobFormFields({
     try {
       return formatPiNumber(values.piDate || today, 1);
     } catch {
-      return "2612160001";
+      return "PI2612160001";
     }
   }, [values.piDate, today]);
 
@@ -61,12 +61,11 @@ export function JobFormFields({
         <span>PI Number <span className="req">*</span></span>
         <input
           value={values.pi}
-          inputMode="numeric"
-          maxLength={10}
+          maxLength={12}
           placeholder={`เช่น ${piExample}`}
-          onChange={(e) => onChange((p) => ({ ...p, pi: e.target.value }))}
+          onChange={(e) => onChange((p) => ({ ...p, pi: e.target.value.toUpperCase() }))}
         />
-        <small>รูปแบบ yymmdd + running 4 หลัก (เช่น {piExample})</small>
+        <small>รูปแบบ PI + yymmdd + running 4 หลัก (เช่น {piExample})</small>
       </label>
 
       <label className="fld">

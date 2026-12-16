@@ -7,7 +7,7 @@ function baseJob(pattern = 4): JobRecord {
   return {
     id: "J1",
     jobCode: "J1001",
-    pi: "2611020010",
+    pi: "PI2611020010",
     piDate: "2026-11-02",
     bu: "TWD",
     supplier: "Supplier A (CN)",
@@ -15,7 +15,7 @@ function baseJob(pattern = 4): JobRecord {
     pattern,
     sdept: 102,
     sdepts: [102],
-    folder: "https://drive.example.com/2611020010",
+    folder: "https://drive.example.com/PI2611020010",
     items: 10,
     license: "ไม่มี",
     packages: ["Color Box"],

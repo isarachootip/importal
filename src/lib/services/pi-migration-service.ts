@@ -2,13 +2,15 @@ import type { PrismaClient } from "@prisma/client";
 import {
   allocateDailyPiNumber,
   formatPiDatePrefix,
+  isBareNumericPiNumber,
   isLegacyDemoPiNumber,
   isValidPiNumber,
+  PI_PREFIX,
 } from "@/lib/domain/pi-number";
 
 /**
- * Idempotently upgrades legacy demo PI numbers (`PI-YYMM-NNN`) in PostgreSQL
- * to the `yymmddxxxx` format while preserving existing valid PI numbers.
+ * Idempotently upgrades legacy PI numbers (`PI-YYMM-NNN` and bare `yymmddxxxx`)
+ * in PostgreSQL to `PIyymmddxxxx` while preserving existing valid PI numbers.
  */
 export async function migrateLegacyDemoPiNumbers(prisma: PrismaClient): Promise<number> {
   const jobs = await prisma.packagingJob.findMany({
@@ -16,22 +18,41 @@ export async function migrateLegacyDemoPiNumbers(prisma: PrismaClient): Promise<
     orderBy: [{ piDate: "asc" }, { jobCode: "asc" }],
   });
 
-  const legacyJobs = jobs.filter((j) => isLegacyDemoPiNumber(j.piNumber));
-  if (legacyJobs.length === 0) return 0;
+  const toUpgrade = jobs.filter(
+    (j) => isBareNumericPiNumber(j.piNumber) || isLegacyDemoPiNumber(j.piNumber)
+  );
+  if (toUpgrade.length === 0) return 0;
 
+  const usedPis = new Set<string>();
   const counters = new Map<string, number>();
   for (const job of jobs) {
     if (!isValidPiNumber(job.piNumber)) continue;
-    const prefix = job.piNumber.slice(0, 6);
-    const running = Number(job.piNumber.slice(6, 10));
+    usedPis.add(job.piNumber);
+    const digits = job.piNumber.slice(PI_PREFIX.length);
+    const prefix = digits.slice(0, 6);
+    const running = Number(digits.slice(6, 10));
     counters.set(prefix, Math.max(counters.get(prefix) ?? 0, running));
   }
 
-  for (const job of legacyJobs) {
+  for (const job of toUpgrade) {
     const oldPi = job.piNumber;
-    const prefix = formatPiDatePrefix(job.piDate);
-    if (!counters.has(prefix)) counters.set(prefix, 0);
-    const newPi = allocateDailyPiNumber(job.piDate, counters);
+    let newPi: string;
+
+    if (isBareNumericPiNumber(oldPi) && !usedPis.has(`${PI_PREFIX}${oldPi}`)) {
+      newPi = `${PI_PREFIX}${oldPi}`;
+      const prefix = oldPi.slice(0, 6);
+      const running = Number(oldPi.slice(6, 10));
+      counters.set(prefix, Math.max(counters.get(prefix) ?? 0, running));
+    } else {
+      const prefix = formatPiDatePrefix(job.piDate);
+      if (!counters.has(prefix)) counters.set(prefix, 0);
+      newPi = allocateDailyPiNumber(job.piDate, counters);
+      while (usedPis.has(newPi)) {
+        newPi = allocateDailyPiNumber(job.piDate, counters);
+      }
+    }
+    usedPis.add(newPi);
+
     const nextFolder = job.folderUrl.endsWith(`/${oldPi}`)
       ? `${job.folderUrl.slice(0, -oldPi.length)}${newPi}`
       : job.folderUrl;
@@ -56,5 +77,5 @@ export async function migrateLegacyDemoPiNumbers(prisma: PrismaClient): Promise<
     }
   }
 
-  return legacyJobs.length;
+  return toUpgrade.length;
 }
