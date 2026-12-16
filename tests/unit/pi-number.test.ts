@@ -95,7 +95,7 @@ describe("PI number domain rules (PI + yymmdd + 4-digit running)", () => {
       pi: "",
       sd1: "102",
       brief: "Y" as const,
-      folder: "https://drive.example.com/folder",
+      folders: ["https://drive.example.com/folder"],
     };
     const checked = validateAndBuildApiPayload(values);
     expect("data" in checked).toBe(true);

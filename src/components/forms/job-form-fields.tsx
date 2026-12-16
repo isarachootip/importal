@@ -14,6 +14,7 @@ import {
 } from "@/lib/domain/aw-constants";
 import { SDEPT_MASTER } from "@/lib/domain/directory-import-design";
 import { computeNextPiNumber } from "@/lib/domain/pi-number";
+import { FolderLinksField } from "./folder-links-field";
 import type { JobFormValues } from "./job-form-helpers";
 
 export {
@@ -171,11 +172,10 @@ export function JobFormFields({
         </div>
       </div>
 
-      <div className="fld full" style={{ borderTop: "1px solid var(--line)", paddingTop: 14 }}>
-        <span>Link Share Folder · Data for designing Packaging <span className="req">*</span></span>
-        <input type="url" value={values.folder} placeholder="https://… (ตั้งชื่อ Folder เป็นเลขที่ PI)" onChange={(e) => onChange((p) => ({ ...p, folder: e.target.value }))} />
-        <small>ใน Folder ควรมี: Product information · Product&apos;s Pictures · Packaging&apos;s Size &amp; Dimension · Reference Design · Package Design · มอก. · Shipping Mark</small>
-      </div>
+      <FolderLinksField
+        folders={values.folders}
+        onChange={(nextFolders) => onChange((p) => ({ ...p, folders: nextFolders }))}
+      />
     </div>
   );
 }

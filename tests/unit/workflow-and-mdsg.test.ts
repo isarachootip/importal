@@ -16,6 +16,7 @@ function baseJob(pattern = 4): JobRecord {
     sdept: 102,
     sdepts: [102],
     folder: "https://drive.example.com/PI2611020010",
+    folders: ["https://drive.example.com/PI2611020010"],
     items: 10,
     license: "ไม่มี",
     packages: ["Color Box"],

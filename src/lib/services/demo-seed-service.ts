@@ -123,6 +123,7 @@ export async function resetDemoJobsInDb(prisma: PrismaClient): Promise<number> {
         designerName: j.designer,
         briefRequired: j.brief,
         folderUrl: j.folder,
+        folderUrls: j.folders,
         hasPhotoShoot: j.photo,
         leadtimeDays: j.leadtime ?? null,
         poNumber: j.poNumber ?? null,

@@ -44,6 +44,8 @@ test.describe("Thaiwatsadu Packaging Tracking — Full E2E Verification", () => 
     await page.getByRole("option", { name: /102 Door Material/ }).click();
     await page.getByText("Y · นัดประชุม Brief").click();
     await page.getByPlaceholder("https://… (ตั้งชื่อ Folder เป็นเลขที่ PI)").fill(`https://drive.example.com/${previewPi}`);
+    await page.getByRole("button", { name: /\+ เพิ่มลิงก์แบบร่าง/ }).click();
+    await page.getByLabel("Link Share Folder แบบร่าง 2").fill(`https://drive.example.com/${previewPi}/draft-2`);
 
     // Save Draft & verify persistence across reload
     await page.getByRole("button", { name: /บันทึกร่าง/ }).click();
@@ -57,6 +59,7 @@ test.describe("Thaiwatsadu Packaging Tracking — Full E2E Verification", () => 
     await expect(page).toHaveURL(/\/jobs\//);
     const piHeading = page.getByRole("heading", { name: /^PI\d{10}$/ });
     await expect(piHeading).toBeVisible();
+    await expect(page.getByRole("link", { name: `https://drive.example.com/${previewPi}/draft-2` })).toBeVisible();
     const uniquePi = (await piHeading.textContent())?.trim() ?? previewPi;
 
     // 4. Designer: Info Checking -> Confirm Info Complete -> Drafting -> Send Draft

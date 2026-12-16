@@ -7,6 +7,7 @@ import {
   PACKAGES,
   SUPPLIERS,
 } from "@/lib/domain/aw-constants";
+import { resolveFolderLinks, validateFolderLinks } from "@/lib/domain/folder-links";
 import type { JobRecord } from "@/lib/domain/job-types";
 
 export interface JobFormValues {
@@ -25,7 +26,7 @@ export interface JobFormValues {
   designer: string;
   brief: "" | "Y" | "N";
   packages: string[];
-  folder: string;
+  folders: string[];
 }
 
 export function buildInitialFormValues(today: string, job?: JobRecord): JobFormValues {
@@ -46,10 +47,11 @@ export function buildInitialFormValues(today: string, job?: JobRecord): JobFormV
       designer: DESIGNER_NAMES[0] ?? "คุณพีท",
       brief: "",
       packages: [PACKAGES[0]],
-      folder: "",
+      folders: [""],
     };
   }
   const isKnownSup = (SUPPLIERS as readonly string[]).includes(job.supplier);
+  const existingFolders = resolveFolderLinks(job.folder, job.folders);
   return {
     pi: job.pi,
     piDate: job.piDate,
@@ -66,7 +68,7 @@ export function buildInitialFormValues(today: string, job?: JobRecord): JobFormV
     designer: job.designer,
     brief: job.brief,
     packages: [...job.packages],
-    folder: job.folder,
+    folders: existingFolders.length > 0 ? existingFolders : [""],
   };
 }
 
@@ -85,8 +87,12 @@ export function serializeFormDraft(v: JobFormValues): Record<string, string | bo
     license: v.license,
     designer: v.designer,
     brief: v.brief,
-    folder: v.folder,
+    folder: v.folders[0] ?? "",
+    folderCount: String(v.folders.length),
   };
+  v.folders.forEach((url, idx) => {
+    out[`folder|${idx}`] = url;
+  });
   PACKAGES.forEach((pkg) => {
     out[`pkg|${pkg}`] = v.packages.includes(pkg);
   });
@@ -95,6 +101,18 @@ export function serializeFormDraft(v: JobFormValues): Record<string, string | bo
 
 export function deserializeFormDraft(raw: Record<string, string | boolean>, fallback: JobFormValues): JobFormValues {
   const pkgs = PACKAGES.filter((pkg) => raw[`pkg|${pkg}`] === true);
+  const parsedCount = Number(raw.folderCount);
+  let folders: string[];
+  if (Number.isInteger(parsedCount) && parsedCount > 0) {
+    folders = Array.from({ length: parsedCount }, (_, idx) => {
+      const val = raw[`folder|${idx}`];
+      return typeof val === "string" ? val : "";
+    });
+  } else if (typeof raw.folder === "string") {
+    folders = [raw.folder];
+  } else {
+    folders = fallback.folders;
+  }
   return {
     pi: fallback.pi,
     piDate: typeof raw.piDate === "string" ? raw.piDate : fallback.piDate,
@@ -111,7 +129,7 @@ export function deserializeFormDraft(raw: Record<string, string | boolean>, fall
     designer: typeof raw.designer === "string" ? raw.designer : fallback.designer,
     brief: raw.brief === "Y" || raw.brief === "N" ? raw.brief : fallback.brief,
     packages: pkgs.length > 0 ? pkgs : fallback.packages,
-    folder: typeof raw.folder === "string" ? raw.folder : fallback.folder,
+    folders: folders.length > 0 ? folders : [""],
   };
 }
 
@@ -123,9 +141,8 @@ export function validateAndBuildApiPayload(v: JobFormValues) {
   const supplier = v.supplierSelect === OTHER_SUPPLIER ? v.supplierOther.trim() : v.supplierSelect;
   if (!supplier) return { err: "กรุณาระบุชื่อ Supplier" };
   if (v.brief !== "Y" && v.brief !== "N") return { err: "กรุณาเลือกว่าต้องประชุม Brief กับ Designer หรือไม่ (Y/N)" };
-  if (!/^https?:\/\/\S+$/i.test(v.folder.trim())) {
-    return { err: "กรุณากรอก Link Share Folder (ขึ้นต้นด้วย http:// หรือ https://)" };
-  }
+  const folderCheck = validateFolderLinks(v.folders);
+  if ("err" in folderCheck) return { err: folderCheck.err };
   return {
     data: {
       piDate: v.piDate,
@@ -139,7 +156,8 @@ export function validateAndBuildApiPayload(v: JobFormValues) {
       designer: v.designer,
       brief: v.brief,
       packages: v.packages,
-      folder: v.folder.trim(),
+      folder: folderCheck.folders[0]!,
+      folders: folderCheck.folders,
     },
   };
 }

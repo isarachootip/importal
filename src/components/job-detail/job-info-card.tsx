@@ -11,6 +11,7 @@ import {
 } from "@/components/forms/job-form-fields";
 import { DraftBanner, SaveDraftButton } from "@/components/ui/status-badges";
 import { ROLE_TH, sdeptLabel } from "@/lib/domain/aw-constants";
+import { resolveFolderLinks } from "@/lib/domain/folder-links";
 import type { JobRecord } from "@/lib/domain/job-types";
 import { briefLabelTh, curSub, jobPattern } from "@/lib/domain/sla-engine";
 import { fmtThaiDate } from "@/lib/domain/working-days";
@@ -100,7 +101,35 @@ export function JobInfoCard({ job }: { job: JobRecord }) {
         {itemCell("ประชุม Brief กับ Designer", briefLabelTh(job.brief))}
         {itemCell("Import", job.importer)}
         {job.poNumber && itemCell("PO Number", job.poNumber)}
-        {itemCell("Link Share Folder · Data for designing Packaging", job.folder ? <a href={job.folder} target="_blank" rel="noopener noreferrer">{job.folder}</a> : "–", true)}
+        {itemCell(
+          "Link Share Folder · Data for designing Packaging",
+          (() => {
+            const links = resolveFolderLinks(job.folder, job.folders);
+            if (links.length === 0) return "–";
+            if (links.length === 1) {
+              return (
+                <a href={links[0]} target="_blank" rel="noopener noreferrer">
+                  {links[0]}
+                </a>
+              );
+            }
+            return (
+              <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 4 }}>
+                {links.map((url, idx) => (
+                  <div key={url} style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                    <span className="chip neu" style={{ fontSize: 11, fontWeight: 600 }}>
+                      แบบร่าง {idx + 1}
+                    </span>
+                    <a href={url} target="_blank" rel="noopener noreferrer">
+                      {url}
+                    </a>
+                  </div>
+                ))}
+              </div>
+            );
+          })(),
+          true
+        )}
       </div>
 
       {job.edits.length > 0 && (

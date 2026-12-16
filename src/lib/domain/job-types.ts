@@ -51,6 +51,7 @@ export interface JobRecord {
   sdept: number;
   sdepts: number[];
   folder: string;
+  folders: string[];
   items: number;
   license: string;
   packages: string[];

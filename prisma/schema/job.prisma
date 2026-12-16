@@ -15,6 +15,7 @@ model PackagingJob {
   designerName  String
   briefRequired String
   folderUrl     String
+  folderUrls    String[] @default([])
   hasPhotoShoot Boolean  @default(false)
   leadtimeDays  Int?
   poNumber      String?

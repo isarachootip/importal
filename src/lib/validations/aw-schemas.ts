@@ -1,8 +1,12 @@
 import { z } from "zod";
 import { BU_LIST, LICENSE_LIST } from "@/lib/domain/aw-constants";
+import { HTTP_URL_REGEX, MAX_FOLDER_LINKS } from "@/lib/domain/folder-links";
 import { TRACKER_ROLE_VALUES } from "./user-schemas";
 
-const httpUrlRegex = /^https?:\/\/\S+$/i;
+const FolderUrlSchema = z
+  .string()
+  .trim()
+  .regex(HTTP_URL_REGEX, "กรุณากรอก Link Share Folder (ขึ้นต้นด้วย http:// หรือ https://)");
 
 export const JobFormSchema = z
   .object({
@@ -17,11 +21,28 @@ export const JobFormSchema = z
     designer: z.string().trim().min(1),
     brief: z.enum(["Y", "N"], { errorMap: () => ({ message: "กรุณาเลือกว่าต้องประชุม Brief กับ Designer หรือไม่ (Y/N)" }) }),
     packages: z.array(z.string().trim().min(1)).default([]),
-    folder: z.string().trim().regex(httpUrlRegex, "กรุณากรอก Link Share Folder (ขึ้นต้นด้วย http:// หรือ https://)"),
+    folder: FolderUrlSchema.optional(),
+    folders: z.array(FolderUrlSchema).min(1).max(MAX_FOLDER_LINKS).optional(),
   })
   .refine((v) => new Set(v.sdepts).size === v.sdepts.length, {
     message: "เลือก Sdept ซ้ำกัน",
     path: ["sdepts"],
+  })
+  .refine((v) => (v.folders && v.folders.length > 0) || Boolean(v.folder), {
+    message: "กรุณากรอก Link Share Folder อย่างน้อย 1 ลิงก์ (ขึ้นต้นด้วย http:// หรือ https://)",
+    path: ["folders"],
+  })
+  .refine((v) => !v.folders || new Set(v.folders).size === v.folders.length, {
+    message: "มี Link Share Folder ซ้ำกัน กรุณาตรวจสอบอีกครั้ง",
+    path: ["folders"],
+  })
+  .transform((v) => {
+    const folders = v.folders && v.folders.length > 0 ? v.folders : [v.folder!];
+    return {
+      ...v,
+      folder: folders[0]!,
+      folders,
+    };
   });
 
 const UploadedFileMetaSchema = z.object({

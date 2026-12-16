@@ -5,6 +5,7 @@ import { useTracker } from "@/components/context/tracker-context";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { SaveDraftButton } from "@/components/ui/status-badges";
 import { CHECK_ITEMS, type SubStatus } from "@/lib/domain/aw-constants";
+import { resolveFolderLinks } from "@/lib/domain/folder-links";
 import type { DraftData, JobRecord } from "@/lib/domain/job-types";
 import { briefLabelTh, roundsCount } from "@/lib/domain/sla-engine";
 
@@ -101,9 +102,24 @@ export function ActionOpenAndDesignerForms({
   }
 
   if (sub === "Photo Shoot" || sub === "Info Incomplete") {
+    const folderLinks = resolveFolderLinks(job.folder, job.folders);
     return (
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        <div className="info">Share Folder: <a href={job.folder} target="_blank" rel="noopener noreferrer">{job.folder}</a></div>
+        <div className="info">
+          Share Folder:{" "}
+          {folderLinks.length <= 1 ? (
+            <a href={job.folder} target="_blank" rel="noopener noreferrer">{job.folder}</a>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 4 }}>
+              {folderLinks.map((url, idx) => (
+                <div key={url}>
+                  <b>แบบร่าง {idx + 1}:</b>{" "}
+                  <a href={url} target="_blank" rel="noopener noreferrer">{url}</a>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
         <label className="fld" style={{ flexDirection: "row", alignItems: "center", gap: 8, fontWeight: 400 }}>
           <input type="checkbox" checked={doneChecked} onChange={(e) => setDoneChecked(e.target.checked)} />
           {sub === "Photo Shoot" ? "อัปโหลดรูปสินค้าลง Share Folder แล้ว" : "เพิ่มข้อมูล / รูปลง Share Folder แล้ว"}

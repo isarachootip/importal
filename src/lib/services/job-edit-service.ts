@@ -12,13 +12,14 @@ const FIELD_LABELS: Array<[keyof z.infer<typeof JobFormSchema>, string]> = [
   ["piDate", "PI approval date"], ["bu", "BU"], ["supplier", "Supplier"],
   ["brand", "House Brand"], ["pattern", "Type of Pattern"], ["sdepts", "Sdept"],
   ["items", "No. of items"], ["license", "License"], ["designer", "Designer"],
-  ["brief", "ประชุม Brief"], ["packages", "Package Design"], ["folder", "Share Folder"],
+  ["brief", "ประชุม Brief"], ["packages", "Package Design"], ["folders", "Share Folder"],
 ];
 
 function formatFieldVal(key: string, val: unknown): string {
   if (key === "pattern") return PATTERNS.find((x) => x.id === val)?.name ?? String(val);
   if (key === "sdepts" && Array.isArray(val)) return val.map((c) => sdeptLabel(Number(c))).join(" / ");
   if (key === "packages" && Array.isArray(val)) return val.join(", ") || "–";
+  if (key === "folders" && Array.isArray(val)) return val.join(", ") || "–";
   if (key === "piDate") return fmtThaiDate(String(val));
   if (key === "brief") return briefLabelTh(String(val));
   return String(val ?? "");
@@ -66,6 +67,7 @@ export async function editExistingJob(
     brief: input.brief,
     packages: input.packages,
     folder: input.folder,
+    folders: input.folders,
   };
   const slaAfter = totalSla(previewAfter);
   const slaDiff = slaBefore !== slaAfter ? `SLA รวม ${slaBefore} → ${slaAfter} วัน` : "";
@@ -88,6 +90,7 @@ export async function editExistingJob(
         briefRequired: input.brief,
         packages: input.packages,
         folderUrl: input.folder,
+        folderUrls: input.folders,
         edits: {
           create: {
             editedDate: today,

@@ -14,7 +14,7 @@ import {
  */
 export async function migrateLegacyDemoPiNumbers(prisma: PrismaClient): Promise<number> {
   const jobs = await prisma.packagingJob.findMany({
-    select: { id: true, jobCode: true, piNumber: true, piDate: true, folderUrl: true },
+    select: { id: true, jobCode: true, piNumber: true, piDate: true, folderUrl: true, folderUrls: true },
     orderBy: [{ piDate: "asc" }, { jobCode: "asc" }],
   });
 
@@ -53,13 +53,14 @@ export async function migrateLegacyDemoPiNumbers(prisma: PrismaClient): Promise<
     }
     usedPis.add(newPi);
 
-    const nextFolder = job.folderUrl.endsWith(`/${oldPi}`)
-      ? `${job.folderUrl.slice(0, -oldPi.length)}${newPi}`
-      : job.folderUrl;
+    const replacePiSuffix = (url: string) =>
+      url.endsWith(`/${oldPi}`) ? `${url.slice(0, -oldPi.length)}${newPi}` : url;
+    const nextFolder = replacePiSuffix(job.folderUrl);
+    const nextFolders = (job.folderUrls.length > 0 ? job.folderUrls : [job.folderUrl]).map(replacePiSuffix);
 
     await prisma.packagingJob.update({
       where: { id: job.id },
-      data: { piNumber: newPi, folderUrl: nextFolder },
+      data: { piNumber: newPi, folderUrl: nextFolder, folderUrls: nextFolders },
     });
 
     const relatedMails = await prisma.emailOutbox.findMany({

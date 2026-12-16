@@ -27,6 +27,7 @@ function makeJob(overrides: Partial<JobRecord> = {}): JobRecord {
     sdept: 102,
     sdepts: [102],
     folder: "https://drive.example.com/PI2611020001",
+    folders: ["https://drive.example.com/PI2611020001"],
     items: 12,
     license: "ไม่มี",
     packages: ["Color Box"],

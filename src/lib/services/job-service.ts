@@ -3,6 +3,7 @@ import type { z } from "zod";
 import type { TrackerSession } from "@/lib/auth/types";
 import { prisma } from "@/lib/db/prisma";
 import type { SubStatus } from "@/lib/domain/aw-constants";
+import { resolveFolderLinks } from "@/lib/domain/folder-links";
 import type { HistoryMark, JobRecord, OutboxMail } from "@/lib/domain/job-types";
 import { computeNextPiNumber, formatPiDatePrefix, PI_PREFIX } from "@/lib/domain/pi-number";
 import { isSdeptAllowedForUser } from "@/lib/domain/team-access";
@@ -24,6 +25,7 @@ type DbJobWithRelations = Prisma.PackagingJobGetPayload<{ include: typeof JOB_IN
 
 export function mapDbJobToRecord(row: DbJobWithRelations): JobRecord {
   const sdepts = row.sdeptCodes.length > 0 ? row.sdeptCodes : [102];
+  const folders = resolveFolderLinks(row.folderUrl, row.folderUrls);
   return {
     id: row.id,
     jobCode: row.jobCode,
@@ -35,7 +37,8 @@ export function mapDbJobToRecord(row: DbJobWithRelations): JobRecord {
     pattern: row.patternId,
     sdept: sdepts[0]!,
     sdepts,
-    folder: row.folderUrl,
+    folder: folders[0] ?? row.folderUrl,
+    folders,
     items: row.itemCount,
     license: row.license,
     packages: row.packages,
@@ -161,6 +164,7 @@ export async function createNewJob(
             designerName: input.designer,
             briefRequired: input.brief,
             folderUrl: input.folder,
+            folderUrls: input.folders,
             history: {
               create: {
                 seq: 0,
