@@ -51,12 +51,24 @@ test.describe("Thaiwatsadu Packaging Tracking — Full E2E Verification", () => 
     await page.getByRole("button", { name: /\+ เพิ่มลิงก์แบบร่าง/ }).click();
     await page.getByLabel("Link Share Folder แบบร่าง 2").fill(`https://drive.example.com/${previewJobNo}/draft-2`);
 
-    // Save Draft & verify persistence across reload
+    // Save Draft 1 & verify persistence across reload
     await page.getByRole("button", { name: /บันทึกร่าง/ }).click();
     await expect(page.getByText(/บันทึกร่างแล้ว/)).toBeVisible();
     await page.reload();
     await expect(page.getByText(/เปิดจากร่างที่บันทึกไว้/)).toBeVisible();
     await expect(page.getByLabel(/PI Number/)).toHaveValue(supplierPi);
+
+    // Create a second draft without overwriting Draft 1, then switch back and clean up Draft 2
+    const secondDraftPi = `${supplierPi}-D2`;
+    await page.getByRole("button", { name: /\+ สร้างงานใหม่/ }).first().click();
+    await expect(page.getByLabel(/PI Number/)).toHaveValue("");
+    await page.getByLabel(/PI Number/).fill(secondDraftPi);
+    await page.getByRole("button", { name: /บันทึกร่าง/ }).click();
+    await expect(page.getByText(secondDraftPi)).toBeVisible();
+    await expect(page.getByText(supplierPi)).toBeVisible();
+    await page.getByRole("button", { name: new RegExp(supplierPi) }).first().click();
+    await expect(page.getByLabel(/PI Number/)).toHaveValue(supplierPi);
+    await page.getByRole("button", { name: `ลบร่าง ${secondDraftPi}` }).click();
     await maybeShot(page, "03-create-job.png");
 
     // Submit Create Job -> Navigates to Job Detail in Info Checking with Server Auto-Generated Job No.

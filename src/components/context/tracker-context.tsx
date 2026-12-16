@@ -60,11 +60,14 @@ export function TrackerProvider({ initial, children }: { initial: BootstrapPaylo
   }, [refreshAll]);
 
   const upsertJobState = useCallback(
-    (job: JobRecord, mail?: OutboxMail | null) => {
+    (job: JobRecord, mail?: OutboxMail | null, deletedDraftKey?: string | null) => {
       setState((prev) => {
         const exists = prev.jobs.some((j) => j.id === job.id);
         const jobs = exists ? prev.jobs.map((j) => (j.id === job.id ? job : j)) : [job, ...prev.jobs];
-        return { ...prev, jobs, outbox: mail ? [mail, ...prev.outbox] : prev.outbox };
+        const drafts = deletedDraftKey && prev.drafts[deletedDraftKey]
+          ? Object.fromEntries(Object.entries(prev.drafts).filter(([k]) => k !== deletedDraftKey))
+          : prev.drafts;
+        return { ...prev, jobs, drafts, outbox: mail ? [mail, ...prev.outbox] : prev.outbox };
       });
       if (mail && showMailPopOnSend && mail.mode !== "สรุปรายวัน") setMailPop(mail);
     },
@@ -72,7 +75,7 @@ export function TrackerProvider({ initial, children }: { initial: BootstrapPaylo
   );
 
   const saveDraftRemote = useCallback(
-    async (key: string, values: Record<string, string | boolean>, fileNames: string[] = []) => {
+    async (key: string, values: Record<string, string | boolean>, fileNames: string[] = []): Promise<DraftData> => {
       const res = await fetch("/api/drafts", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -82,12 +85,17 @@ export function TrackerProvider({ initial, children }: { initial: BootstrapPaylo
       if (!res.ok || !data.draft) throw new Error(data.error ?? "บันทึกร่างไม่สำเร็จ");
       setState((prev) => ({ ...prev, drafts: { ...prev.drafts, [key]: data.draft! } }));
       showToast(`บันทึกร่างแล้ว · กลับมากรอกต่อได้ทุกเมื่อ${fileNames.length ? " · บันทึกรายชื่อไฟล์แนบไว้แล้ว" : ""}`);
+      return data.draft;
     },
     [showToast]
   );
 
   const deleteDraftRemote = useCallback(async (key: string) => {
-    await fetch(`/api/drafts?key=${encodeURIComponent(key)}`, { method: "DELETE" });
+    const res = await fetch(`/api/drafts?key=${encodeURIComponent(key)}`, { method: "DELETE" });
+    if (!res.ok) {
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      throw new Error(data.error ?? "ลบร่างไม่สำเร็จ");
+    }
     setState((prev) => {
       const next = { ...prev.drafts };
       delete next[key];

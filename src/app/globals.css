@@ -151,6 +151,11 @@ input, select, textarea { font: inherit; font-size: 14px; color: var(--ink); }
 .ss-none { padding: 10px 12px; color: var(--mut); font-size: 13px; }
 
 .draftbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 10px; background: #EEF6EE; border: 1px solid #BFDCC2; font-size: 13px; margin-bottom: 14px; }
+.draft-list { display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; }
+.draft-item { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; transition: border-color .15s, background .15s; }
+.draft-item:hover { border-color: var(--accent); }
+.draft-item.active { border-color: #2E8540; background: #F5FBF5; }
+.draft-item-main { flex: 1; min-width: 0; text-align: left; background: transparent; border: 0; padding: 0; cursor: pointer; font: inherit; color: inherit; }
 .notice { padding: 14px 16px; border-radius: 10px; background: #FFF6EC; border: 1px solid #F5D3B3; font-size: 13px; }
 .info { padding: 14px 16px; border-radius: 10px; background: var(--tint); border: 1px solid var(--tint-border); font-size: 13px; }
 .toast { position: fixed; right: 24px; bottom: 24px; background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 10px; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.22); z-index: 50; max-width: 420px; }

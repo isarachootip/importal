@@ -87,8 +87,8 @@ export interface TrackerContextValue extends BootstrapPayload {
   toast: string;
   showToast: (msg: string) => void;
   switchSession: (role: TrackerRoleKey, userDisplayName?: string, userEmail?: string) => Promise<void>;
-  upsertJobState: (job: JobRecord, mail?: OutboxMail | null) => void;
-  saveDraftRemote: (key: string, values: Record<string, string | boolean>, fileNames?: string[]) => Promise<void>;
+  upsertJobState: (job: JobRecord, mail?: OutboxMail | null, deletedDraftKey?: string | null) => void;
+  saveDraftRemote: (key: string, values: Record<string, string | boolean>, fileNames?: string[]) => Promise<DraftData>;
   deleteDraftRemote: (key: string) => Promise<void>;
   updateHolidaysRemote: (dates: string[], resetDefault?: boolean) => Promise<void>;
   saveReviewRemote: (key: string, st: string, note: string) => Promise<void>;

@@ -70,11 +70,13 @@ export interface JobRecord {
 
 export interface DraftData {
   key: string;
+  ownerEmail?: string | null;
   v: Record<string, string | boolean>;
   files: string[];
   d: string;
   t: string;
   by: string;
+  updatedAt?: string;
 }
 
 export interface OutboxMail {

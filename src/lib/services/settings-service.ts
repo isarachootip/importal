@@ -1,17 +1,18 @@
 import type { TrackerSession } from "@/lib/auth/types";
 import { prisma } from "@/lib/db/prisma";
-import type { DraftData, OutboxMail } from "@/lib/domain/job-types";
+import type { OutboxMail } from "@/lib/domain/job-types";
 import { NOTIF_DEFS, type NotifMode } from "@/lib/domain/rules-metadata";
-import { HOL_DEFAULT, timeBangkokHm, todayBangkok } from "@/lib/domain/working-days";
+import { HOL_DEFAULT, todayBangkok } from "@/lib/domain/working-days";
+import { listDraftsForSession } from "./draft-service";
 import { listAllJobs } from "./job-service";
 import { toStaffClientEntry } from "./user-service";
 
 export async function getBootstrapState(session: TrackerSession) {
   const isAdminSession = session.role === "admin";
-  const [jobs, holRows, draftRows, reviewRows, notifRows, outboxRows, staffRows] = await Promise.all([
+  const [jobs, holRows, drafts, reviewRows, notifRows, outboxRows, staffRows] = await Promise.all([
     listAllJobs(),
     prisma.companyHoliday.findMany({ orderBy: { date: "asc" } }),
-    prisma.formDraft.findMany(),
+    listDraftsForSession(session),
     isAdminSession ? prisma.metricReview.findMany() : Promise.resolve([]),
     prisma.notificationSetting.findMany(),
     isAdminSession ? prisma.emailOutbox.findMany({ orderBy: { createdAt: "desc" }, take: 100 }) : Promise.resolve([]),
@@ -19,18 +20,6 @@ export async function getBootstrapState(session: TrackerSession) {
   ]);
 
   const holidays = holRows.length > 0 ? holRows.map((h) => h.date) : [...HOL_DEFAULT];
-
-  const drafts: Record<string, DraftData> = {};
-  for (const d of draftRows) {
-    drafts[d.draftKey] = {
-      key: d.draftKey,
-      v: (d.values as Record<string, string | boolean>) ?? {},
-      files: d.fileNames,
-      d: d.savedDate,
-      t: d.savedTime,
-      by: d.savedBy,
-    };
-  }
 
   const reviews: Record<string, { st: string; note: string }> = {};
   for (const r of reviewRows) {
@@ -81,25 +70,10 @@ export async function getBootstrapState(session: TrackerSession) {
   };
 }
 
-export async function saveFormDraft(
-  key: string,
-  values: Record<string, string | boolean>,
-  fileNames: string[],
-  savedBy: string
-): Promise<DraftData> {
-  const savedDate = todayBangkok();
-  const savedTime = timeBangkokHm();
-  await prisma.formDraft.upsert({
-    where: { draftKey: key },
-    update: { values, fileNames, savedDate, savedTime, savedBy },
-    create: { draftKey: key, values, fileNames, savedDate, savedTime, savedBy },
-  });
-  return { key, v: values, files: fileNames, d: savedDate, t: savedTime, by: savedBy };
-}
-
-export async function deleteFormDraft(key: string): Promise<void> {
-  await prisma.formDraft.deleteMany({ where: { draftKey: key } });
-}
+export {
+  deleteFormDraftForSession,
+  saveFormDraftForSession,
+} from "./draft-service";
 
 export async function updateCompanyHolidays(dates: string[], resetDefault?: boolean): Promise<string[]> {
   const finalDates = resetDefault

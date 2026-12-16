@@ -1,49 +1,37 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { useTracker } from "@/components/context/tracker-context";
-import {
-  buildInitialFormValues,
-  deserializeFormDraft,
-  JobFormFields,
-  serializeFormDraft,
-  validateAndBuildApiPayload,
-} from "@/components/forms/job-form-fields";
+import { CreateDraftsPanel } from "@/components/forms/create-drafts-panel";
+import { JobFormFields } from "@/components/forms/job-form-fields";
 import { SlaPreviewCard } from "@/components/forms/sla-preview-card";
+import { useCreateJobDrafts } from "@/components/forms/use-create-job-drafts";
+import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { DraftBanner, SaveDraftButton } from "@/components/ui/status-badges";
-import type { JobRecord, OutboxMail } from "@/lib/domain/job-types";
+import { isCreateDraftAuthorizedRole } from "@/lib/domain/create-drafts";
 import { resolveAllowedSdepts } from "@/lib/domain/team-access";
 
-export function CreateJobView() {
+export function CreateJobView({ initialDraftKey = null }: { initialDraftKey?: string | null }) {
   const router = useRouter();
+  const { session, today, holidaySet, switchSession } = useTracker();
   const {
-    session,
-    today,
-    holidaySet,
-    drafts,
-    switchSession,
-    saveDraftRemote,
-    deleteDraftRemote,
-    upsertJobState,
-    showToast,
-  } = useTracker();
+    accessibleDrafts,
+    activeDraftKey,
+    activeDraft,
+    values,
+    setValues,
+    busy,
+    pendingConfirm,
+    setPendingConfirm,
+    requestCreateNew,
+    requestSelectDraft,
+    handleSaveDraft,
+    handleDeleteDraft,
+    handleSubmit,
+  } = useCreateJobDrafts(initialDraftKey);
 
-  const draftKey = `create:${session.role}`;
-  const activeDraft = drafts[draftKey];
-
-  const [values, setValues] = useState(() => {
-    const base = buildInitialFormValues(today);
-    return activeDraft ? deserializeFormDraft(activeDraft.v, base) : base;
-  });
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    const base = buildInitialFormValues(today);
-    setValues(activeDraft ? deserializeFormDraft(activeDraft.v, base) : base);
-  }, [draftKey, activeDraft, today]);
-
-  if (session.role !== "import" && session.role !== "mgmt" && session.role !== "admin") {
+  if (!isCreateDraftAuthorizedRole(session.role)) {
     return (
       <div className="notice">
         การแจ้งงานใหม่ทำได้โดย <b>Import</b> เท่านั้น{" "}
@@ -69,75 +57,79 @@ export function CreateJobView() {
     isAdmin: session.isAdmin,
   });
 
-  async function handleSubmit() {
-    const checked = validateAndBuildApiPayload(values);
-    if ("err" in checked) {
-      showToast(checked.err ?? "ข้อมูลไม่ครบถ้วน");
-      return;
-    }
-    setBusy(true);
-    try {
-      const res = await fetch("/api/jobs", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(checked.data),
-      });
-      const json = (await res.json()) as { job?: JobRecord; mail?: OutboxMail | null; error?: string };
-      if (!res.ok || !json.job) throw new Error(json.error ?? "แจ้งงานไม่สำเร็จ");
-      upsertJobState(json.job, json.mail);
-      await deleteDraftRemote(draftKey);
-      showToast(`ส่งงาน ${json.job.jobNo} (PI: ${json.job.pi}) แล้ว · รอ Designer ตรวจข้อมูลภายใน 2 วันทำงาน`);
-      router.push(`/jobs/${json.job.id}`);
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : "เกิดข้อผิดพลาด");
-    } finally {
-      setBusy(false);
-    }
-  }
-
   return (
-    <div
-      className="grid create-grid"
-      style={{ gridTemplateColumns: "minmax(0, 1fr) 340px", alignItems: "start" }}
-    >
-      <div className="card">
-        <DraftBanner
-          draft={activeDraft}
-          onDelete={() => {
-            void deleteDraftRemote(draftKey);
-            setValues(buildInitialFormValues(today));
-            showToast("ลบร่างแล้ว");
-          }}
-        />
-        <h2>ข้อมูลงาน</h2>
-        {allowedSdepts !== null && (
-          <div className="info" style={{ marginBottom: 14, padding: "10px 14px" }}>
-            สร้างงานได้เฉพาะกลุ่มสินค้าที่รับผิดชอบ
-            {session.teamName ? <> · ทีม <b>{session.teamName}</b></> : null}
-            {" "}({allowedSdepts.length} Sdept)
-          </div>
-        )}
-        <JobFormFields values={values} today={today} allowedSdepts={allowedSdepts} onChange={setValues} />
-        <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 20, flexWrap: "wrap" }}>
-          <button type="button" className="btn" onClick={() => router.push("/")}>
-            ยกเลิก
-          </button>
-          <SaveDraftButton
-            onClick={() => void saveDraftRemote(draftKey, serializeFormDraft(values))}
+    <>
+      <div
+        className="grid create-grid"
+        style={{ gridTemplateColumns: "minmax(0, 1fr) 340px", alignItems: "start" }}
+      >
+        <div className="card">
+          <DraftBanner
+            draft={activeDraft}
+            onCreateNew={requestCreateNew}
+            onDelete={() => {
+              if (activeDraftKey) void handleDeleteDraft(activeDraftKey);
+            }}
           />
-          <button type="button" className="btn pri" disabled={busy} onClick={() => void handleSubmit()}>
-            Send · แจ้งงานออกแบบ
-          </button>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 4 }}>
+            <h2>ข้อมูลงาน</h2>
+            {!activeDraft && (
+              <span className="chip neu" style={{ fontSize: 12 }}>
+                ฟอร์มงานใหม่
+              </span>
+            )}
+          </div>
+          {allowedSdepts !== null && (
+            <div className="info" style={{ marginBottom: 14, padding: "10px 14px" }}>
+              สร้างงานได้เฉพาะกลุ่มสินค้าที่รับผิดชอบ
+              {session.teamName ? <> · ทีม <b>{session.teamName}</b></> : null} ({allowedSdepts.length} Sdept)
+            </div>
+          )}
+          <JobFormFields values={values} today={today} allowedSdepts={allowedSdepts} onChange={setValues} />
+          <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 20, flexWrap: "wrap" }}>
+            <button type="button" className="btn" onClick={() => router.push("/")}>
+              ยกเลิก
+            </button>
+            <SaveDraftButton onClick={() => void handleSaveDraft()} />
+            <button type="button" className="btn pri" disabled={busy} onClick={() => void handleSubmit()}>
+              Send · แจ้งงานออกแบบ
+            </button>
+          </div>
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <SlaPreviewCard
+            patternId={values.pattern}
+            items={values.items}
+            license={values.license}
+            piDate={values.piDate || today}
+            holidays={holidaySet}
+          />
+          <CreateDraftsPanel
+            drafts={accessibleDrafts}
+            activeDraftKey={activeDraftKey}
+            showOwner={session.role === "admin"}
+            busy={busy}
+            onSelect={requestSelectDraft}
+            onCreateNew={requestCreateNew}
+            onDelete={(key) => void handleDeleteDraft(key)}
+          />
         </div>
       </div>
 
-      <SlaPreviewCard
-        patternId={values.pattern}
-        items={values.items}
-        license={values.license}
-        piDate={values.piDate || today}
-        holidays={holidaySet}
+      <ConfirmModal
+        open={Boolean(pendingConfirm)}
+        title={pendingConfirm?.title ?? ""}
+        message={pendingConfirm?.message ?? ""}
+        confirmLabel={pendingConfirm?.confirmLabel}
+        danger
+        onCancel={() => setPendingConfirm(null)}
+        onConfirm={() => {
+          const action = pendingConfirm?.run;
+          setPendingConfirm(null);
+          action?.();
+        }}
       />
-    </div>
+    </>
   );
 }

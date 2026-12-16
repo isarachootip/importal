@@ -5,9 +5,9 @@ import React, { useMemo } from "react";
 import { useTracker } from "@/components/context/tracker-context";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { SlaChip, StatusPill } from "@/components/ui/status-badges";
+import { MyDraftsSection } from "@/components/views/my-drafts-section";
 import { sdeptLabel, SUB_MAP } from "@/lib/domain/aw-constants";
 import { curStatus, curSub, dayInStage, isOverdue, jobPattern, slaOf } from "@/lib/domain/sla-engine";
-import { fmtThaiDate } from "@/lib/domain/working-days";
 
 export function MyTasksView() {
   const { jobs, session, today, holidaySet, drafts, tasksFilter, setTasksFilter, importerOptions, designerOptions } = useTracker();
@@ -39,12 +39,15 @@ export function MyTasksView() {
 
   if (session.role === "mgmt" || session.role === "admin") {
     return (
-      <div className="info">
-        {session.role === "admin"
-          ? "บทบาทผู้ดูแลระบบ (Admin) ไม่มีงานค้างรายขั้นตอน สามารถดูภาพรวมได้ที่ "
-          : "บทบาทผู้บริหารไม่มีงานที่ต้องดำเนินการ ดูภาพรวมได้ที่ "}
-        <Link href="/dashboard">Dashboard</Link>
-      </div>
+      <>
+        <div className="info" style={{ marginBottom: 16 }}>
+          {session.role === "admin"
+            ? "บทบาทผู้ดูแลระบบ (Admin) ไม่มีงานค้างรายขั้นตอน สามารถดูภาพรวมได้ที่ "
+            : "บทบาทผู้บริหารไม่มีงานที่ต้องดำเนินการ ดูภาพรวมได้ที่ "}
+          <Link href="/dashboard">Dashboard</Link>
+        </div>
+        <MyDraftsSection />
+      </>
     );
   }
 
@@ -56,7 +59,6 @@ export function MyTasksView() {
     const left = s - dayInStage(j, today, holidaySet);
     return left >= 0 && left <= 1;
   }).length;
-  const createDraft = drafts[`create:${session.role}`];
 
   return (
     <>
@@ -107,18 +109,7 @@ export function MyTasksView() {
         </div>
       </div>
 
-      {createDraft && (
-        <div className="draftbar">
-          <span>
-            📝 <b>มีร่างแจ้งงานที่ยังไม่ได้ส่ง</b>
-            {createDraft.v.pi ? ` · ${String(createDraft.v.pi)}` : ""} · บันทึกไว้{" "}
-            {fmtThaiDate(createDraft.d)} {createDraft.t} น.
-          </span>
-          <Link href="/create" className="btn sm pri">
-            กรอกต่อ
-          </Link>
-        </div>
-      )}
+      <MyDraftsSection />
 
       <div className="kpis" style={{ marginBottom: 18 }}>
         <div className="card kpi">

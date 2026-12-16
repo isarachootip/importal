@@ -10,6 +10,7 @@ import { isSdeptAllowedForUser } from "@/lib/domain/team-access";
 import { HOL_DEFAULT, todayBangkok } from "@/lib/domain/working-days";
 import type { JobFormSchema } from "@/lib/validations/aw-schemas";
 import { ApiError } from "./api-helpers";
+import { deleteSubmittedCreateDraft } from "./draft-service";
 import { dispatchJobNotification } from "./email-service";
 
 export { editExistingJob } from "./job-edit-service";
@@ -144,7 +145,7 @@ export async function createNewJob(
         });
         const nextJobNo = computeNextJobNo(today, todayRows.map((r) => r.jobNo));
 
-        await tx.formDraft.deleteMany({ where: { draftKey: `create:${session.role}` } });
+        await deleteSubmittedCreateDraft(tx, input.draftKey, session);
         return tx.packagingJob.create({
           data: {
             jobNo: nextJobNo,

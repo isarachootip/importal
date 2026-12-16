@@ -28,6 +28,7 @@ export const JobFormSchema = z
     packages: z.array(z.string().trim().min(1)).default([]),
     folder: FolderUrlSchema.optional(),
     folders: z.array(FolderUrlSchema).min(1).max(MAX_FOLDER_LINKS).optional(),
+    draftKey: z.string().trim().min(1).max(160).optional(),
   })
   .refine((v) => new Set(v.sdepts).size === v.sdepts.length, {
     message: "เลือก Sdept ซ้ำกัน",

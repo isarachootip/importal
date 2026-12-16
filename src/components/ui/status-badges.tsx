@@ -36,9 +36,11 @@ export function SlaChip({
 export function DraftBanner({
   draft,
   onDelete,
+  onCreateNew,
 }: {
   draft: DraftData | undefined;
   onDelete: () => void;
+  onCreateNew?: () => void;
 }) {
   if (!draft) return null;
   return (
@@ -47,9 +49,16 @@ export function DraftBanner({
         📝 <b>เปิดจากร่างที่บันทึกไว้</b> · {fmtThaiDate(draft.d)} {draft.t} น. โดย {draft.by}
         {draft.files.length > 0 ? ` · ไฟล์ที่แนบไว้: ${draft.files.join(", ")}` : ""}
       </span>
-      <button type="button" className="btn sm" onClick={onDelete}>
-        ลบร่าง
-      </button>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+        {onCreateNew && (
+          <button type="button" className="btn sm pri" onClick={onCreateNew}>
+            + สร้างงานใหม่
+          </button>
+        )}
+        <button type="button" className="btn sm" onClick={onDelete}>
+          ลบร่าง
+        </button>
+      </div>
     </div>
   );
 }

@@ -1,11 +1,14 @@
 model FormDraft {
-  draftKey  String   @id
-  values    Json
-  fileNames String[]
-  savedDate String
-  savedTime String
-  savedBy   String
-  updatedAt DateTime @updatedAt
+  draftKey   String   @id
+  ownerEmail String?
+  values     Json
+  fileNames  String[]
+  savedDate  String
+  savedTime  String
+  savedBy    String
+  updatedAt  DateTime @updatedAt
+
+  @@index([ownerEmail, updatedAt])
 }
 
 model MetricReview {
