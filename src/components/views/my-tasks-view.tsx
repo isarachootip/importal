@@ -122,17 +122,14 @@ export function MyTasksView() {
         <div className="card kpi">
           <div className="l">งานที่รอคุณ</div>
           <div className="v" style={{ color: "var(--navy)" }}>{filteredTasks.length}</div>
-          <div className="s">{session.roleName} · {session.userDisplayName}</div>
         </div>
         <div className="card kpi">
           <div className="l">เกิน SLA</div>
           <div className="v" style={{ color: "var(--org-d)" }}>{overdueCount}</div>
-          <div className="s">ควรเคลียร์ก่อน</div>
         </div>
         <div className="card kpi">
           <div className="l">ครบกำหนดวันนี้ / พรุ่งนี้</div>
           <div className="v" style={{ color: "var(--blue-d)" }}>{dueSoonCount}</div>
-          <div className="s">เหลือไม่เกิน 1 วัน</div>
         </div>
       </div>
 
@@ -165,9 +162,6 @@ export function MyTasksView() {
                   </div>
                   <div style={{ textAlign: "right" }}>
                     <SlaChip job={j} today={today} holidays={holidaySet} />
-                    <div className="hint" style={{ marginTop: 4 }}>
-                      อยู่ในขั้นนี้ {dayInStage(j, today, holidaySet)} วัน
-                    </div>
                   </div>
                 </Link>
               );
