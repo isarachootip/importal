@@ -5,6 +5,7 @@ export const ROLE_LABELS: Record<string, string> = {
   photographer: "Photographer",
   evp: "EVP MDSG",
   mgmt: "ผู้บริหาร",
+  admin: "Admin",
 };
 
 export const ORG_LEVEL_LABELS: Record<string, string> = {

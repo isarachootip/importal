@@ -110,7 +110,12 @@ test.describe("Thaiwatsadu Packaging Tracking — Full E2E Verification", () => 
     await expect(page.getByText("Workflow การทำงาน (Swimlane)")).toBeVisible();
     await maybeShot(page, "06-workflow.png");
 
+    // Non-admin (Import) cannot view /rules
     await page.goto("/rules");
+    await expect(page.getByText("จำกัดสิทธิ์เฉพาะบทบาท Admin")).toBeVisible();
+
+    // Switch to Admin role to access Rules & Email Notifications
+    await page.locator("#roleSel").selectOption("admin");
     await expect(page.getByText("เกณฑ์การวัดที่ใช้ใน Dashboard")).toBeVisible();
     await maybeShot(page, "07-rules.png");
 

@@ -47,7 +47,7 @@ export function EmailNotifView() {
           </label>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button type="button" className="btn" onClick={() => setMailModal({ title: "ตัวอย่างอีเมลสรุปงานรายวัน", digestRole: session.role === "mgmt" ? "designer" : session.role })}>
+          <button type="button" className="btn" onClick={() => setMailModal({ title: "ตัวอย่างอีเมลสรุปงานรายวัน", digestRole: session.role === "mgmt" || session.role === "admin" ? "designer" : session.role })}>
             ดูตัวอย่างอีเมลสรุปรายวัน
           </button>
           <button type="button" className="btn pri" onClick={exportNotifCsv}>Export ผล Review (Excel)</button>
@@ -100,7 +100,7 @@ export function EmailNotifView() {
                       className="btn sm"
                       onClick={() =>
                         r[0] === "r4"
-                          ? setMailModal({ title: "ตัวอย่างอีเมลสรุปงานรายวัน", digestRole: session.role === "mgmt" ? "designer" : session.role })
+                          ? setMailModal({ title: "ตัวอย่างอีเมลสรุปงานรายวัน", digestRole: session.role === "mgmt" || session.role === "admin" ? "designer" : session.role })
                           : setMailModal({ title: `ตัวอย่างอีเมลแจ้งเตือน · ${r[1]}`, mail: buildClientRemindPreviewMail(jobs, r[0], today, holidaySet) })
                       }
                     >

@@ -37,10 +37,12 @@ export function MyTasksView() {
       .sort((a, b) => leftOf(a) - leftOf(b));
   }, [allMyTasks, tasksFilter, today, holidaySet]);
 
-  if (session.role === "mgmt") {
+  if (session.role === "mgmt" || session.role === "admin") {
     return (
       <div className="info">
-        บทบาทผู้บริหารไม่มีงานที่ต้องดำเนินการ ดูภาพรวมได้ที่{" "}
+        {session.role === "admin"
+          ? "บทบาทผู้ดูแลระบบ (Admin) ไม่มีงานค้างรายขั้นตอน สามารถดูภาพรวมได้ที่ "
+          : "บทบาทผู้บริหารไม่มีงานที่ต้องดำเนินการ ดูภาพรวมได้ที่ "}
         <Link href="/dashboard">Dashboard</Link>
       </div>
     );

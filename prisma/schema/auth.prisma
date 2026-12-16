@@ -5,6 +5,7 @@ enum TrackerRole {
   DESIGNER
   PHOTOGRAPHER
   MGMT
+  ADMIN
 }
 
 enum OrgLevel {

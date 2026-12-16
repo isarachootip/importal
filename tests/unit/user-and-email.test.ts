@@ -10,10 +10,12 @@ import {
 } from "@/lib/domain/team-access";
 import {
   createUserSchema,
-  isAdminUser,
+  isAdminRole,
   setUserRoleSchema,
+  TRACKER_ROLE_VALUES,
   updateUserSchema,
 } from "@/lib/validations/user-schemas";
+import { SessionSwitchSchema } from "@/lib/validations/aw-schemas";
 
 const MOCK_STAFF: DirectoryUserRecord[] = [
   {
@@ -123,6 +125,17 @@ const MOCK_STAFF: DirectoryUserRecord[] = [
     orgLevel: "EVP",
     sdeptCodes: [],
     isActive: true,
+    isAdmin: false,
+  },
+  {
+    email: "admin@chg.co.th",
+    fullName: "System Administrator",
+    displayName: "Admin",
+    nickname: "Admin",
+    role: "admin",
+    orgLevel: "EVP",
+    sdeptCodes: [],
+    isActive: true,
     isAdmin: true,
   },
 ];
@@ -157,7 +170,20 @@ describe("user-schemas & admin permissions", () => {
       expect(parsed.data.email).toBe("newuser@chg.co.th");
       expect(parsed.data.displayName).toBe("คุณใหม่2");
       expect(parsed.data.nickname).toBe("คุณใหม่2");
-      expect(parsed.data.isAdmin).toBe(true);
+      expect(parsed.data.isAdmin).toBe(false);
+    }
+
+    const adminParsed = createUserSchema.safeParse({
+      email: "Admin2@chg.co.th",
+      fullName: "Second Admin",
+      nickname: "Admin2",
+      role: "admin",
+      orgLevel: "EVP",
+    });
+    expect(adminParsed.success).toBe(true);
+    if (adminParsed.success) {
+      expect(adminParsed.data.role).toBe("admin");
+      expect(adminParsed.data.isAdmin).toBe(true);
     }
   });
 
@@ -178,10 +204,15 @@ describe("user-schemas & admin permissions", () => {
     expect(roleParsed.success).toBe(true);
   });
 
-  it("checks admin access strictly from isAdmin flag", () => {
-    expect(isAdminUser(true)).toBe(true);
-    expect(isAdminUser(false)).toBe(false);
-    expect(isAdminUser(undefined)).toBe(false);
+  it("includes admin as a dedicated role and restricts admin access strictly to role === 'admin'", () => {
+    expect(TRACKER_ROLE_VALUES).toContain("admin");
+    expect(SessionSwitchSchema.safeParse({ role: "admin" }).success).toBe(true);
+    expect(isAdminRole("admin")).toBe(true);
+    expect(isAdminRole("ADMIN")).toBe(true);
+    expect(isAdminRole("import")).toBe(false);
+    expect(isAdminRole("mgmt")).toBe(false);
+    expect(isAdminRole("evp")).toBe(false);
+    expect(isAdminRole(undefined)).toBe(false);
   });
 });
 
@@ -220,10 +251,11 @@ describe("team-access & level-based Auto-CC", () => {
     expect(rec.ccEmails).not.toContain("chthiranun@chg.co.th");
   });
 
-  it("enforces user-level Sdept override, falls back to team Sdepts, and allows Admin all Sdepts", () => {
+  it("enforces user-level Sdept override, falls back to team Sdepts, and allows only Admin/MGMT all Sdepts", () => {
     expect(resolveAllowedSdepts(MOCK_STAFF[1])).toEqual([306, 307]);
     expect(resolveAllowedSdepts(MOCK_STAFF[2])).toEqual(IMPORT_TEAM_SDEPTS[IMPORT_TEAMS[0].name]);
-    expect(resolveAllowedSdepts(MOCK_STAFF[0])).toBeNull(); // Admin can access all Sdepts
+    expect(resolveAllowedSdepts(MOCK_STAFF[0])).toEqual(IMPORT_TEAM_SDEPTS[IMPORT_TEAMS[0].name]); // Import SR_MGR stays scoped to team Sdepts
+    expect(resolveAllowedSdepts(MOCK_STAFF[9])).toBeNull(); // Dedicated Admin role can access all Sdepts
   });
 
   it("disambiguates duplicate nicknames using first name in parentheses", () => {

@@ -119,7 +119,7 @@ export function TrackerSidebar() {
         <span>งานออกแบบบรรจุภัณฑ์ สินค้า Import</span>
       </div>
 
-      {NAV_ITEMS.filter((item) => !("adminOnly" in item && item.adminOnly) || session.isAdmin).map((item) => {
+      {NAV_ITEMS.filter((item) => !("adminOnly" in item && item.adminOnly) || session.role === "admin").map((item) => {
         const active =
           item.href === "/"
             ? pathname === "/"
@@ -139,7 +139,7 @@ export function TrackerSidebar() {
       <div className="foot">
         <div>
           ผู้ใช้งาน: <b>{session.userDisplayName}</b>
-          {session.isAdmin && (
+          {session.role === "admin" && (
             <span
               style={{
                 marginLeft: 6,

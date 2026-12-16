@@ -12,6 +12,7 @@ const ROLE_TO_PRISMA: Record<CreateUserInput["role"], TrackerRole> = {
   designer: TrackerRole.DESIGNER,
   photographer: TrackerRole.PHOTOGRAPHER,
   mgmt: TrackerRole.MGMT,
+  admin: TrackerRole.ADMIN,
 };
 
 export function toStaffClientEntry(u: User): StaffClientEntry {
@@ -26,7 +27,7 @@ export function toStaffClientEntry(u: User): StaffClientEntry {
     orgLevel: u.orgLevel,
     groupName: u.groupName ?? null,
     teamName: u.teamName ?? null,
-    isAdmin: u.isAdmin,
+    isAdmin: u.role === TrackerRole.ADMIN,
     productGroup: u.productGroup ?? null,
     sdeptCodes: u.sdeptCodes,
     isActive: u.isActive,
@@ -73,7 +74,7 @@ export async function createUserRecord(input: CreateUserInput): Promise<StaffCli
         teamName: input.teamName ?? null,
         teamColor: null,
         isTeamLead: input.orgLevel === "SR_MGR",
-        isAdmin: input.isAdmin,
+        isAdmin: input.role === "admin",
         productGroup: input.productGroup ?? null,
         sdeptCodes: input.sdeptCodes,
         isActive: true,
@@ -98,13 +99,14 @@ export async function updateUserRecord(id: string, input: UpdateUserInput): Prom
         ...(input.displayName !== undefined ? { displayName: input.displayName } : {}),
         ...(input.nickname !== undefined ? { nickname: input.nickname } : {}),
         ...(input.jobTitle !== undefined ? { jobTitle: input.jobTitle } : {}),
-        ...(input.role !== undefined ? { role: ROLE_TO_PRISMA[input.role] } : {}),
+        ...(input.role !== undefined
+          ? { role: ROLE_TO_PRISMA[input.role], isAdmin: input.role === "admin" }
+          : {}),
         ...(input.orgLevel !== undefined
           ? { orgLevel: input.orgLevel as OrgLevel, isTeamLead: input.orgLevel === "SR_MGR" }
           : {}),
         ...(input.groupName !== undefined ? { groupName: input.groupName } : {}),
         ...(input.teamName !== undefined ? { teamName: input.teamName } : {}),
-        ...(input.isAdmin !== undefined ? { isAdmin: input.isAdmin } : {}),
         ...(input.productGroup !== undefined ? { productGroup: input.productGroup } : {}),
         ...(input.sdeptCodes !== undefined ? { sdeptCodes: input.sdeptCodes } : {}),
         ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
@@ -126,7 +128,7 @@ export async function updateUserRoleRecord(id: string, input: SetUserRoleInput):
       role: ROLE_TO_PRISMA[input.role],
       orgLevel: input.orgLevel as OrgLevel,
       isTeamLead: input.orgLevel === "SR_MGR",
-      isAdmin: input.isAdmin,
+      isAdmin: input.role === "admin",
     },
   });
   return toStaffClientEntry(updated);

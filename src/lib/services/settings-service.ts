@@ -7,13 +7,14 @@ import { listAllJobs } from "./job-service";
 import { toStaffClientEntry } from "./user-service";
 
 export async function getBootstrapState(session: TrackerSession) {
+  const isAdminSession = session.role === "admin";
   const [jobs, holRows, draftRows, reviewRows, notifRows, outboxRows, staffRows] = await Promise.all([
     listAllJobs(),
     prisma.companyHoliday.findMany({ orderBy: { date: "asc" } }),
     prisma.formDraft.findMany(),
-    prisma.metricReview.findMany(),
+    isAdminSession ? prisma.metricReview.findMany() : Promise.resolve([]),
     prisma.notificationSetting.findMany(),
-    prisma.emailOutbox.findMany({ orderBy: { createdAt: "desc" }, take: 100 }),
+    isAdminSession ? prisma.emailOutbox.findMany({ orderBy: { createdAt: "desc" }, take: 100 }) : Promise.resolve([]),
     prisma.user.findMany({ where: { isActive: true }, orderBy: { displayName: "asc" } }),
   ]);
 

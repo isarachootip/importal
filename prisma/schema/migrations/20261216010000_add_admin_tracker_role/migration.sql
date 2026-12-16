@@ -1,0 +1,2 @@
+-- AlterEnum
+ALTER TYPE "TrackerRole" ADD VALUE IF NOT EXISTS 'ADMIN';

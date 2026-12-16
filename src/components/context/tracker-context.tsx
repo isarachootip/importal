@@ -55,8 +55,9 @@ export function TrackerProvider({ initial, children }: { initial: BootstrapPaylo
     if (res.ok) {
       const data = (await res.json()) as { session: TrackerSession };
       setState((prev) => ({ ...prev, session: data.session }));
+      await refreshAll();
     }
-  }, []);
+  }, [refreshAll]);
 
   const upsertJobState = useCallback(
     (job: JobRecord, mail?: OutboxMail | null) => {

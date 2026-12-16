@@ -26,7 +26,6 @@ export function UserFormPanel({ initial, onCancel, onSaved }: UserFormPanelProps
   const [sdeptCodes, setSdeptCodes] = useState<number[]>(
     initial?.sdeptCodes ?? (isEdit ? [] : getDefaultSdeptsForTeam(IMPORT_TEAMS[0].name))
   );
-  const [isAdmin, setIsAdmin] = useState(initial?.isAdmin ?? false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
 
@@ -59,7 +58,7 @@ export function UserFormPanel({ initial, onCancel, onSaved }: UserFormPanelProps
         teamName: role === "import" ? teamName || undefined : undefined,
         productGroup: productGroup.trim() || undefined,
         sdeptCodes: role === "import" || role === "mdsg" ? sdeptCodes : [],
-        isAdmin,
+        isAdmin: role === "admin",
       };
 
       const url = isEdit ? `/api/users/${encodeURIComponent(initial!.id)}` : "/api/users";
@@ -174,10 +173,11 @@ export function UserFormPanel({ initial, onCancel, onSaved }: UserFormPanelProps
           </div>
         )}
 
-        <label style={{ display: "flex", gap: 8, alignItems: "center", cursor: "pointer", fontSize: 13 }}>
-          <input type="checkbox" checked={isAdmin} onChange={(e) => setIsAdmin(e.target.checked)} />
-          <b>สิทธิ์ผู้ดูแลระบบ (Admin)</b>
-        </label>
+        {role === "admin" && (
+          <div className="info" style={{ fontSize: 13 }}>
+            บทบาท <b>Admin</b> สามารถเข้าถึงเมนู เกณฑ์การวัด (Review), แจ้งเตือน Email และจัดการผู้ใช้งาน
+          </div>
+        )}
 
         <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
           <button type="button" className="btn" onClick={onCancel} disabled={busy}>ยกเลิก</button>

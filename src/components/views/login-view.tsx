@@ -7,7 +7,7 @@ import { ROLES_META } from "@/lib/domain/aw-constants";
 import type { TrackerRoleKey } from "@/lib/domain/directory-import-design";
 import { formatUniqueUserLabel } from "@/lib/domain/team-access";
 
-const ROLE_ORDER: TrackerRoleKey[] = ["import", "designer", "mdsg", "evp", "photographer", "mgmt"];
+const ROLE_ORDER: TrackerRoleKey[] = ["import", "designer", "mdsg", "evp", "photographer", "mgmt", "admin"];
 
 export function LoginDirectoryView() {
   const router = useRouter();
@@ -78,7 +78,7 @@ export function LoginDirectoryView() {
                   <td className="nw">{u.nickname || u.displayName}</td>
                   <td style={{ fontFamily: "monospace" }}>{u.email}</td>
                   <td className="nw"><span className="chip neu">{u.orgLevel}</span></td>
-                  <td className="nw">{u.isAdmin ? <span className="chip ok">Admin</span> : "User"}</td>
+                  <td className="nw">{u.role === "admin" ? <span className="chip ok">Admin</span> : "User"}</td>
                   <td className="hint">{u.teamName || u.jobTitle || "–"}</td>
                   <td className="hint">{u.sdeptCodes.length > 0 ? u.sdeptCodes.join(", ") : "–"}</td>
                   <td className="r">

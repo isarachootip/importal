@@ -82,7 +82,7 @@ export function findTeamLeadByLevel<T extends TeamAccessUserLike>(
  */
 export function resolveAllowedSdepts(user?: TeamAccessUserLike | null): number[] | null {
   if (!user) return null;
-  if (user.isAdmin || user.role === "mgmt") return null;
+  if (user.role === "admin" || user.role === "mgmt") return null;
   if (user.role !== "import") return null;
   if (user.sdeptCodes.length > 0) return [...user.sdeptCodes];
   const teamSdepts = user.teamName

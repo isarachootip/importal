@@ -11,7 +11,7 @@ export const ROLE_COOKIE = "aw_tracker_role";
 export const USER_COOKIE = "aw_tracker_user";
 export const USER_EMAIL_COOKIE = "aw_tracker_email";
 
-const VALID_ROLES = new Set<TrackerRoleKey>(["import", "mdsg", "evp", "designer", "photographer", "mgmt"]);
+const VALID_ROLES = new Set<TrackerRoleKey>(["import", "mdsg", "evp", "designer", "photographer", "mgmt", "admin"]);
 
 async function resolveDbUser(
   role: TrackerRoleKey,
@@ -92,7 +92,7 @@ export async function getTrackerSession(): Promise<TrackerSession> {
       orgLevel: u.orgLevel,
       teamName: u.teamName ?? null,
       sdeptCodes: u.sdeptCodes,
-      isAdmin: u.isAdmin,
+      isAdmin: role === "admin",
     };
   }
 
@@ -109,14 +109,14 @@ export async function getTrackerSession(): Promise<TrackerSession> {
     orgLevel: activeStaff?.orgLevel ?? "DM",
     teamName: activeStaff?.teamName ?? null,
     sdeptCodes: activeStaff?.sdeptCodes ?? [],
-    isAdmin: Boolean(activeStaff?.isAdmin),
+    isAdmin: role === "admin",
   };
 }
 
 export async function assertAdminSession(): Promise<TrackerSession> {
   const session = await getTrackerSession();
-  if (!session.isAdmin) {
-    throw new ApiError(403, "เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่ดำเนินการนี้ได้");
+  if (session.role !== "admin") {
+    throw new ApiError(403, "เฉพาะบทบาท Admin เท่านั้นที่ดำเนินการนี้ได้");
   }
   return session;
 }

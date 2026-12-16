@@ -67,6 +67,7 @@ export const ROLES_META: Record<TrackerRoleKey, { name: string; defaultUser: str
   designer: { name: "Designer", defaultUser: "คุณพีท", ini: "DS" },
   photographer: { name: "Photographer", defaultUser: "Photo Team", ini: "PH" },
   mgmt: { name: "ผู้บริหาร", defaultUser: "Management", ini: "MG" },
+  admin: { name: "Admin", defaultUser: "Admin", ini: "AD" },
 };
 
 export const ROLE_TH: Record<string, string> = {
@@ -78,6 +79,7 @@ export const ROLE_TH: Record<string, string> = {
   system: "ระบบ",
   factory: "Factory",
   mgmt: "ผู้บริหาร",
+  admin: "Admin",
 };
 
 export type MainStatus = "Open" | "Draft AW" | "Final AW" | "Production" | "Goods Received" | "Cancelled";

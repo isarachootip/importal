@@ -43,7 +43,7 @@ export function CreateJobView() {
     setValues(activeDraft ? deserializeFormDraft(activeDraft.v, base) : base);
   }, [draftKey, activeDraft, today]);
 
-  if (session.role !== "import" && session.role !== "mgmt" && !session.isAdmin) {
+  if (session.role !== "import" && session.role !== "mgmt" && session.role !== "admin") {
     return (
       <div className="notice">
         การแจ้งงานใหม่ทำได้โดย <b>Import</b> เท่านั้น{" "}

@@ -57,9 +57,10 @@ export function UsersTable({
                   <td className="nw" style={{ fontWeight: 600 }}>{u.nickname || u.displayName}</td>
                   <td style={{ fontFamily: "monospace", fontSize: 12 }}>{u.email}</td>
                   <td className="nw">
-                    <span>{ROLE_LABELS[u.role] ?? u.role}</span>
-                    {u.isAdmin && (
-                      <span className="chip ok" style={{ marginLeft: 6, fontSize: 11 }}>Admin</span>
+                    {u.role === "admin" ? (
+                      <span className="chip ok">{ROLE_LABELS[u.role] ?? u.role}</span>
+                    ) : (
+                      <span>{ROLE_LABELS[u.role] ?? u.role}</span>
                     )}
                   </td>
                   <td style={{ fontSize: 12 }}>{u.teamName || "–"}</td>

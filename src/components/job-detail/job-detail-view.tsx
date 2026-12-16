@@ -46,7 +46,7 @@ export function JobDetailView({ jobId }: { jobId: string }) {
   const used = diffWorkingDays(job.piDate, grDate ?? today, holidaySet);
   const tot = totalSla(job);
   const wpct = Math.min(100, Math.round((used / Math.max(1, tot)) * 100));
-  const canCancel = (session.role === "import" || session.role === "mgmt") && isOpenJob(job);
+  const canCancel = (session.role === "import" || session.role === "mgmt" || session.role === "admin") && isOpenJob(job);
   const adj = slaAdjustment(job);
 
   return (

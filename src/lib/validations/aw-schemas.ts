@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { BU_LIST, LICENSE_LIST } from "@/lib/domain/aw-constants";
 import { isValidPiNumber, PI_NUMBER_ERROR_MSG } from "@/lib/domain/pi-number";
+import { TRACKER_ROLE_VALUES } from "./user-schemas";
 
 const httpUrlRegex = /^https?:\/\/\S+$/i;
 
@@ -119,7 +120,7 @@ export const TransitionActionSchema = z.discriminatedUnion("kind", [
 ]);
 
 export const SessionSwitchSchema = z.object({
-  role: z.enum(["import", "mdsg", "evp", "designer", "photographer", "mgmt"]),
+  role: z.enum(TRACKER_ROLE_VALUES),
   userDisplayName: z.string().trim().optional(),
   userEmail: z.string().trim().email().optional(),
 });

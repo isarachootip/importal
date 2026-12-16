@@ -7,12 +7,13 @@ import { useTracker } from "@/components/context/tracker-context";
 export function AdminGuard({ children }: { children: React.ReactNode }) {
   const { session } = useTracker();
 
-  if (!session.isAdmin) {
+  if (session.role !== "admin") {
     return (
       <div className="card" style={{ display: "grid", gap: 12 }}>
-        <h2>จำกัดสิทธิ์เฉพาะผู้ดูแลระบบ (Admin)</h2>
+        <h2>จำกัดสิทธิ์เฉพาะบทบาท Admin</h2>
         <div className="notice">
-          บัญชีปัจจุบัน <b>{session.userDisplayName}</b> ({session.userEmail}) ไม่มีสิทธิ์ Admin สำหรับเข้าใช้งานหน้านี้
+          หน้านี้เปิดให้เข้าใช้งานเฉพาะบทบาท <b>Admin</b> เท่านั้น · ปัจจุบันคุณกำลังใช้งานในบทบาท{" "}
+          <b>{session.roleName}</b> ({session.userDisplayName})
         </div>
         <div>
           <Link href="/" className="btn pri">

@@ -106,7 +106,7 @@ export async function createNewJob(
   input: z.infer<typeof JobFormSchema>,
   session: TrackerSession
 ): Promise<{ job: JobRecord; mail: OutboxMail | null }> {
-  if (session.role !== "import" && session.role !== "mgmt" && !session.isAdmin) {
+  if (session.role !== "import" && session.role !== "mgmt" && session.role !== "admin") {
     throw new ApiError(403, "การแจ้งงานใหม่ทำได้โดย Import เท่านั้น");
   }
   const allowed = isSdeptAllowedForUser(

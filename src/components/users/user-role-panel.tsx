@@ -14,7 +14,6 @@ interface UserRolePanelProps {
 export function UserRolePanel({ user, onCancel, onSaved }: UserRolePanelProps) {
   const [role, setRole] = useState(user.role);
   const [orgLevel, setOrgLevel] = useState(user.orgLevel);
-  const [isAdmin, setIsAdmin] = useState(user.isAdmin);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
 
@@ -26,7 +25,7 @@ export function UserRolePanel({ user, onCancel, onSaved }: UserRolePanelProps) {
       const res = await fetch(`/api/users/${encodeURIComponent(user.id)}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ role, orgLevel, isAdmin }),
+        body: JSON.stringify({ role, orgLevel, isAdmin: role === "admin" }),
       });
       const data = (await res.json()) as { error?: string };
       if (!res.ok) throw new Error(data.error ?? "บันทึก Role ไม่สำเร็จ");
@@ -76,10 +75,9 @@ export function UserRolePanel({ user, onCancel, onSaved }: UserRolePanelProps) {
           </label>
         </div>
 
-        <label style={{ display: "flex", gap: 8, alignItems: "center", cursor: "pointer", fontSize: 14 }}>
-          <input type="checkbox" checked={isAdmin} onChange={(e) => setIsAdmin(e.target.checked)} />
-          <b>เปิดสิทธิ์ Admin (เข้าถึงเมนู เกณฑ์การวัด, แจ้งเตือน Email และจัดการผู้ใช้งาน)</b>
-        </label>
+        <div className="info" style={{ fontSize: 13 }}>
+          เลือกบทบาท <b>Admin</b> เพื่อเข้าถึงเมนู เกณฑ์การวัด (Review), แจ้งเตือน Email และจัดการผู้ใช้งาน
+        </div>
 
         <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
           <button type="button" className="btn" onClick={onCancel} disabled={busy}>ยกเลิก</button>

@@ -8,6 +8,7 @@ export const TRACKER_ROLE_VALUES = [
   "designer",
   "photographer",
   "mgmt",
+  "admin",
 ] as const satisfies readonly TrackerRoleKey[];
 
 export const ORG_LEVEL_VALUES = [
@@ -59,6 +60,7 @@ export const createUserSchema = z
       ...d,
       nickname: resolvedName,
       displayName: resolvedName,
+      isAdmin: d.role === "admin",
     };
   });
 
@@ -76,16 +78,22 @@ export const updateUserSchema = z
     return d;
   });
 
-export const setUserRoleSchema = z.object({
-  role: z.enum(TRACKER_ROLE_VALUES),
-  orgLevel: z.enum(ORG_LEVEL_VALUES),
-  isAdmin: z.boolean(),
-});
+export const setUserRoleSchema = z
+  .object({
+    role: z.enum(TRACKER_ROLE_VALUES),
+    orgLevel: z.enum(ORG_LEVEL_VALUES),
+    isAdmin: z.boolean().optional(),
+  })
+  .transform((d) => ({
+    role: d.role,
+    orgLevel: d.orgLevel,
+    isAdmin: d.role === "admin",
+  }));
 
 export type CreateUserInput = z.infer<typeof createUserSchema>;
 export type UpdateUserInput = z.infer<typeof updateUserSchema>;
 export type SetUserRoleInput = z.infer<typeof setUserRoleSchema>;
 
-export function isAdminUser(isAdmin?: boolean | null): boolean {
-  return Boolean(isAdmin);
+export function isAdminRole(role?: string | null): boolean {
+  return role?.toLowerCase() === "admin";
 }

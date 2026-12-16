@@ -13,6 +13,7 @@ const ROLE_ENUM_MAP: Record<StaffMemberDef["role"], TrackerRole> = {
   designer: TrackerRole.DESIGNER,
   photographer: TrackerRole.PHOTOGRAPHER,
   mgmt: TrackerRole.MGMT,
+  admin: TrackerRole.ADMIN,
 };
 
 export async function seedDatabase(prisma: PrismaClient): Promise<void> {
@@ -55,7 +56,7 @@ export async function seedDatabase(prisma: PrismaClient): Promise<void> {
         teamName: u.teamName ?? null,
         teamColor: null,
         isTeamLead: u.orgLevel === "SR_MGR",
-        isAdmin: u.isAdmin ?? false,
+        isAdmin: u.role === "admin",
         productGroup: u.productGroup ?? null,
         sdeptCodes: u.sdeptCodes,
       },
@@ -71,7 +72,7 @@ export async function seedDatabase(prisma: PrismaClient): Promise<void> {
         teamName: u.teamName ?? null,
         teamColor: null,
         isTeamLead: u.orgLevel === "SR_MGR",
-        isAdmin: u.isAdmin ?? false,
+        isAdmin: u.role === "admin",
         productGroup: u.productGroup ?? null,
         sdeptCodes: u.sdeptCodes,
       },

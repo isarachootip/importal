@@ -8,7 +8,7 @@ import { UserFormPanel } from "@/components/users/user-form-panel";
 import { UserRolePanel } from "@/components/users/user-role-panel";
 import { UsersTable } from "@/components/users/users-table";
 
-type RoleTab = "import" | "mdsg" | "designer" | "other" | "all";
+type RoleTab = "import" | "mdsg" | "designer" | "admin" | "other" | "all";
 type ActivePanel =
   | { mode: "list" }
   | { mode: "create" }
@@ -19,6 +19,7 @@ const ROLE_TABS: Array<{ key: RoleTab; label: string }> = [
   { key: "import", label: "Import" },
   { key: "mdsg", label: "MDSG" },
   { key: "designer", label: "Designer" },
+  { key: "admin", label: "Admin" },
   { key: "other", label: "อื่นๆ" },
   { key: "all", label: "ทั้งหมด" },
 ];
@@ -56,7 +57,8 @@ export function UsersManagementView() {
       if (tab === "import" && u.role !== "import") return false;
       if (tab === "mdsg" && u.role !== "mdsg") return false;
       if (tab === "designer" && u.role !== "designer") return false;
-      if (tab === "other" && ["import", "mdsg", "designer"].includes(u.role)) return false;
+      if (tab === "admin" && u.role !== "admin") return false;
+      if (tab === "other" && ["import", "mdsg", "designer", "admin"].includes(u.role)) return false;
       if (!q) return true;
       return [u.fullName, u.nickname, u.displayName, u.email, u.teamName ?? "", u.productGroup ?? "", u.jobTitle]
         .join(" ")

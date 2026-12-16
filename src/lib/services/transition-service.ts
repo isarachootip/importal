@@ -39,8 +39,8 @@ export async function executeJobTransition(
   const today = todayBangkok();
 
   if (action.kind === "cancel") {
-    if (session.role !== "import" && session.role !== "mgmt") {
-      throw new Error("ยกเลิกงานได้เฉพาะ Import หรือผู้บริหารเท่านั้น");
+    if (session.role !== "import" && session.role !== "mgmt" && session.role !== "admin") {
+      throw new Error("ยกเลิกงานได้เฉพาะ Import, ผู้บริหาร หรือ Admin เท่านั้น");
     }
     if (!isOpenJob(existing)) throw new Error("งานนี้ปิดหรือยกเลิกไปแล้ว");
   } else if (action.kind !== "grSync") {
