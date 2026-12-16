@@ -18,16 +18,16 @@ async function loadLiveDirectoryUsers(): Promise<DirectoryUserRecord[]> {
     if (rows.length === 0) return getFallbackDirectoryUsers();
     return rows.map((u) => ({
       email: u.email,
+      fullName: u.fullName,
       displayName: u.displayName,
       nickname: u.nickname ?? u.displayName,
       role: u.role.toLowerCase(),
       orgLevel: u.orgLevel,
       teamName: u.teamName,
-      teamColor: u.teamColor,
-      isTeamLead: u.isTeamLead,
       productGroup: u.productGroup,
       sdeptCodes: u.sdeptCodes,
       isActive: u.isActive,
+      isAdmin: u.isAdmin,
     }));
   } catch {
     return getFallbackDirectoryUsers();

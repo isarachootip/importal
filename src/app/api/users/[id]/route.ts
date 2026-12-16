@@ -1,29 +1,17 @@
 import { NextRequest } from "next/server";
-import { getTrackerSession } from "@/lib/auth/session";
-import { prisma } from "@/lib/db/prisma";
+import { assertAdminSession } from "@/lib/auth/session";
 import { ApiError, handleApiError, jsonOk } from "@/lib/services/api-helpers";
 import { deleteOrDeactivateUser, updateUserRecord } from "@/lib/services/user-service";
-import { canManageUsers, updateUserSchema } from "@/lib/validations/user-schemas";
+import { updateUserSchema } from "@/lib/validations/user-schemas";
 
 export const dynamic = "force-dynamic";
-
-async function assertCanManage() {
-  const session = await getTrackerSession();
-  const dbUser = await prisma.user.findUnique({
-    where: { email: session.userEmail.toLowerCase() },
-    select: { orgLevel: true, isTeamLead: true },
-  });
-  if (!canManageUsers(session.role, dbUser?.orgLevel, dbUser?.isTeamLead)) {
-    throw new ApiError(403, "เฉพาะผู้บริหาร (MGMT/EVP) หรือหัวหน้าทีมเท่านั้นที่จัดการข้อมูลผู้ใช้งานได้");
-  }
-}
 
 export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    await assertCanManage();
+    await assertAdminSession();
     const { id } = await context.params;
     const body: unknown = await req.json();
     const parsed = updateUserSchema.safeParse(body);
@@ -42,7 +30,7 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    await assertCanManage();
+    await assertAdminSession();
     const { id } = await context.params;
     const result = await deleteOrDeactivateUser(id);
     return jsonOk(result);

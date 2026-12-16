@@ -4,8 +4,10 @@ import type { TrackerSession } from "@/lib/auth/types";
 import { prisma } from "@/lib/db/prisma";
 import type { SubStatus } from "@/lib/domain/aw-constants";
 import type { HistoryMark, JobRecord, OutboxMail } from "@/lib/domain/job-types";
+import { isSdeptAllowedForUser } from "@/lib/domain/team-access";
 import { HOL_DEFAULT, todayBangkok } from "@/lib/domain/working-days";
 import type { JobFormSchema } from "@/lib/validations/aw-schemas";
+import { ApiError } from "./api-helpers";
 import { dispatchJobNotification } from "./email-service";
 
 export { editExistingJob } from "./job-edit-service";
@@ -104,11 +106,29 @@ export async function createNewJob(
   input: z.infer<typeof JobFormSchema>,
   session: TrackerSession
 ): Promise<{ job: JobRecord; mail: OutboxMail | null }> {
-  if (session.role !== "import" && session.role !== "mgmt") {
-    throw new Error("การแจ้งงานใหม่ทำได้โดย Import เท่านั้น");
+  if (session.role !== "import" && session.role !== "mgmt" && !session.isAdmin) {
+    throw new ApiError(403, "การแจ้งงานใหม่ทำได้โดย Import เท่านั้น");
+  }
+  const allowed = isSdeptAllowedForUser(
+    {
+      email: session.userEmail,
+      displayName: session.userDisplayName,
+      role: session.role,
+      orgLevel: session.orgLevel,
+      teamName: session.teamName,
+      sdeptCodes: session.sdeptCodes,
+      isAdmin: session.isAdmin,
+    },
+    input.sdepts
+  );
+  if (!allowed) {
+    throw new ApiError(
+      403,
+      `ไม่สามารถแจ้งงานนอกกลุ่มสินค้าที่รับผิดชอบได้${session.teamName ? ` (ทีม ${session.teamName})` : ""}`
+    );
   }
   const dup = await prisma.packagingJob.findUnique({ where: { piNumber: input.pi } });
-  if (dup) throw new Error("PI Number นี้มีในระบบแล้ว");
+  if (dup) throw new ApiError(409, "PI Number นี้มีในระบบแล้ว");
 
   const today = todayBangkok();
   const totalCount = await prisma.packagingJob.count();

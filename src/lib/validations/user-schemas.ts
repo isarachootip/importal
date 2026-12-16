@@ -11,6 +11,7 @@ export const TRACKER_ROLE_VALUES = [
 ] as const satisfies readonly TrackerRoleKey[];
 
 export const ORG_LEVEL_VALUES = [
+  "SR_MGR",
   "DIV",
   "DM",
   "GM",
@@ -19,8 +20,6 @@ export const ORG_LEVEL_VALUES = [
   "TEAM",
 ] as const satisfies readonly OrgLevelCode[];
 
-export const TEAM_COLOR_VALUES = ["blue", "orange", "green"] as const;
-
 const optionalTrimmed = z
   .string()
   .trim()
@@ -28,42 +27,65 @@ const optionalTrimmed = z
   .optional()
   .transform((v) => (v && v.length > 0 ? v : undefined));
 
-export const createUserSchema = z.object({
+const baseUserFields = {
   email: z
     .string()
     .trim()
     .email("รูปแบบ Email ไม่ถูกต้อง")
     .transform((v) => v.toLowerCase()),
   fullName: z.string().trim().min(1, "กรุณาระบุชื่อ-นามสกุล").max(160),
-  displayName: z.string().trim().min(1, "กรุณาระบุชื่อที่แสดง").max(120),
-  nickname: optionalTrimmed,
+  nickname: z.string().trim().min(1, "กรุณาระบุชื่อเล่น").max(120).optional(),
+  displayName: z.string().trim().min(1, "กรุณาระบุชื่อเล่น").max(120).optional(),
   jobTitle: optionalTrimmed,
   role: z.enum(TRACKER_ROLE_VALUES),
   orgLevel: z.enum(ORG_LEVEL_VALUES).default("DM"),
   groupName: optionalTrimmed,
   teamName: optionalTrimmed,
-  teamColor: z.enum(TEAM_COLOR_VALUES).nullable().optional(),
-  isTeamLead: z.boolean().default(false),
   productGroup: optionalTrimmed,
   sdeptCodes: z.array(z.number().int().positive()).default([]),
+  isAdmin: z.boolean().default(false),
   isActive: z.boolean().default(true),
-});
+};
 
-export const updateUserSchema = createUserSchema.partial().refine(
-  (obj) => Object.keys(obj).length > 0,
-  { message: "ต้องมีอย่างน้อย 1 ฟิลด์สำหรับแก้ไข" }
-);
+export const createUserSchema = z
+  .object(baseUserFields)
+  .refine((d) => Boolean(d.nickname || d.displayName), {
+    message: "กรุณาระบุชื่อเล่น",
+    path: ["nickname"],
+  })
+  .transform((d) => {
+    const resolvedName = (d.nickname ?? d.displayName ?? "").trim();
+    return {
+      ...d,
+      nickname: resolvedName,
+      displayName: resolvedName,
+    };
+  });
+
+export const updateUserSchema = z
+  .object(baseUserFields)
+  .partial()
+  .refine((obj) => Object.keys(obj).length > 0, {
+    message: "ต้องมีอย่างน้อย 1 ฟิลด์สำหรับแก้ไข",
+  })
+  .transform((d) => {
+    const resolved = d.nickname ?? d.displayName;
+    if (resolved !== undefined) {
+      return { ...d, nickname: resolved, displayName: resolved };
+    }
+    return d;
+  });
+
+export const setUserRoleSchema = z.object({
+  role: z.enum(TRACKER_ROLE_VALUES),
+  orgLevel: z.enum(ORG_LEVEL_VALUES),
+  isAdmin: z.boolean(),
+});
 
 export type CreateUserInput = z.infer<typeof createUserSchema>;
 export type UpdateUserInput = z.infer<typeof updateUserSchema>;
+export type SetUserRoleInput = z.infer<typeof setUserRoleSchema>;
 
-export function canManageUsers(
-  role: TrackerRoleKey,
-  orgLevel?: string | null,
-  isTeamLead?: boolean
-): boolean {
-  if (role === "mgmt" || role === "evp") return true;
-  if (isTeamLead) return true;
-  if (orgLevel === "VP" || orgLevel === "GM" || orgLevel === "EVP") return true;
-  return false;
+export function isAdminUser(isAdmin?: boolean | null): boolean {
+  return Boolean(isAdmin);
 }

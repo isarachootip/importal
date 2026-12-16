@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useTracker } from "@/components/context/tracker-context";
+import { AdminGuard } from "@/components/ui/admin-guard";
 import { buildClientEventPreviewMail, buildClientRemindPreviewMail } from "@/lib/domain/mail-preview";
 import { NOTIF_DEFS, type NotifMode, REMIND_DEFS } from "@/lib/domain/rules-metadata";
 import { EmailOutboxAndOrgSection } from "./email-outbox-card";
@@ -36,14 +37,13 @@ export function EmailNotifView() {
   }
 
   return (
-    <>
+    <AdminGuard>
       <div className="card" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 12, alignItems: "center" }}>
         <div>
-          <h2 style={{ margin: 0 }}>การแจ้งเตือนทางอีเมล</h2>
-          <div className="hint" style={{ marginTop: 4 }}>ระบบส่งอีเมลผ่าน SMTP ถึงอีเมลจริง (@chg.co.th) เมื่องานถูกส่งต่อ และเตือนเมื่อใกล้ / เกิน SLA</div>
-          <label style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 10, fontSize: 13 }}>
+          <h2 style={{ margin: 0 }}>ตั้งค่าการแจ้งเตือนทางอีเมล</h2>
+          <label style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 8, fontSize: 13 }}>
             <input type="checkbox" checked={showMailPopOnSend} onChange={(e) => setShowMailPopOnSend(e.target.checked)} />
-            แสดงป๊อปอัปตัวอย่างอีเมลทุกครั้งที่งานถูกส่งต่อ
+            แสดงตัวอย่างอีเมลเมื่อส่งต่องาน
           </label>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -116,6 +116,6 @@ export function EmailNotifView() {
       </div>
 
       <EmailOutboxAndOrgSection />
-    </>
+    </AdminGuard>
   );
 }

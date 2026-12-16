@@ -1,7 +1,8 @@
 import { OrgLevel, Prisma, TrackerRole, type User } from "@prisma/client";
-import { prisma } from "@/lib/db/prisma";
 import type { StaffClientEntry } from "@/components/context/tracker-context-types";
-import type { CreateUserInput, UpdateUserInput } from "@/lib/validations/user-schemas";
+import { prisma } from "@/lib/db/prisma";
+import { getOrgLevelRank } from "@/lib/domain/team-access";
+import type { CreateUserInput, SetUserRoleInput, UpdateUserInput } from "@/lib/validations/user-schemas";
 import { ApiError } from "./api-helpers";
 
 const ROLE_TO_PRISMA: Record<CreateUserInput["role"], TrackerRole> = {
@@ -25,8 +26,7 @@ export function toStaffClientEntry(u: User): StaffClientEntry {
     orgLevel: u.orgLevel,
     groupName: u.groupName ?? null,
     teamName: u.teamName ?? null,
-    teamColor: u.teamColor ?? null,
-    isTeamLead: u.isTeamLead,
+    isAdmin: u.isAdmin,
     productGroup: u.productGroup ?? null,
     sdeptCodes: u.sdeptCodes,
     isActive: u.isActive,
@@ -36,14 +36,24 @@ export function toStaffClientEntry(u: User): StaffClientEntry {
 export async function listAllUsers(includeInactive = true): Promise<StaffClientEntry[]> {
   const rows = await prisma.user.findMany({
     where: includeInactive ? undefined : { isActive: true },
-    orderBy: [{ role: "asc" }, { teamName: "asc" }, { isTeamLead: "desc" }, { displayName: "asc" }],
+    orderBy: [{ role: "asc" }, { teamName: "asc" }, { fullName: "asc" }],
   });
-  return rows.map(toStaffClientEntry);
+  return rows
+    .sort((a, b) => {
+      if (a.role !== b.role) return a.role.localeCompare(b.role);
+      const tA = a.teamName ?? "";
+      const tB = b.teamName ?? "";
+      if (tA !== tB) return tA.localeCompare(tB);
+      const rankDiff = getOrgLevelRank(b.orgLevel) - getOrgLevelRank(a.orgLevel);
+      if (rankDiff !== 0) return rankDiff;
+      return a.fullName.localeCompare(b.fullName);
+    })
+    .map(toStaffClientEntry);
 }
 
 function handlePrismaUniqueError(err: unknown): never {
   if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
-    throw new ApiError(409, "Email หรือชื่อที่แสดง (Display Name) นี้มีอยู่ในระบบแล้ว");
+    throw new ApiError(409, "Email นี้มีอยู่ในระบบแล้ว");
   }
   throw err;
 }
@@ -55,17 +65,18 @@ export async function createUserRecord(input: CreateUserInput): Promise<StaffCli
         email: input.email.toLowerCase(),
         fullName: input.fullName,
         displayName: input.displayName,
-        nickname: input.nickname ?? input.displayName,
+        nickname: input.nickname,
         jobTitle: input.jobTitle ?? null,
         role: ROLE_TO_PRISMA[input.role],
         orgLevel: input.orgLevel as OrgLevel,
         groupName: input.groupName ?? null,
         teamName: input.teamName ?? null,
-        teamColor: input.teamColor ?? null,
-        isTeamLead: input.isTeamLead,
+        teamColor: null,
+        isTeamLead: input.orgLevel === "SR_MGR",
+        isAdmin: input.isAdmin,
         productGroup: input.productGroup ?? null,
         sdeptCodes: input.sdeptCodes,
-        isActive: input.isActive,
+        isActive: true,
       },
     });
     return toStaffClientEntry(created);
@@ -88,11 +99,12 @@ export async function updateUserRecord(id: string, input: UpdateUserInput): Prom
         ...(input.nickname !== undefined ? { nickname: input.nickname } : {}),
         ...(input.jobTitle !== undefined ? { jobTitle: input.jobTitle } : {}),
         ...(input.role !== undefined ? { role: ROLE_TO_PRISMA[input.role] } : {}),
-        ...(input.orgLevel !== undefined ? { orgLevel: input.orgLevel as OrgLevel } : {}),
+        ...(input.orgLevel !== undefined
+          ? { orgLevel: input.orgLevel as OrgLevel, isTeamLead: input.orgLevel === "SR_MGR" }
+          : {}),
         ...(input.groupName !== undefined ? { groupName: input.groupName } : {}),
         ...(input.teamName !== undefined ? { teamName: input.teamName } : {}),
-        ...(input.teamColor !== undefined ? { teamColor: input.teamColor } : {}),
-        ...(input.isTeamLead !== undefined ? { isTeamLead: input.isTeamLead } : {}),
+        ...(input.isAdmin !== undefined ? { isAdmin: input.isAdmin } : {}),
         ...(input.productGroup !== undefined ? { productGroup: input.productGroup } : {}),
         ...(input.sdeptCodes !== undefined ? { sdeptCodes: input.sdeptCodes } : {}),
         ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
@@ -104,7 +116,25 @@ export async function updateUserRecord(id: string, input: UpdateUserInput): Prom
   }
 }
 
-export async function deleteOrDeactivateUser(id: string): Promise<{ mode: "deleted" | "deactivated"; user?: StaffClientEntry }> {
+export async function updateUserRoleRecord(id: string, input: SetUserRoleInput): Promise<StaffClientEntry> {
+  const existing = await prisma.user.findUnique({ where: { id } });
+  if (!existing) throw new ApiError(404, "ไม่พบผู้ใช้งานในระบบ");
+
+  const updated = await prisma.user.update({
+    where: { id },
+    data: {
+      role: ROLE_TO_PRISMA[input.role],
+      orgLevel: input.orgLevel as OrgLevel,
+      isTeamLead: input.orgLevel === "SR_MGR",
+      isAdmin: input.isAdmin,
+    },
+  });
+  return toStaffClientEntry(updated);
+}
+
+export async function deleteOrDeactivateUser(
+  id: string
+): Promise<{ mode: "deleted" | "deactivated"; user?: StaffClientEntry }> {
   const existing = await prisma.user.findUnique({ where: { id } });
   if (!existing) throw new ApiError(404, "ไม่พบผู้ใช้งานในระบบ");
 

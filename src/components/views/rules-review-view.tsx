@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useTracker } from "@/components/context/tracker-context";
+import { AdminGuard } from "@/components/ui/admin-guard";
 import { StatusPill } from "@/components/ui/status-badges";
 import { PATTERNS, ROLE_TH, SUB_MAP, type SubStatus } from "@/lib/domain/aw-constants";
 import { RULE_KPI, RULE_Q, RULE_STEPS } from "@/lib/domain/rules-metadata";
@@ -43,12 +44,12 @@ export function RulesReviewView() {
   }
 
   return (
-    <>
+    <AdminGuard>
       <div className="card" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 12, alignItems: "center" }}>
         <div>
           <h2 style={{ margin: 0 }}>เกณฑ์การวัดที่ใช้ใน Dashboard</h2>
           <div className="hint" style={{ marginTop: 4 }}>
-            ให้ทีมเลือกผล Review และใส่ค่าที่เสนอในแต่ละแถว (บันทึกลงฐานข้อมูลอัตโนมัติ) แล้วกด Export ส่งกลับ · Review แล้ว <b>{reviewedCount}</b> รายการ
+            Review แล้ว <b>{reviewedCount}</b> รายการ
           </div>
         </div>
         <button type="button" className="btn pri" onClick={exportReviewCsv}>Export ผล Review (Excel)</button>
@@ -130,6 +131,6 @@ export function RulesReviewView() {
       </div>
 
       <HolidaysEditorCard />
-    </>
+    </AdminGuard>
   );
 }

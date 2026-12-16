@@ -15,8 +15,7 @@ export interface StaffClientEntry {
   orgLevel: string;
   groupName?: string | null;
   teamName?: string | null;
-  teamColor?: string | null;
-  isTeamLead: boolean;
+  isAdmin: boolean;
   productGroup?: string | null;
   sdeptCodes: number[];
   isActive: boolean;
@@ -87,7 +86,7 @@ export interface TrackerContextValue extends BootstrapPayload {
   setCancelJobId: (id: string | null) => void;
   toast: string;
   showToast: (msg: string) => void;
-  switchSession: (role: TrackerRoleKey, userDisplayName?: string) => Promise<void>;
+  switchSession: (role: TrackerRoleKey, userDisplayName?: string, userEmail?: string) => Promise<void>;
   upsertJobState: (job: JobRecord, mail?: OutboxMail | null) => void;
   saveDraftRemote: (key: string, values: Record<string, string | boolean>, fileNames?: string[]) => Promise<void>;
   deleteDraftRemote: (key: string) => Promise<void>;

@@ -68,10 +68,7 @@ export function WorkflowView() {
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
-        <h2>SLA ตาม Type of Pattern</h2>
-        <div className="hint" style={{ marginBottom: 12 }}>
-          ใช้คำนวณกำหนดสินค้าเข้าและ On-time / Delay
-        </div>
+        <h2 style={{ marginBottom: 12 }}>SLA ตาม Type of Pattern</h2>
         <div className="scroll">
           <table className="tbl">
             <thead>

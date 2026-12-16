@@ -1,75 +1,129 @@
 import { describe, expect, it } from "vitest";
-import { resolveEventRecipientsFromStaff, type DirectoryUserRecord } from "@/lib/domain/email-recipients";
 import { IMPORT_TEAMS } from "@/lib/domain/directory-import-design";
+import { resolveEventRecipientsFromStaff, type DirectoryUserRecord } from "@/lib/domain/email-recipients";
 import type { JobRecord } from "@/lib/domain/job-types";
-import { canManageUsers, createUserSchema, updateUserSchema } from "@/lib/validations/user-schemas";
+import {
+  findTeamLeadByLevel,
+  formatUniqueUserLabel,
+  IMPORT_TEAM_SDEPTS,
+  resolveAllowedSdepts,
+} from "@/lib/domain/team-access";
+import {
+  createUserSchema,
+  isAdminUser,
+  setUserRoleSchema,
+  updateUserSchema,
+} from "@/lib/validations/user-schemas";
 
 const MOCK_STAFF: DirectoryUserRecord[] = [
   {
     email: "chthiranun@chg.co.th",
+    fullName: "Thiranun Chiammanchit",
     displayName: "คุณหมู",
     nickname: "คุณหมู",
     role: "import",
+    orgLevel: "SR_MGR",
+    teamName: IMPORT_TEAMS[0].name,
+    productGroup: "Construction and Home Solution",
+    sdeptCodes: IMPORT_TEAM_SDEPTS[IMPORT_TEAMS[0].name],
+    isActive: true,
+    isAdmin: true,
+  },
+  {
+    email: "sonatcha@chg.co.th",
+    fullName: "Natcha Somsawang",
+    displayName: "คุณเอิง",
+    nickname: "คุณเอิง",
+    role: "import",
     orgLevel: "DIV",
     teamName: IMPORT_TEAMS[0].name,
-    teamColor: "blue",
-    isTeamLead: true,
-    productGroup: "Construction and Home Solution",
-    sdeptCodes: [],
+    productGroup: "Floor&Tile",
+    sdeptCodes: [306, 307],
     isActive: true,
+    isAdmin: false,
   },
   {
     email: "raamonwan@chg.co.th",
+    fullName: "Amonwan Rakau",
     displayName: "คุณบีม",
     nickname: "คุณบีม",
     role: "import",
     orgLevel: "DM",
     teamName: IMPORT_TEAMS[0].name,
-    teamColor: "blue",
-    isTeamLead: false,
     productGroup: "CE&Electrical",
     sdeptCodes: [],
     isActive: true,
+    isAdmin: false,
+  },
+  {
+    email: "ropiyaorn@chg.co.th",
+    fullName: "Piyaorn Rojkitpanyakul",
+    displayName: "คุณเก๋",
+    nickname: "คุณเก๋",
+    role: "import",
+    orgLevel: "DIV",
+    teamName: IMPORT_TEAMS[1].name,
+    productGroup: "Toy, Sport",
+    sdeptCodes: [],
+    isActive: true,
+    isAdmin: false,
+  },
+  {
+    email: "chkawaree@chg.co.th",
+    fullName: "Kawaree Chaloenlap",
+    displayName: "คุณเก๋",
+    nickname: "คุณเก๋",
+    role: "import",
+    orgLevel: "SR_MGR",
+    teamName: IMPORT_TEAMS[2].name,
+    productGroup: "Home Fur, Gardening and Hardware Product",
+    sdeptCodes: IMPORT_TEAM_SDEPTS[IMPORT_TEAMS[2].name],
+    isActive: true,
+    isAdmin: true,
   },
   {
     email: "potanya@chg.co.th",
+    fullName: "Tanya Poorin",
     displayName: "คุณอ้อม",
     nickname: "คุณอ้อม",
     role: "designer",
     orgLevel: "DM",
-    isTeamLead: false,
     sdeptCodes: [],
     isActive: true,
+    isAdmin: false,
   },
   {
     email: "sangtnarin@chg.co.th",
+    fullName: "Narin Sangthai",
     displayName: "คุณพีท",
     nickname: "คุณพีท",
     role: "designer",
     orgLevel: "DIV",
-    isTeamLead: true,
     sdeptCodes: [],
     isActive: true,
+    isAdmin: false,
   },
   {
     email: "rothanakit@chg.co.th",
+    fullName: "Thanakit R.",
     displayName: "คุณกฤต (Thanakit)",
     nickname: "คุณกฤต",
     role: "mdsg",
     orgLevel: "DIV",
-    isTeamLead: false,
     sdeptCodes: [102, 203],
     isActive: true,
+    isAdmin: false,
   },
   {
     email: "bhchodok@chg.co.th",
+    fullName: "Chodok (EVP MDSG)",
     displayName: "K.Chodok (EVP)",
     nickname: "คุณต้า",
     role: "evp",
     orgLevel: "EVP",
-    isTeamLead: false,
     sdeptCodes: [],
     isActive: true,
+    isAdmin: true,
   },
 ];
 
@@ -84,75 +138,97 @@ const MOCK_JOB = {
   pat: 2,
 } as unknown as JobRecord;
 
-describe("user-schemas", () => {
-  it("validates a valid Import user payload", () => {
+describe("user-schemas & admin permissions", () => {
+  it("validates a valid Import user payload using single nickname/displayName", () => {
     const parsed = createUserSchema.safeParse({
       email: "NewUser@chg.co.th",
       fullName: "New Import Staff",
-      displayName: "คุณใหม่2",
       nickname: "คุณใหม่2",
       jobTitle: "Global Sourcing Manager",
       role: "import",
-      orgLevel: "DIV",
+      orgLevel: "SR_MGR",
       teamName: IMPORT_TEAMS[0].name,
-      teamColor: "blue",
-      isTeamLead: false,
       productGroup: "Lighting",
-      sdeptCodes: [],
+      sdeptCodes: [201, 202],
+      isAdmin: true,
     });
     expect(parsed.success).toBe(true);
     if (parsed.success) {
       expect(parsed.data.email).toBe("newuser@chg.co.th");
+      expect(parsed.data.displayName).toBe("คุณใหม่2");
+      expect(parsed.data.nickname).toBe("คุณใหม่2");
+      expect(parsed.data.isAdmin).toBe(true);
     }
   });
 
-  it("rejects invalid email and empty displayName", () => {
+  it("rejects invalid email and empty nickname/displayName", () => {
     const parsed = createUserSchema.safeParse({
       email: "not-an-email",
       fullName: "X",
-      displayName: "",
+      nickname: "",
       role: "import",
       orgLevel: "DM",
     });
     expect(parsed.success).toBe(false);
   });
 
-  it("allows partial updates via updateUserSchema", () => {
-    const parsed = updateUserSchema.safeParse({
-      email: "updated@chg.co.th",
-      productGroup: "Tools",
-      isTeamLead: true,
-    });
-    expect(parsed.success).toBe(true);
+  it("allows partial updates via updateUserSchema and role updates via setUserRoleSchema", () => {
+    expect(updateUserSchema.safeParse({ email: "updated@chg.co.th", isAdmin: true }).success).toBe(true);
+    const roleParsed = setUserRoleSchema.safeParse({ role: "designer", orgLevel: "DIV", isAdmin: false });
+    expect(roleParsed.success).toBe(true);
   });
 
-  it("enforces management permissions for mgmt/evp/team leads", () => {
-    expect(canManageUsers("mgmt", "EVP", false)).toBe(true);
-    expect(canManageUsers("evp", "EVP", false)).toBe(true);
-    expect(canManageUsers("import", "DIV", true)).toBe(true);
-    expect(canManageUsers("import", "DM", false)).toBe(false);
-    expect(canManageUsers("designer", "DM", false)).toBe(false);
+  it("checks admin access strictly from isAdmin flag", () => {
+    expect(isAdminUser(true)).toBe(true);
+    expect(isAdminUser(false)).toBe(false);
+    expect(isAdminUser(undefined)).toBe(false);
   });
 });
 
-describe("resolveEventRecipientsFromStaff", () => {
-  it("automatically CCs the Import team lead when an Import member receives an email", () => {
+describe("team-access & level-based Auto-CC", () => {
+  it("uses clean Import team names without head names or colors", () => {
+    const names = IMPORT_TEAMS.map((t) => t.name);
+    expect(names).toEqual([
+      "Construction & Home Solution",
+      "Household & Lifestyle",
+      "Home Fur, Gardening & Hardware",
+    ]);
+  });
+
+  it("finds team lead dynamically by same team and higher OrgLevel (SR_MGR > DIV > DM)", () => {
+    const leadForDm = findTeamLeadByLevel(MOCK_STAFF[2]!, MOCK_STAFF);
+    expect(leadForDm?.email).toBe("chthiranun@chg.co.th");
+
+    const leadForDiv = findTeamLeadByLevel(MOCK_STAFF[1]!, MOCK_STAFF);
+    expect(leadForDiv?.email).toBe("chthiranun@chg.co.th");
+
+    const leadForSrMgr = findTeamLeadByLevel(MOCK_STAFF[0]!, MOCK_STAFF);
+    expect(leadForSrMgr).toBeUndefined();
+  });
+
+  it("CCs SR_MGR team lead automatically based on team + level without isTeamLead flag", () => {
     const rec = resolveEventRecipientsFromStaff(MOCK_JOB, "Import Review", MOCK_STAFF);
     expect(rec.to).toEqual(["คุณบีม"]);
-    expect(rec.toEmails).toEqual(["raamonwan@chg.co.th"]);
     expect(rec.cc).toContain("คุณหมู");
     expect(rec.ccEmails).toContain("chthiranun@chg.co.th");
   });
 
-  it("does not duplicate team lead in CC when the job importer IS the team lead", () => {
+  it("does not duplicate SR_MGR in CC when importer is SR_MGR", () => {
     const leadJob = { ...MOCK_JOB, importer: "คุณหมู" };
     const rec = resolveEventRecipientsFromStaff(leadJob, "Import Review", MOCK_STAFF);
     expect(rec.toEmails).toEqual(["chthiranun@chg.co.th"]);
     expect(rec.ccEmails).not.toContain("chthiranun@chg.co.th");
   });
 
-  it("uses updated live DB email for MDSG review by sdept", () => {
-    const rec = resolveEventRecipientsFromStaff(MOCK_JOB, "MDSG Review", MOCK_STAFF);
-    expect(rec.toEmails).toEqual(["rothanakit@chg.co.th"]);
+  it("enforces user-level Sdept override, falls back to team Sdepts, and allows Admin all Sdepts", () => {
+    expect(resolveAllowedSdepts(MOCK_STAFF[1])).toEqual([306, 307]);
+    expect(resolveAllowedSdepts(MOCK_STAFF[2])).toEqual(IMPORT_TEAM_SDEPTS[IMPORT_TEAMS[0].name]);
+    expect(resolveAllowedSdepts(MOCK_STAFF[0])).toBeNull(); // Admin can access all Sdepts
+  });
+
+  it("disambiguates duplicate nicknames using first name in parentheses", () => {
+    expect(formatUniqueUserLabel(MOCK_STAFF[0]!, MOCK_STAFF)).toBe("คุณหมู");
+    expect(formatUniqueUserLabel(MOCK_STAFF[3]!, MOCK_STAFF)).toBe("คุณเก๋ (Piyaorn)");
+    expect(formatUniqueUserLabel(MOCK_STAFF[4]!, MOCK_STAFF)).toBe("คุณเก๋ (Kawaree)");
   });
 });

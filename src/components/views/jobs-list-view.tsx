@@ -75,7 +75,20 @@ export function JobsListView() {
         <div className="scroll">
           <table className="tbl">
             <thead>
-              <tr><th>PI No.</th><th>PI อนุมัติ</th><th>House Brand</th><th>Sdept</th><th>Pattern</th><th className="r">Items</th><th>Status</th><th>Sub Status</th><th>ค้างที่</th><th className="r">วันในขั้น / SLA</th><th>Designer</th><th>Import</th></tr>
+              <tr>
+                <th style={{ width: "10%" }}>PI No.</th>
+                <th style={{ width: "8%" }}>PI อนุมัติ</th>
+                <th style={{ width: "10%" }}>House Brand</th>
+                <th style={{ width: "16%" }}>Sdept</th>
+                <th style={{ width: "7%" }}>Pattern</th>
+                <th className="r" style={{ width: "5%" }}>Items</th>
+                <th style={{ width: "9%" }}>Status</th>
+                <th style={{ width: "13%" }}>Sub Status</th>
+                <th style={{ width: "9%" }}>ค้างที่</th>
+                <th className="r" style={{ width: "7%" }}>วัน / SLA</th>
+                <th style={{ width: "8%" }}>Designer</th>
+                <th style={{ width: "8%" }}>Import</th>
+              </tr>
             </thead>
             <tbody>
               {displayed.length > 0 ? displayed.map((j) => {
@@ -84,14 +97,21 @@ export function JobsListView() {
                 const rds = roundsCount(j);
                 return (
                   <tr key={j.id} className="click" onClick={() => router.push(`/jobs/${j.id}`)}>
-                    <td><a href={`/jobs/${j.id}`} onClick={(e) => e.preventDefault()}>{j.pi}</a></td>
-                    <td>{fmtThaiDate(j.piDate)}</td><td>{j.brand}</td><td>{j.sdepts.map(sdeptLabel).join(" / ")}</td>
-                    <td>{j.pattern})</td><td className="r">{j.items}</td>
-                    <td><StatusPill status={curStatus(j)} /></td>
-                    <td>{curSub(j)}{rds > 0 && <span className="chip neu" style={{ marginLeft: 6 }}>แก้ {rds} รอบ</span>}</td>
-                    <td>{ownerLabel(j)}</td>
+                    <td className="nw"><a href={`/jobs/${j.id}`} onClick={(e) => e.preventDefault()}>{j.pi}</a></td>
+                    <td className="nw">{fmtThaiDate(j.piDate)}</td>
+                    <td>{j.brand}</td>
+                    <td style={{ fontSize: 12 }}>{j.sdepts.map(sdeptLabel).join(" / ")}</td>
+                    <td className="nw">Pattern {j.pattern}</td>
+                    <td className="r">{j.items}</td>
+                    <td className="nw"><StatusPill status={curStatus(j)} /></td>
+                    <td>
+                      <span>{curSub(j)}</span>
+                      {rds > 0 && <span className="chip neu" style={{ marginLeft: 6 }}>แก้ {rds} รอบ</span>}
+                    </td>
+                    <td className="nw">{ownerLabel(j)}</td>
                     <td className="r">{open ? <span style={{ color: over ? "var(--org-d)" : "inherit", fontWeight: over ? 700 : 400 }}>{dayInStage(j, today, holidaySet)} / {slaOf(j)}</span> : "–"}</td>
-                    <td>{j.designer}</td><td>{j.importer}</td>
+                    <td className="nw">{j.designer}</td>
+                    <td className="nw">{j.importer}</td>
                   </tr>
                 );
               }) : <tr><td colSpan={12} className="hint">ไม่พบงานตามเงื่อนไข</td></tr>}

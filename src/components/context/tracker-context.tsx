@@ -6,6 +6,7 @@ import { DESIGNER_NAMES, IMPORTER_NAMES } from "@/lib/domain/aw-constants";
 import type { TrackerRoleKey } from "@/lib/domain/directory-import-design";
 import type { DraftData, JobRecord, OutboxMail } from "@/lib/domain/job-types";
 import type { NotifMode } from "@/lib/domain/rules-metadata";
+import { formatUniqueUserLabel } from "@/lib/domain/team-access";
 import type {
   BootstrapPayload,
   Dash2FilterState,
@@ -45,11 +46,11 @@ export function TrackerProvider({ initial, children }: { initial: BootstrapPaylo
     if (res.ok) setState((await res.json()) as BootstrapPayload);
   }, []);
 
-  const switchSession = useCallback(async (role: TrackerRoleKey, userDisplayName?: string) => {
+  const switchSession = useCallback(async (role: TrackerRoleKey, userDisplayName?: string, userEmail?: string) => {
     const res = await fetch("/api/session", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ role, userDisplayName }),
+      body: JSON.stringify({ role, userDisplayName, userEmail }),
     });
     if (res.ok) {
       const data = (await res.json()) as { session: TrackerSession };
@@ -127,10 +128,21 @@ export function TrackerProvider({ initial, children }: { initial: BootstrapPaylo
   }, []);
 
   const refreshStaffRemote = useCallback(async () => {
-    const res = await fetch("/api/users?includeInactive=false", { cache: "no-store" });
-    if (!res.ok) return;
-    const data = (await res.json()) as { users?: BootstrapPayload["staff"] };
-    if (data.users) setState((prev) => ({ ...prev, staff: data.users! }));
+    const [staffRes, sessRes] = await Promise.all([
+      fetch("/api/users?includeInactive=false", { cache: "no-store" }),
+      fetch("/api/session", { cache: "no-store" }),
+    ]);
+    const nextStaff = staffRes.ok
+      ? ((await staffRes.json()) as { users?: BootstrapPayload["staff"] }).users
+      : undefined;
+    const nextSession = sessRes.ok
+      ? ((await sessRes.json()) as { session?: TrackerSession }).session
+      : undefined;
+    setState((prev) => ({
+      ...prev,
+      ...(nextStaff ? { staff: nextStaff } : {}),
+      ...(nextSession ? { session: nextSession } : {}),
+    }));
   }, []);
 
   const resetDemoRemote = useCallback(async () => {
@@ -145,11 +157,13 @@ export function TrackerProvider({ initial, children }: { initial: BootstrapPaylo
 
   const holidaySet = useMemo(() => new Set(state.holidays), [state.holidays]);
   const importerOptions = useMemo(() => {
-    const list = state.staff.filter((s) => s.isActive && s.role === "import").map((s) => s.displayName);
+    const active = state.staff.filter((s) => s.isActive);
+    const list = active.filter((s) => s.role === "import").map((s) => formatUniqueUserLabel(s, active));
     return list.length > 0 ? list : [...IMPORTER_NAMES];
   }, [state.staff]);
   const designerOptions = useMemo(() => {
-    const list = state.staff.filter((s) => s.isActive && s.role === "designer").map((s) => s.displayName);
+    const active = state.staff.filter((s) => s.isActive);
+    const list = active.filter((s) => s.role === "designer").map((s) => formatUniqueUserLabel(s, active));
     return list.length > 0 ? list : [...DESIGNER_NAMES];
   }, [state.staff]);
   const resetFilter = useCallback(() => setFilter({ ...DEFAULT_FILTER, year: state.today.slice(0, 4) }), [state.today]);

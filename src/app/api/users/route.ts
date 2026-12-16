@@ -1,22 +1,10 @@
 import { NextRequest } from "next/server";
-import { getTrackerSession } from "@/lib/auth/session";
-import { prisma } from "@/lib/db/prisma";
+import { assertAdminSession } from "@/lib/auth/session";
 import { ApiError, handleApiError, jsonOk } from "@/lib/services/api-helpers";
 import { createUserRecord, listAllUsers } from "@/lib/services/user-service";
-import { canManageUsers, createUserSchema } from "@/lib/validations/user-schemas";
+import { createUserSchema } from "@/lib/validations/user-schemas";
 
 export const dynamic = "force-dynamic";
-
-async function assertCanManage() {
-  const session = await getTrackerSession();
-  const dbUser = await prisma.user.findUnique({
-    where: { email: session.userEmail.toLowerCase() },
-    select: { orgLevel: true, isTeamLead: true },
-  });
-  if (!canManageUsers(session.role, dbUser?.orgLevel, dbUser?.isTeamLead)) {
-    throw new ApiError(403, "เฉพาะผู้บริหาร (MGMT/EVP) หรือหัวหน้าทีมเท่านั้นที่จัดการข้อมูลผู้ใช้งานได้");
-  }
-}
 
 export async function GET(req: NextRequest) {
   try {
@@ -30,7 +18,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    await assertCanManage();
+    await assertAdminSession();
     const body: unknown = await req.json();
     const parsed = createUserSchema.safeParse(body);
     if (!parsed.success) {

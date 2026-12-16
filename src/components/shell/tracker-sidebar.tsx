@@ -67,6 +67,7 @@ const NAV_ITEMS = [
     href: "/rules",
     key: "rules",
     label: "เกณฑ์การวัด (Review)",
+    adminOnly: true,
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
@@ -79,6 +80,7 @@ const NAV_ITEMS = [
     href: "/notifications",
     key: "notif",
     label: "แจ้งเตือน Email",
+    adminOnly: true,
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         <rect x="3" y="5" width="18" height="14" rx="2" />
@@ -90,6 +92,7 @@ const NAV_ITEMS = [
     href: "/users",
     key: "users",
     label: "จัดการผู้ใช้งาน",
+    adminOnly: true,
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
@@ -98,7 +101,7 @@ const NAV_ITEMS = [
       </svg>
     ),
   },
-] as const;
+];
 
 export function TrackerSidebar() {
   const pathname = usePathname();
@@ -113,7 +116,7 @@ export function TrackerSidebar() {
         <span>งานออกแบบบรรจุภัณฑ์ สินค้า Import</span>
       </div>
 
-      {NAV_ITEMS.map((item) => {
+      {NAV_ITEMS.filter((item) => !("adminOnly" in item && item.adminOnly) || session.isAdmin).map((item) => {
         const active =
           item.href === "/"
             ? pathname === "/"
@@ -131,7 +134,23 @@ export function TrackerSidebar() {
       })}
 
       <div className="foot">
-        <div>ผู้ใช้งาน: <b>{session.userDisplayName}</b></div>
+        <div>
+          ผู้ใช้งาน: <b>{session.userDisplayName}</b>
+          {session.isAdmin && (
+            <span
+              style={{
+                marginLeft: 6,
+                background: "rgba(255,255,255,.2)",
+                borderRadius: 4,
+                padding: "1px 6px",
+                fontSize: 10,
+                fontWeight: 700,
+              }}
+            >
+              Admin
+            </span>
+          )}
+        </div>
         <div style={{ opacity: 0.8 }}>{session.userEmail}</div>
         <div style={{ marginTop: 4 }}>วันที่ปัจจุบัน: {fmtThaiDate(today)}</div>
         <Link

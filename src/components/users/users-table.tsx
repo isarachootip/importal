@@ -2,13 +2,13 @@
 
 import React from "react";
 import type { StaffClientEntry } from "@/components/context/tracker-context-types";
-import { getTeamBadgeStyle, getTeamRowStyle, ROLE_LABELS } from "./team-style-helpers";
+import { ORG_LEVEL_LABELS, ROLE_LABELS } from "./team-style-helpers";
 
 interface UsersTableProps {
   users: StaffClientEntry[];
   loading: boolean;
-  canEdit: boolean;
   onEdit: (user: StaffClientEntry) => void;
+  onSetRole: (user: StaffClientEntry) => void;
   onToggleActive: (user: StaffClientEntry) => void;
   onDelete: (user: StaffClientEntry) => void;
 }
@@ -16,77 +16,92 @@ interface UsersTableProps {
 export function UsersTable({
   users,
   loading,
-  canEdit,
   onEdit,
+  onSetRole,
   onToggleActive,
   onDelete,
 }: UsersTableProps) {
-  const colCount = canEdit ? 7 : 6;
-
   return (
-    <div className="card" style={{ overflowX: "auto" }}>
-      <table>
-        <thead>
-          <tr>
-            <th>ชื่อ-นามสกุล / ชื่อที่แสดง</th>
-            <th>Email (ระบบส่งเมล)</th>
-            <th>กลุ่ม / ทีม</th>
-            <th>Product Group / Sdept</th>
-            <th>ระดับ</th>
-            <th>สถานะ</th>
-            {canEdit && <th style={{ width: 170 }}>จัดการ</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {loading && users.length === 0 ? (
-            <tr><td colSpan={colCount} className="hint">กำลังโหลดรายชื่อผู้ใช้งาน...</td></tr>
-          ) : users.length === 0 ? (
-            <tr><td colSpan={colCount} className="hint">ไม่พบผู้ใช้งานตามเงื่อนไข</td></tr>
-          ) : (
-            users.map((u) => (
-              <tr key={u.id} style={getTeamRowStyle(u.teamColor, u.isTeamLead, u.isActive)}>
-                <td>
-                  <div style={{ fontWeight: u.isTeamLead ? 700 : 600 }}>
-                    {u.fullName}
-                    {u.isTeamLead && (
-                      <span style={{ ...getTeamBadgeStyle(u.teamColor, true), marginLeft: 8 }}>หัวหน้าทีม</span>
-                    )}
-                  </div>
-                  <div style={{ fontSize: 12, opacity: 0.85 }}>
-                    {u.displayName}
-                    {u.jobTitle ? ` · ${u.jobTitle}` : ""}
-                  </div>
-                </td>
-                <td style={{ fontFamily: "monospace", fontSize: 12 }}>{u.email}</td>
-                <td>
-                  <div>{ROLE_LABELS[u.role] ?? u.role}</div>
-                  {u.teamName && (
-                    <span style={{ ...getTeamBadgeStyle(u.teamColor, false), marginTop: 4 }}>{u.teamName}</span>
-                  )}
-                </td>
-                <td style={{ fontSize: 12, maxWidth: 280 }}>
-                  {u.productGroup || (u.sdeptCodes.length > 0 ? `Sdept: ${u.sdeptCodes.join(", ")}` : "–")}
-                </td>
-                <td><span className="chip neu">{u.orgLevel}</span></td>
-                <td>
-                  <span className={`chip ${u.isActive ? "ok" : "bad"}`}>{u.isActive ? "Active" : "ปิดใช้งาน"}</span>
-                </td>
-                {canEdit && (
+    <div className="card">
+      <div className="scroll">
+        <table className="tbl">
+          <thead>
+            <tr>
+              <th style={{ width: "16%" }}>ชื่อ-นามสกุล</th>
+              <th style={{ width: "9%" }}>ชื่อเล่น</th>
+              <th style={{ width: "16%" }}>Email</th>
+              <th style={{ width: "10%" }}>บทบาท</th>
+              <th style={{ width: "15%" }}>ทีม Import</th>
+              <th style={{ width: "6%" }}>ระดับ</th>
+              <th style={{ width: "14%" }}>Product Group / Sdept</th>
+              <th style={{ width: "6%" }}>สถานะ</th>
+              <th style={{ width: "8%" }}>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading && users.length === 0 ? (
+              <tr>
+                <td colSpan={9} className="hint">กำลังโหลดรายชื่อผู้ใช้งาน...</td>
+              </tr>
+            ) : users.length === 0 ? (
+              <tr>
+                <td colSpan={9} className="hint">ไม่พบผู้ใช้งานตามเงื่อนไข</td>
+              </tr>
+            ) : (
+              users.map((u) => (
+                <tr key={u.id} style={u.isActive ? undefined : { opacity: 0.55, background: "#F8FAFC" }}>
                   <td>
-                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                      <button type="button" className="btn sm" onClick={() => onEdit(u)}>แก้ไข</button>
+                    <div style={{ fontWeight: 600 }}>{u.fullName}</div>
+                    {u.jobTitle && <div className="hint" style={{ fontSize: 11 }}>{u.jobTitle}</div>}
+                  </td>
+                  <td className="nw" style={{ fontWeight: 600 }}>{u.nickname || u.displayName}</td>
+                  <td style={{ fontFamily: "monospace", fontSize: 12 }}>{u.email}</td>
+                  <td className="nw">
+                    <span>{ROLE_LABELS[u.role] ?? u.role}</span>
+                    {u.isAdmin && (
+                      <span className="chip ok" style={{ marginLeft: 6, fontSize: 11 }}>Admin</span>
+                    )}
+                  </td>
+                  <td style={{ fontSize: 12 }}>{u.teamName || "–"}</td>
+                  <td className="nw">
+                    <span className="chip neu">{ORG_LEVEL_LABELS[u.orgLevel] ?? u.orgLevel}</span>
+                  </td>
+                  <td style={{ fontSize: 12 }}>
+                    {u.productGroup && <div>{u.productGroup}</div>}
+                    {u.sdeptCodes.length > 0 && (
+                      <div className="hint" style={{ fontSize: 11 }}>
+                        Sdept: {u.sdeptCodes.join(", ")}
+                      </div>
+                    )}
+                    {!u.productGroup && u.sdeptCodes.length === 0 && "–"}
+                  </td>
+                  <td className="nw">
+                    <span className={`chip ${u.isActive ? "ok" : "bad"}`}>
+                      {u.isActive ? "Active" : "Inactive"}
+                    </span>
+                  </td>
+                  <td className="nw">
+                    <div style={{ display: "flex", gap: 6, flexWrap: "nowrap" }}>
+                      <button type="button" className="btn sm pri" onClick={() => onSetRole(u)}>
+                        ตั้งค่า Role
+                      </button>
+                      <button type="button" className="btn sm" onClick={() => onEdit(u)}>
+                        แก้ไข
+                      </button>
                       <button type="button" className="btn sm" onClick={() => onToggleActive(u)}>
                         {u.isActive ? "ปิด" : "เปิด"}
                       </button>
-                      <button type="button" className="btn sm" onClick={() => onDelete(u)}>ลบ</button>
+                      <button type="button" className="btn sm warn" onClick={() => onDelete(u)}>
+                        ลบ
+                      </button>
                     </div>
                   </td>
-                )}
-              </tr>
-            ))
-          )}
-        </tbody>
-      </table>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

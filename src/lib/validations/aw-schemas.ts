@@ -116,6 +116,7 @@ export const TransitionActionSchema = z.discriminatedUnion("kind", [
 export const SessionSwitchSchema = z.object({
   role: z.enum(["import", "mdsg", "evp", "designer", "photographer", "mgmt"]),
   userDisplayName: z.string().trim().optional(),
+  userEmail: z.string().trim().email().optional(),
 });
 
 export const DraftSaveSchema = z.object({

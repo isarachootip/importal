@@ -13,6 +13,7 @@ import {
 import { SlaPreviewCard } from "@/components/forms/sla-preview-card";
 import { DraftBanner, SaveDraftButton } from "@/components/ui/status-badges";
 import type { JobRecord, OutboxMail } from "@/lib/domain/job-types";
+import { resolveAllowedSdepts } from "@/lib/domain/team-access";
 
 export function CreateJobView() {
   const router = useRouter();
@@ -42,7 +43,7 @@ export function CreateJobView() {
     setValues(activeDraft ? deserializeFormDraft(activeDraft.v, base) : base);
   }, [draftKey, activeDraft, today]);
 
-  if (session.role !== "import" && session.role !== "mgmt") {
+  if (session.role !== "import" && session.role !== "mgmt" && !session.isAdmin) {
     return (
       <div className="notice">
         การแจ้งงานใหม่ทำได้โดย <b>Import</b> เท่านั้น{" "}
@@ -57,6 +58,16 @@ export function CreateJobView() {
       </div>
     );
   }
+
+  const allowedSdepts = resolveAllowedSdepts({
+    email: session.userEmail,
+    displayName: session.userDisplayName,
+    role: session.role,
+    orgLevel: session.orgLevel,
+    teamName: session.teamName,
+    sdeptCodes: session.sdeptCodes,
+    isAdmin: session.isAdmin,
+  });
 
   async function handleSubmit() {
     const checked = validateAndBuildApiPayload(values);
@@ -99,10 +110,14 @@ export function CreateJobView() {
           }}
         />
         <h2>ข้อมูลงาน</h2>
-        <div className="hint" style={{ marginBottom: 16 }}>
-          ช่องที่มี <span style={{ color: "var(--org-d)" }}>*</span> ต้องระบุ · Timeline: แจ้งงานภายใน 2 วัน (Old SKU) / 7 วัน (New SKU) หลัง EVP อนุมัติ PI
-        </div>
-        <JobFormFields values={values} today={today} onChange={setValues} />
+        {allowedSdepts !== null && (
+          <div className="info" style={{ marginBottom: 14, padding: "10px 14px" }}>
+            สร้างงานได้เฉพาะกลุ่มสินค้าที่รับผิดชอบ
+            {session.teamName ? <> · ทีม <b>{session.teamName}</b></> : null}
+            {" "}({allowedSdepts.length} Sdept)
+          </div>
+        )}
+        <JobFormFields values={values} today={today} allowedSdepts={allowedSdepts} onChange={setValues} />
         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 20, flexWrap: "wrap" }}>
           <button type="button" className="btn" onClick={() => router.push("/")}>
             ยกเลิก

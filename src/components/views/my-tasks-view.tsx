@@ -137,10 +137,7 @@ export function MyTasksView() {
       </div>
 
       <div className="card">
-        <h2>รายการที่ต้องทำ</h2>
-        <div className="hint" style={{ marginBottom: 12 }}>
-          เรียงจากใกล้ครบ / เกิน SLA มากสุด · คลิกเพื่อเปิดงาน
-        </div>
+        <h2 style={{ marginBottom: 12 }}>รายการที่ต้องทำ</h2>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {filteredTasks.length > 0 ? (
             filteredTasks.map((j) => {

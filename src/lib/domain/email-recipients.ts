@@ -1,19 +1,20 @@
 import type { JobRecord } from "./job-types";
 import { DESIGNER_STAFF, IMPORT_STAFF, SPECIAL_STAFF } from "./directory-import-design";
 import { MDSG_STAFF } from "./directory-mdsg";
+import { findTeamLeadByLevel, formatUniqueUserLabel, getOrgLevelRank } from "./team-access";
 
 export interface DirectoryUserRecord {
   email: string;
+  fullName?: string;
   displayName: string;
   nickname: string;
   role: string;
   orgLevel: string;
   teamName?: string | null;
-  teamColor?: string | null;
-  isTeamLead: boolean;
   productGroup?: string | null;
   sdeptCodes: number[];
   isActive: boolean;
+  isAdmin?: boolean;
 }
 
 export interface ResolvedEventRecipients {
@@ -26,21 +27,24 @@ export interface ResolvedEventRecipients {
 export function getFallbackDirectoryUsers(): DirectoryUserRecord[] {
   return [...DESIGNER_STAFF, ...IMPORT_STAFF, ...MDSG_STAFF, ...SPECIAL_STAFF].map((u) => ({
     email: u.email.toLowerCase(),
+    fullName: u.fullName,
     displayName: u.displayName,
     nickname: u.nickname,
     role: u.role,
     orgLevel: u.orgLevel,
     teamName: u.teamName ?? null,
-    teamColor: u.teamColor ?? null,
-    isTeamLead: u.isTeamLead ?? false,
     productGroup: u.productGroup ?? null,
     sdeptCodes: u.sdeptCodes,
     isActive: true,
+    isAdmin: u.isAdmin ?? false,
   }));
 }
 
 function findUser(staff: DirectoryUserRecord[], name: string): DirectoryUserRecord | undefined {
-  return staff.find((u) => u.displayName === name || u.nickname === name);
+  const exact = staff.find(
+    (u) => formatUniqueUserLabel(u, staff) === name || u.displayName === name || u.nickname === name
+  );
+  return exact;
 }
 
 function appendUnique(
@@ -85,12 +89,14 @@ export function resolveEventRecipientsFromStaff(
 
   const evpUser = active.find((u) => u.role === "evp");
   const photoUser = active.find((u) => u.role === "photographer");
-  const desGm = active.find((u) => u.role === "designer" && (u.isTeamLead || u.orgLevel === "DIV"));
+  const desGm = [...active.filter((u) => u.role === "designer")].sort(
+    (a, b) => getOrgLevelRank(b.orgLevel) - getOrgLevelRank(a.orgLevel)
+  )[0];
   const mdsg = resolveMdsgFromStaff(active, j.sdepts);
 
   const evp = { display: evpUser?.displayName ?? "K.Chodok (EVP)", email: evpUser?.email ?? "BhChodok@chg.co.th" };
   const photo = { display: photoUser?.displayName ?? "Photo Team", email: photoUser?.email ?? "photo@chg.co.th" };
-  const dgm = { display: desGm ? `${desGm.displayName} (Designer GM)` : "คุณพีท (Designer GM)", email: desGm?.email ?? "SangtNarin@chg.co.th" };
+  const dgm = { display: desGm ? `${desGm.nickname || desGm.displayName} (Designer GM)` : "คุณพีท (Designer GM)", email: desGm?.email ?? "SangtNarin@chg.co.th" };
 
   let base: ResolvedEventRecipients;
   let includesImport = false;
@@ -140,14 +146,12 @@ export function resolveEventRecipientsFromStaff(
       break;
   }
 
-  // Automatically CC the Import Team Lead when an Import team member is notified
-  if (includesImport && impUser && impUser.teamName && !impUser.isTeamLead) {
-    const teamLead = active.find(
-      (u) => u.role === "import" && u.isTeamLead && u.teamName === impUser.teamName
-    );
+  // Automatically CC the higher-level Import team lead based on teamName + orgLevel
+  if (includesImport && impUser) {
+    const teamLead = findTeamLeadByLevel(impUser, active);
     if (teamLead) {
       const seen = new Set([...base.toEmails, ...base.ccEmails].map((e) => e.toLowerCase()));
-      appendUnique(base.cc, base.ccEmails, seen, teamLead.displayName, teamLead.email);
+      appendUnique(base.cc, base.ccEmails, seen, formatUniqueUserLabel(teamLead, active), teamLead.email);
     }
   }
 

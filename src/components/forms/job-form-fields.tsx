@@ -26,17 +26,21 @@ export {
 export function JobFormFields({
   values,
   today,
+  allowedSdepts = null,
   onChange,
 }: {
   values: JobFormValues;
   today: string;
+  allowedSdepts?: number[] | null;
   onChange: React.Dispatch<React.SetStateAction<JobFormValues>>;
 }) {
   const { designerOptions } = useTracker();
-  const sdeptOpts = useMemo(
-    () => SDEPT_MASTER.map((s): [number, string] => [s.code, `${s.code} ${s.name} (${s.vpGroup})`]),
-    []
-  );
+  const sdeptOpts = useMemo(() => {
+    const allowedSet = allowedSdepts ? new Set(allowedSdepts) : null;
+    return SDEPT_MASTER
+      .filter((s) => !allowedSet || allowedSet.has(s.code))
+      .map((s): [number, string] => [s.code, `${s.code} ${s.name} (${s.vpGroup})`]);
+  }, [allowedSdepts]);
   const patOpts = useMemo(
     () => PATTERNS.map((p): [number, string] => [p.id, `${p.name} / ${p.desc}`]),
     []
