@@ -24,7 +24,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
       });
     }
 
-    const demoPlaceholder = `AW Packaging Tracker Demo File\nFile: ${fileRow.fileName}\nUploaded Date: ${fileRow.uploadedDate}\nRole: ${fileRow.uploadedByRole}\n`;
+    const demoPlaceholder = `Thaiwatsadu Packaging Tracking Demo File\nFile: ${fileRow.fileName}\nUploaded Date: ${fileRow.uploadedDate}\nRole: ${fileRow.uploadedByRole}\n`;
     return new NextResponse(demoPlaceholder, {
       status: 200,
       headers: {

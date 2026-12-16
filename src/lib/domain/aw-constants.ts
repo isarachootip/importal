@@ -84,12 +84,12 @@ export type MainStatus = "Open" | "Draft AW" | "Final AW" | "Production" | "Good
 export const STATUS_LIST: MainStatus[] = ["Open", "Draft AW", "Final AW", "Production", "Goods Received", "Cancelled"];
 
 export const STATUS_COLORS: Record<MainStatus, string> = {
-  "Open": "#8A94A6",
-  "Draft AW": "#5B8BD0",
-  "Final AW": "#2E5FB0",
-  "Production": "#1F3A5F",
+  "Open": "#7A7276",
+  "Draft AW": "#B84A5B",
+  "Final AW": "#9E1F32",
+  "Production": "#7B1120",
   "Goods Received": "#2F8F6B",
-  "Cancelled": "#B4410C",
+  "Cancelled": "#C2541A",
 };
 
 export type SubStatus =

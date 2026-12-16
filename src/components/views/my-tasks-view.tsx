@@ -129,7 +129,7 @@ export function MyTasksView() {
         </div>
         <div className="card kpi">
           <div className="l">ครบกำหนดวันนี้ / พรุ่งนี้</div>
-          <div className="v" style={{ color: "var(--blue-d)" }}>{dueSoonCount}</div>
+          <div className="v" style={{ color: "var(--accent)" }}>{dueSoonCount}</div>
         </div>
       </div>
 

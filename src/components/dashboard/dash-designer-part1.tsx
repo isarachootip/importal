@@ -45,8 +45,8 @@ export function DashDesignerPart1({ data }: { data: DesignerDashboardData }) {
         style={{
           padding: "14px 16px",
           marginBottom: 16,
-          borderColor: d2on ? "#9DB5E0" : "var(--line)",
-          background: d2on ? "#F4F7FD" : "#fff",
+          borderColor: d2on ? "var(--tint-border)" : "var(--line)",
+          background: d2on ? "var(--tint)" : "#fff",
         }}
       >
         <div className="full" style={{ fontSize: 13, fontWeight: 600, color: "var(--navy)" }}>

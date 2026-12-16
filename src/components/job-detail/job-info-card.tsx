@@ -55,7 +55,7 @@ export function JobInfoCard({ job }: { job: JobRecord }) {
 
   if (editing) {
     return (
-      <div className="card" style={{ marginTop: 16, borderColor: "#9DB5E0" }}>
+      <div className="card" style={{ marginTop: 16, borderColor: "var(--tint-border)" }}>
         <DraftBanner draft={activeDraft} onDelete={() => { void deleteDraftRemote(draftKey); setValues(buildInitialFormValues(today, job)); showToast("ลบร่างแล้ว"); }} />
         <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", alignItems: "center", marginBottom: 14 }}>
           <h2 style={{ margin: 0 }}>แก้ไขข้อมูลงาน</h2>

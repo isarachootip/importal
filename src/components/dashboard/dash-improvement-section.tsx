@@ -109,7 +109,7 @@ export function DashImprovementSection({
                             <div
                               style={{
                                 width: `${Math.min((stat.avg / dept.maxVal) * 100, 100)}%`,
-                                background: "#9DB5E0",
+                                background: "#C97A86",
                               }}
                             />
                           </div>

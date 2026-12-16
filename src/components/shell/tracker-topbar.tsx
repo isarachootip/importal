@@ -25,7 +25,7 @@ export function TrackerTopbar() {
 
   const title = pathname.startsWith("/jobs/")
     ? "รายละเอียดงาน"
-    : (PAGE_TITLES[pathname] ?? "AW Packaging Tracker");
+    : (PAGE_TITLES[pathname] ?? "Thaiwatsadu Packaging Tracking");
 
   const activeStaff = staff.filter((s) => s.isActive);
   const roleStaff = activeStaff.filter((s) => s.role === session.role);

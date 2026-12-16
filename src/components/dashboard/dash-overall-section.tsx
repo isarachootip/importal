@@ -10,7 +10,7 @@ import { TH_MONTHS_FULL } from "@/lib/domain/working-days";
 import { KpiCard, PctBar, pctText, SectionHeading } from "./dash-shared";
 
 const OC_SEGMENTS = [
-  ["on", "ทันกำหนด", "#185FA5", "#fff"],
+  ["on", "ทันกำหนด", "#2F8F6B", "#fff"],
   ["late", "ช้ากว่ากำหนด", "#D85A30", "#fff"],
   ["pOver", "Pending · เลยกำหนดแล้ว", "#EF9F27", "#412402"],
   ["pOk", "Pending · ยังไม่ถึงกำหนด", "#D3D1C7", "#444441"],
@@ -119,7 +119,7 @@ export function DashOverallSection({ data }: { data: OverallDashboardData }) {
                     <td className="r">{x.it.toLocaleString()}</td><td className="r">{pctText(x.it, data.totalItems)}</td>
                   </tr>
                 ))}
-                <tr style={{ background: "#F4F7FD" }}>
+                <tr style={{ background: "var(--tint)" }}>
                   <td><b>รวม Pending</b> <span className="hint">ยังไม่รับสินค้า</span></td><td className="r"><b>{pn}</b></td><td className="r"><b>{pctText(pn, data.totalPi)}</b></td><td /><td className="r"><b>{pit.toLocaleString()}</b></td><td className="r"><b>{pctText(pit, data.totalItems)}</b></td>
                 </tr>
                 {restRows.map((x) => (
@@ -141,7 +141,7 @@ export function DashOverallSection({ data }: { data: OverallDashboardData }) {
             {data.subBottlenecks.length > 0 ? data.subBottlenecks.map((x) => (
               <div key={x.s} style={{ display: "grid", gridTemplateColumns: "150px minmax(0, 1fr) 34px 60px", gap: 10, alignItems: "center", fontSize: 13 }}>
                 <div><b>{x.s}</b><div className="hint" style={{ fontSize: 11 }}>{x.rolesLabel}</div></div>
-                <div className="bar" style={{ height: 14 }}><div style={{ width: `${(x.n / data.subMax) * 100}%`, background: "#5B8BD0" }} /></div>
+                <div className="bar" style={{ height: 14 }}><div style={{ width: `${(x.n / data.subMax) * 100}%`, background: "#A61C31" }} /></div>
                 <b style={{ textAlign: "right" }}>{x.n}</b>
                 <span style={{ textAlign: "right", color: "var(--org-d)", fontWeight: 600, fontSize: 12 }}>{x.o ? `${x.o} เกิน` : ""}</span>
               </div>

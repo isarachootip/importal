@@ -97,7 +97,7 @@ export function OverlayModalsLayer() {
               <div style={{ border: "1px solid var(--line)", borderRadius: 10, overflow: "hidden" }}>
                 <div style={{ padding: "12px 16px", background: "var(--soft)", fontSize: 13, lineHeight: 1.7 }}>
                   <div><b>ถึง:</b> {ROLES_META[digestRole].defaultUser}</div>
-                  <div><b>เรื่อง:</b> [AW] สรุปงานที่รอคุณ {fmtThaiDate(today)} · {digestJobs.length} งาน (เกิน SLA {digestJobs.filter((j) => isOverdue(j, today, holidaySet)).length})</div>
+                  <div><b>เรื่อง:</b> [TPT] สรุปงานที่รอคุณ {fmtThaiDate(today)} · {digestJobs.length} งาน (เกิน SLA {digestJobs.filter((j) => isOverdue(j, today, holidaySet)).length})</div>
                   <div className="hint">ส่งทุกวันทำงาน 08:30</div>
                 </div>
                 <div style={{ padding: "14px 16px" }}>
@@ -127,8 +127,8 @@ export function OverlayModalsLayer() {
           role="status"
           style={{
             position: "fixed", right: 24, bottom: toast ? 84 : 24, zIndex: 45,
-            width: "min(380px, calc(100vw - 48px))", background: "#fff", border: "1px solid #9DB5E0",
-            borderRadius: 12, boxShadow: "0 10px 30px rgba(31,58,95,.18)", padding: "14px 16px",
+            width: "min(380px, calc(100vw - 48px))", background: "#fff", border: "1px solid var(--tint-border)",
+            borderRadius: 12, boxShadow: "0 10px 30px rgba(123,17,32,.18)", padding: "14px 16px",
           }}
         >
           <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center" }}>

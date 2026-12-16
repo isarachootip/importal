@@ -8,7 +8,7 @@ async function maybeShot(page: import("@playwright/test").Page, filename: string
   await page.screenshot({ path: path.join(ARTIFACT_DIR, filename), fullPage: true });
 }
 
-test.describe("AW Packaging Tracker — Full E2E Verification", () => {
+test.describe("Thaiwatsadu Packaging Tracking — Full E2E Verification", () => {
   test("All 7 menus, Excel 5-sheet export, Save Draft, and Full PI Lifecycle (Create -> Goods Received)", async ({
     page,
     request,
@@ -18,7 +18,7 @@ test.describe("AW Packaging Tracker — Full E2E Verification", () => {
     // 1. My Tasks (/)
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "งานของฉัน" })).toBeVisible();
-    await expect(page.getByText("AW Packaging Tracker")).toBeVisible();
+    await expect(page.getByText("Thaiwatsadu Packaging Tracking")).toBeVisible();
     await maybeShot(page, "01-my-tasks.png");
 
     // 2. All Jobs (/jobs) + 5-Sheet Excel Export API

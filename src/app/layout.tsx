@@ -13,8 +13,8 @@ const ibmPlexThai = IBM_Plex_Sans_Thai({
 });
 
 export const metadata: Metadata = {
-  title: "AW Packaging Tracker — งานออกแบบบรรจุภัณฑ์ สินค้า Import",
-  description: "ระบบติดตามงานออกแบบบรรจุภัณฑ์ สินค้า Import (AW Packaging Tracker)",
+  title: "TPT · Thaiwatsadu Packaging Tracking — งานออกแบบบรรจุภัณฑ์ สินค้า Import",
+  description: "ระบบติดตามงานออกแบบบรรจุภัณฑ์ สินค้า Import (TPT · Thaiwatsadu Packaging Tracking)",
 };
 
 export const dynamic = "force-dynamic";

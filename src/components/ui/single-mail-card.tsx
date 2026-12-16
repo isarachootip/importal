@@ -23,7 +23,7 @@ export function SingleMailCard({ m, onClose }: { m: OutboxMail; onClose: () => v
         )}
         <div><b>เรื่อง:</b> {m.subj}</div>
         <div className="hint">
-          ส่งจาก: AW Packaging Tracker (no-reply@chg.co.th) · {fmtThaiDate(m.t)} · รูปแบบ: {m.mode}
+          ส่งจาก: Thaiwatsadu Packaging Tracking (no-reply@chg.co.th) · {fmtThaiDate(m.t)} · รูปแบบ: {m.mode}
         </div>
       </div>
       <div style={{ padding: "16px 18px", fontSize: 14, lineHeight: 1.7 }}>

@@ -10,7 +10,7 @@ export async function GET() {
     ]);
     return NextResponse.json({
       status: "ok",
-      app: "AW Packaging Tracker",
+      app: "Thaiwatsadu Packaging Tracking",
       timezone: "Asia/Bangkok",
       counts: { users, sdepts, jobs },
     });

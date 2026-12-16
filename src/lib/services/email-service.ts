@@ -70,7 +70,7 @@ export function buildMailData(
     toEmails: rec.toEmails,
     cc: rec.cc,
     ccEmails: rec.ccEmails,
-    subj: `[AW] ${j.pi} · ${fyi ? def.whenLabel : `รอคุณ: ${shortTodo}`}${due ? ` (ครบกำหนด ${fmtThaiDate(due)})` : ""}`,
+    subj: `[TPT] ${j.pi} · ${fyi ? def.whenLabel : `รอคุณ: ${shortTodo}`}${due ? ` (ครบกำหนด ${fmtThaiDate(due)})` : ""}`,
     head: def.whenLabel,
     todo: def.todo,
     due,

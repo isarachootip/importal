@@ -112,7 +112,10 @@ export function TrackerSidebar() {
   return (
     <aside className="side">
       <div className="brand">
-        <b>AW Packaging Tracker</b>
+        <div className="brand-top">
+          <span className="brand-badge">TPT</span>
+          <b>Thaiwatsadu Packaging Tracking</b>
+        </div>
         <span>งานออกแบบบรรจุภัณฑ์ สินค้า Import</span>
       </div>
 
