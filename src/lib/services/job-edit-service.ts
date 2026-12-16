@@ -9,7 +9,7 @@ import type { JobFormSchema } from "@/lib/validations/aw-schemas";
 import { getJobByIdOrCode, JOB_INCLUDE, mapDbJobToRecord } from "./job-service";
 
 const FIELD_LABELS: Array<[keyof z.infer<typeof JobFormSchema>, string]> = [
-  ["pi", "PI Number"], ["piDate", "PI approval date"], ["bu", "BU"], ["supplier", "Supplier"],
+  ["piDate", "PI approval date"], ["bu", "BU"], ["supplier", "Supplier"],
   ["brand", "House Brand"], ["pattern", "Type of Pattern"], ["sdepts", "Sdept"],
   ["items", "No. of items"], ["license", "License"], ["designer", "Designer"],
   ["brief", "ประชุม Brief"], ["packages", "Package Design"], ["folder", "Share Folder"],
@@ -36,11 +36,6 @@ export async function editExistingJob(
   if (!existing) throw new Error("ไม่พบงานในระบบ");
   if (curSub(existing) === "Cancelled") throw new Error("งานที่ยกเลิกแล้วไม่สามารถแก้ไขได้");
 
-  if (input.pi !== existing.pi) {
-    const dup = await prisma.packagingJob.findUnique({ where: { piNumber: input.pi } });
-    if (dup) throw new Error("PI Number นี้มีในระบบแล้ว");
-  }
-
   const changes: string[] = [];
   for (const [k, label] of FIELD_LABELS) {
     const beforeVal = existing[k as keyof JobRecord];
@@ -58,7 +53,6 @@ export async function editExistingJob(
   const slaBefore = totalSla(existing);
   const previewAfter: JobRecord = {
     ...existing,
-    pi: input.pi,
     piDate: input.piDate,
     bu: input.bu,
     supplier: input.supplier,
@@ -82,7 +76,6 @@ export async function editExistingJob(
     return tx.packagingJob.update({
       where: { id: existing.id },
       data: {
-        piNumber: input.pi,
         piDate: input.piDate,
         bu: input.bu,
         supplier: input.supplier,

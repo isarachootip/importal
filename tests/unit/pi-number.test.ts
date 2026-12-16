@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { buildInitialFormValues, validateAndBuildApiPayload } from "@/components/forms/job-form-helpers";
 import { generateDemoJobs } from "@/lib/domain/demo-generator";
 import {
   allocateDailyPiNumber,
+  computeNextPiNumber,
   formatPiNumber,
   isValidPiNumber,
-  PI_NUMBER_ERROR_MSG,
 } from "@/lib/domain/pi-number";
 import { HOL_DEFAULT } from "@/lib/domain/working-days";
 import { JobFormSchema } from "@/lib/validations/aw-schemas";
@@ -12,7 +13,6 @@ import { JobFormSchema } from "@/lib/validations/aw-schemas";
 const HOL = new Set<string>(HOL_DEFAULT);
 
 const VALID_JOB_PAYLOAD = {
-  pi: "PI2612160001",
   piDate: "2026-12-16",
   bu: "TWD" as const,
   supplier: "Supplier A (CN)",
@@ -61,13 +61,46 @@ describe("PI number domain rules (PI + yymmdd + 4-digit running)", () => {
     expect(isValidPiNumber("")).toBe(false);
   });
 
-  it("enforces PI number validation in JobFormSchema", () => {
-    expect(JobFormSchema.safeParse(VALID_JOB_PAYLOAD).success).toBe(true);
+  it("computes the next daily running PI number from existing PI numbers", () => {
+    expect(computeNextPiNumber("2026-12-16", [])).toBe("PI2612160001");
+    expect(
+      computeNextPiNumber("2026-12-16", ["PI2612150009", "PI2612160001", "PI2612160003"])
+    ).toBe("PI2612160004");
+    expect(
+      computeNextPiNumber("2026-12-17", ["PI2612160001", "PI2612160002"])
+    ).toBe("PI2612170001");
+    expect(() => computeNextPiNumber("2026-12-16", ["PI2612169999"])).toThrow(RangeError);
+  });
 
-    const invalid = JobFormSchema.safeParse({ ...VALID_JOB_PAYLOAD, pi: "2612160001" });
-    expect(invalid.success).toBe(false);
-    if (!invalid.success) {
-      expect(invalid.error.issues[0]?.message).toBe(PI_NUMBER_ERROR_MSG);
+  it("accepts job form payloads without manual pi and strips client-supplied pi", () => {
+    const parsedWithoutPi = JobFormSchema.safeParse(VALID_JOB_PAYLOAD);
+    expect(parsedWithoutPi.success).toBe(true);
+    if (parsedWithoutPi.success) {
+      expect("pi" in parsedWithoutPi.data).toBe(false);
+    }
+
+    const parsedWithExtraPi = JobFormSchema.safeParse({
+      ...VALID_JOB_PAYLOAD,
+      pi: "PI2612169999",
+    });
+    expect(parsedWithExtraPi.success).toBe(true);
+    if (parsedWithExtraPi.success) {
+      expect("pi" in parsedWithExtraPi.data).toBe(false);
+    }
+  });
+
+  it("validates UI form payload without requiring manual PI input", () => {
+    const values = {
+      ...buildInitialFormValues("2026-12-16"),
+      pi: "",
+      sd1: "102",
+      brief: "Y" as const,
+      folder: "https://drive.example.com/folder",
+    };
+    const checked = validateAndBuildApiPayload(values);
+    expect("data" in checked).toBe(true);
+    if ("data" in checked && checked.data) {
+      expect("pi" in checked.data).toBe(false);
     }
   });
 

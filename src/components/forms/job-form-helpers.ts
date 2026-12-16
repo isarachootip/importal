@@ -7,7 +7,6 @@ import {
   PACKAGES,
   SUPPLIERS,
 } from "@/lib/domain/aw-constants";
-import { isValidPiNumber, PI_NUMBER_ERROR_MSG } from "@/lib/domain/pi-number";
 import type { JobRecord } from "@/lib/domain/job-types";
 
 export interface JobFormValues {
@@ -73,7 +72,6 @@ export function buildInitialFormValues(today: string, job?: JobRecord): JobFormV
 
 export function serializeFormDraft(v: JobFormValues): Record<string, string | boolean> {
   const out: Record<string, string | boolean> = {
-    pi: v.pi,
     piDate: v.piDate,
     bu: v.bu,
     supplierSelect: v.supplierSelect,
@@ -98,7 +96,7 @@ export function serializeFormDraft(v: JobFormValues): Record<string, string | bo
 export function deserializeFormDraft(raw: Record<string, string | boolean>, fallback: JobFormValues): JobFormValues {
   const pkgs = PACKAGES.filter((pkg) => raw[`pkg|${pkg}`] === true);
   return {
-    pi: typeof raw.pi === "string" ? raw.pi : fallback.pi,
+    pi: fallback.pi,
     piDate: typeof raw.piDate === "string" ? raw.piDate : fallback.piDate,
     bu: typeof raw.bu === "string" ? raw.bu : fallback.bu,
     supplierSelect: typeof raw.supplierSelect === "string" ? raw.supplierSelect : fallback.supplierSelect,
@@ -118,8 +116,7 @@ export function deserializeFormDraft(raw: Record<string, string | boolean>, fall
 }
 
 export function validateAndBuildApiPayload(v: JobFormValues) {
-  if (!v.pi.trim() || !v.piDate) return { err: "กรุณาระบุ PI Number และ PI approval date" };
-  if (!isValidPiNumber(v.pi)) return { err: PI_NUMBER_ERROR_MSG };
+  if (!v.piDate) return { err: "กรุณาระบุ PI approval date" };
   if (!v.sd1) return { err: "กรุณาเลือก Sdept & Sdept Name 1" };
   const sdepts = [v.sd1, v.sd2, v.sd3].filter(Boolean).map(Number);
   if (new Set(sdepts).size !== sdepts.length) return { err: "เลือก Sdept ซ้ำกัน" };
@@ -131,7 +128,6 @@ export function validateAndBuildApiPayload(v: JobFormValues) {
   }
   return {
     data: {
-      pi: v.pi.trim(),
       piDate: v.piDate,
       bu: v.bu,
       supplier,

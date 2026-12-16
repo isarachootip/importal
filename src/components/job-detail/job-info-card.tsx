@@ -61,7 +61,7 @@ export function JobInfoCard({ job }: { job: JobRecord }) {
           <h2 style={{ margin: 0 }}>แก้ไขข้อมูลงาน</h2>
           <span className="hint">แก้โดย {session.roleName} · ระบบบันทึกประวัติการแก้ไขทุกครั้ง</span>
         </div>
-        <JobFormFields values={values} today={today} onChange={setValues} />
+        <JobFormFields values={values} today={today} mode="edit" onChange={setValues} />
         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 18, flexWrap: "wrap" }}>
           <button type="button" className="btn" onClick={() => setEditing(false)}>ยกเลิก</button>
           <SaveDraftButton onClick={() => void saveDraftRemote(draftKey, serializeFormDraft(values))} />

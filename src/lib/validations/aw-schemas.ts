@@ -1,17 +1,11 @@
 import { z } from "zod";
 import { BU_LIST, LICENSE_LIST } from "@/lib/domain/aw-constants";
-import { isValidPiNumber, PI_NUMBER_ERROR_MSG } from "@/lib/domain/pi-number";
 import { TRACKER_ROLE_VALUES } from "./user-schemas";
 
 const httpUrlRegex = /^https?:\/\/\S+$/i;
 
 export const JobFormSchema = z
   .object({
-    pi: z
-      .string()
-      .trim()
-      .min(1, "กรุณาระบุ PI Number")
-      .refine(isValidPiNumber, PI_NUMBER_ERROR_MSG),
     piDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "กรุณาระบุ PI approval date"),
     bu: z.enum(BU_LIST),
     supplier: z.string().trim().min(1, "กรุณาระบุชื่อ Supplier").max(160),

@@ -31,18 +31,19 @@ test.describe("Thaiwatsadu Packaging Tracking — Full E2E Verification", () => 
     expect(exportRes.status()).toBe(200);
     expect(exportRes.headers()["content-type"]).toContain("spreadsheetml.sheet");
 
-    // 3. Create Job (/create) + Save Draft in PostgreSQL + Submit New PI
+    // 3. Create Job (/create) + Save Draft in PostgreSQL + Submit New Auto-Generated PI
     await page.goto("/create");
     await expect(page.getByRole("heading", { name: "แจ้งงานออกแบบ Packaging" })).toBeVisible();
-    const runSeq = String((Date.now() % 8999) + 1000);
-    const uniquePi = `PI261216${runSeq}`;
-    await page.getByLabel(/PI Number/).fill(uniquePi);
+    const piInput = page.getByLabel(/PI Number/);
+    await expect(piInput).not.toBeEditable();
+    const previewPi = await piInput.inputValue();
+    expect(previewPi).toMatch(/^PI\d{10}$/);
     const sdeptInput = page.getByLabel("Sdept & Sdept Name 1");
     await sdeptInput.click();
     await sdeptInput.fill("102");
     await page.getByRole("option", { name: /102 Door Material/ }).click();
     await page.getByText("Y · นัดประชุม Brief").click();
-    await page.getByPlaceholder("https://… (ตั้งชื่อ Folder เป็นเลขที่ PI)").fill(`https://drive.example.com/${uniquePi}`);
+    await page.getByPlaceholder("https://… (ตั้งชื่อ Folder เป็นเลขที่ PI)").fill(`https://drive.example.com/${previewPi}`);
 
     // Save Draft & verify persistence across reload
     await page.getByRole("button", { name: /บันทึกร่าง/ }).click();
@@ -51,10 +52,12 @@ test.describe("Thaiwatsadu Packaging Tracking — Full E2E Verification", () => 
     await expect(page.getByText(/เปิดจากร่างที่บันทึกไว้/)).toBeVisible();
     await maybeShot(page, "03-create-job.png");
 
-    // Submit Create Job -> Navigates to Job Detail in Info Checking
+    // Submit Create Job -> Navigates to Job Detail in Info Checking with Server Auto-Generated PI
     await page.getByRole("button", { name: /Send · แจ้งงานออกแบบ/ }).click();
     await expect(page).toHaveURL(/\/jobs\//);
-    await expect(page.getByRole("heading", { name: uniquePi })).toBeVisible();
+    const piHeading = page.getByRole("heading", { name: /^PI\d{10}$/ });
+    await expect(piHeading).toBeVisible();
+    const uniquePi = (await piHeading.textContent())?.trim() ?? previewPi;
 
     // 4. Designer: Info Checking -> Confirm Info Complete -> Drafting -> Send Draft
     await page.locator("#roleSel").selectOption("designer");

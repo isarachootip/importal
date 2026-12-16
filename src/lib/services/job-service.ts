@@ -1,9 +1,10 @@
-import type { Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import type { z } from "zod";
 import type { TrackerSession } from "@/lib/auth/types";
 import { prisma } from "@/lib/db/prisma";
 import type { SubStatus } from "@/lib/domain/aw-constants";
 import type { HistoryMark, JobRecord, OutboxMail } from "@/lib/domain/job-types";
+import { computeNextPiNumber, formatPiDatePrefix, PI_PREFIX } from "@/lib/domain/pi-number";
 import { isSdeptAllowedForUser } from "@/lib/domain/team-access";
 import { HOL_DEFAULT, todayBangkok } from "@/lib/domain/working-days";
 import type { JobFormSchema } from "@/lib/validations/aw-schemas";
@@ -127,47 +128,63 @@ export async function createNewJob(
       `ไม่สามารถแจ้งงานนอกกลุ่มสินค้าที่รับผิดชอบได้${session.teamName ? ` (ทีม ${session.teamName})` : ""}`
     );
   }
-  const dup = await prisma.packagingJob.findUnique({ where: { piNumber: input.pi } });
-  if (dup) throw new ApiError(409, "PI Number นี้มีในระบบแล้ว");
-
   const today = todayBangkok();
-  const totalCount = await prisma.packagingJob.count();
-  const jobCode = `J${1001 + totalCount + Math.floor(Math.random() * 900)}`;
+  const datePrefix = `${PI_PREFIX}${formatPiDatePrefix(today)}`;
+  let created: DbJobWithRelations | null = null;
 
-  const created = await prisma.$transaction(async (tx) => {
-    await tx.formDraft.deleteMany({ where: { draftKey: `create:${session.role}` } });
-    return tx.packagingJob.create({
-      data: {
-        jobCode,
-        piNumber: input.pi,
-        piDate: input.piDate,
-        bu: input.bu,
-        supplier: input.supplier,
-        brand: input.brand,
-        patternId: input.pattern,
-        sdeptCodes: input.sdepts,
-        itemCount: input.items,
-        license: input.license,
-        packages: input.packages,
-        importerName: session.role === "import" ? session.userDisplayName : "คุณหมู",
-        designerName: input.designer,
-        briefRequired: input.brief,
-        folderUrl: input.folder,
-        history: {
-          create: {
-            seq: 0,
-            subStatus: "Info Checking",
-            actionDate: today,
-            actorRole: "import",
-            actionTitle: "แจ้งงานออกแบบ (Create Job)",
-            note: "",
-            mark: "create",
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      created = await prisma.$transaction(async (tx) => {
+        const todayRows = await tx.packagingJob.findMany({
+          where: { piNumber: { startsWith: datePrefix } },
+          select: { piNumber: true },
+        });
+        const nextPi = computeNextPiNumber(today, todayRows.map((r) => r.piNumber));
+        const totalCount = await tx.packagingJob.count();
+        const jobCode = `J${1001 + totalCount + Math.floor(Math.random() * 900)}`;
+
+        await tx.formDraft.deleteMany({ where: { draftKey: `create:${session.role}` } });
+        return tx.packagingJob.create({
+          data: {
+            jobCode,
+            piNumber: nextPi,
+            piDate: input.piDate,
+            bu: input.bu,
+            supplier: input.supplier,
+            brand: input.brand,
+            patternId: input.pattern,
+            sdeptCodes: input.sdepts,
+            itemCount: input.items,
+            license: input.license,
+            packages: input.packages,
+            importerName: session.role === "import" ? session.userDisplayName : "คุณหมู",
+            designerName: input.designer,
+            briefRequired: input.brief,
+            folderUrl: input.folder,
+            history: {
+              create: {
+                seq: 0,
+                subStatus: "Info Checking",
+                actionDate: today,
+                actorRole: "import",
+                actionTitle: "แจ้งงานออกแบบ (Create Job)",
+                note: "",
+                mark: "create",
+              },
+            },
           },
-        },
-      },
-      include: JOB_INCLUDE,
-    });
-  });
+          include: JOB_INCLUDE,
+        });
+      });
+      break;
+    } catch (err) {
+      const isUniqueClash =
+        err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002";
+      if (!isUniqueClash || attempt === 4) throw err;
+    }
+  }
+
+  if (!created) throw new ApiError(500, "ไม่สามารถสร้างเลขที่ PI อัตโนมัติได้ กรุณาลองใหม่");
 
   const job = mapDbJobToRecord(created);
   const holidays = await fetchHolidaySet();

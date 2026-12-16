@@ -13,7 +13,7 @@ import {
   SUPPLIERS,
 } from "@/lib/domain/aw-constants";
 import { SDEPT_MASTER } from "@/lib/domain/directory-import-design";
-import { formatPiNumber } from "@/lib/domain/pi-number";
+import { computeNextPiNumber } from "@/lib/domain/pi-number";
 import type { JobFormValues } from "./job-form-helpers";
 
 export {
@@ -27,15 +27,17 @@ export {
 export function JobFormFields({
   values,
   today,
+  mode = "create",
   allowedSdepts = null,
   onChange,
 }: {
   values: JobFormValues;
   today: string;
+  mode?: "create" | "edit";
   allowedSdepts?: number[] | null;
   onChange: React.Dispatch<React.SetStateAction<JobFormValues>>;
 }) {
-  const { designerOptions } = useTracker();
+  const { jobs, designerOptions } = useTracker();
   const sdeptOpts = useMemo(() => {
     const allowedSet = allowedSdepts ? new Set(allowedSdepts) : null;
     return SDEPT_MASTER
@@ -47,25 +49,36 @@ export function JobFormFields({
     []
   );
   const supOpts = useMemo(() => [...SUPPLIERS, OTHER_SUPPLIER], []);
-  const piExample = useMemo(() => {
+  const isEdit = mode === "edit";
+  const autoPiPreview = useMemo(() => {
     try {
-      return formatPiNumber(values.piDate || today, 1);
+      return computeNextPiNumber(today, jobs.map((j) => j.pi));
     } catch {
       return "PI2612160001";
     }
-  }, [values.piDate, today]);
+  }, [today, jobs]);
+  const displayPi = isEdit ? values.pi : autoPiPreview;
 
   return (
     <div className="form">
       <label className="fld">
-        <span>PI Number <span className="req">*</span></span>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+          PI Number
+          <span className="chip neu" style={{ fontSize: 11, fontWeight: 500, padding: "1px 7px" }}>
+            {isEdit ? "ล็อกอัตโนมัติ" : "Auto"}
+          </span>
+        </span>
         <input
-          value={values.pi}
-          maxLength={12}
-          placeholder={`เช่น ${piExample}`}
-          onChange={(e) => onChange((p) => ({ ...p, pi: e.target.value.toUpperCase() }))}
+          value={displayPi}
+          readOnly
+          aria-readonly="true"
+          title={isEdit ? "เลขที่ PI ไม่สามารถแก้ไขได้" : "ระบบสร้างเลขที่ PI อัตโนมัติ"}
         />
-        <small>รูปแบบ PI + yymmdd + running 4 หลัก (เช่น {piExample})</small>
+        <small>
+          {isEdit
+            ? "เลขที่ PI ถูกสร้างอัตโนมัติโดยระบบ ไม่สามารถแก้ไขได้"
+            : "ระบบสร้างอัตโนมัติตามวันที่แจ้งงาน (PI + yymmdd + running 4 หลัก) และยืนยันเลขจริงตอนกดส่งงาน"}
+        </small>
       </label>
 
       <label className="fld">

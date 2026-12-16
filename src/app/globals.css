@@ -101,6 +101,8 @@ input, select, textarea { font: inherit; font-size: 14px; color: var(--ink); }
 .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .fl { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--mut); }
 .fl select, .fl input, .fld input, .fld select, .fld textarea { border: 1px solid #D8CCD0; border-radius: 8px; padding: 8px 10px; background: #fff; width: 100%; min-width: 0; }
+.fld input[readonly] { background: #F5F1F2; color: #5C4D52; border-color: #DFD3D7; font-weight: 600; cursor: not-allowed; }
+.fld input[readonly]:focus { outline: none; }
 .fld { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 600; }
 .fld .req { color: var(--org-d); }
 .fld input[type=radio], .fld input[type=checkbox], .tab input { width: auto; padding: 0; margin: 0; }

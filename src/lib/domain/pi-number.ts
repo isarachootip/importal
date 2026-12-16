@@ -39,6 +39,24 @@ export function allocateDailyPiNumber(isoDate: string, counters: Map<string, num
   return `${PI_PREFIX}${prefix}${String(nextRunning).padStart(4, "0")}`;
 }
 
+/**
+ * Computes the next sequential daily PI number (`PIyymmddxxxx`) for `isoDate`
+ * based on existing PI numbers, starting from `0001`.
+ */
+export function computeNextPiNumber(isoDate: string, existingPiNumbers: Iterable<string>): string {
+  const fullPrefix = `${PI_PREFIX}${formatPiDatePrefix(isoDate)}`;
+  let maxRunning = 0;
+  for (const raw of existingPiNumbers) {
+    const trimmed = raw.trim();
+    if (!trimmed.startsWith(fullPrefix) || trimmed.length !== fullPrefix.length + 4) continue;
+    const suffix = trimmed.slice(fullPrefix.length);
+    if (!/^\d{4}$/.test(suffix)) continue;
+    const running = Number(suffix);
+    if (running > maxRunning) maxRunning = running;
+  }
+  return formatPiNumber(isoDate, maxRunning + 1);
+}
+
 function hasValidDateAndRunning(digits: string): boolean {
   const yy = Number(digits.slice(0, 2));
   const mm = Number(digits.slice(2, 4));
