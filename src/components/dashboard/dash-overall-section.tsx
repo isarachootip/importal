@@ -50,7 +50,7 @@ export function DashOverallSection({ data }: { data: OverallDashboardData }) {
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
-        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "8px 16px", alignItems: "baseline" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "8px 16px", alignItems: "baseline", marginBottom: 14 }}>
           <h2 style={{ margin: 0 }}>① งานเข้ารายเดือน &amp; % On-time</h2>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 14px", fontSize: 12 }}>
             {OC_SEGMENTS.map((o) => (
@@ -60,9 +60,6 @@ export function DashOverallSection({ data }: { data: OverallDashboardData }) {
               </span>
             ))}
           </div>
-        </div>
-        <div className="hint" style={{ margin: "4px 0 14px" }}>
-          ตามเดือน PI Approval · ความยาวแท่ง = จำนวน PI ของเดือนนั้น · % On-time คิดจาก PI ที่สินค้าเข้าแล้ว · คลิกแถวเพื่อดูรายการ PI
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "110px 44px minmax(0, 1fr) 150px", gap: "0 12px", alignItems: "center", fontSize: 13 }}>
@@ -110,8 +107,7 @@ export function DashOverallSection({ data }: { data: OverallDashboardData }) {
 
       <div className="grid g2" style={{ marginTop: 16, alignItems: "start" }}>
         <div className="card">
-          <h2>② งาน Pending อยู่สถานะไหน</h2>
-          <div className="hint" style={{ marginBottom: 12 }}>Pending = Open + Draft AW + Final AW + Production · คลิกแถวเพื่อดูรายการงาน</div>
+          <h2 style={{ marginBottom: 12 }}>② งาน Pending อยู่สถานะไหน</h2>
           <div className="scroll">
             <table className="tbl">
               <thead><tr><th>Status</th><th className="r">Number PI</th><th className="r">%PI</th><th style={{ width: "28%" }} /><th className="r">Number Items</th><th className="r">%Item</th></tr></thead>
@@ -140,8 +136,7 @@ export function DashOverallSection({ data }: { data: OverallDashboardData }) {
         </div>
 
         <div className="card">
-          <h2>③ Pending ค้างที่ขั้นไหน / รอใคร</h2>
-          <div className="hint" style={{ marginBottom: 12 }}>แยกตาม Sub Status · ตัวเลขสีส้ม = จำนวนที่เกิน SLA</div>
+          <h2 style={{ marginBottom: 12 }}>③ Pending ค้างที่ขั้นไหน / รอใคร</h2>
           <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
             {data.subBottlenecks.length > 0 ? data.subBottlenecks.map((x) => (
               <div key={x.s} style={{ display: "grid", gridTemplateColumns: "150px minmax(0, 1fr) 34px 60px", gap: 10, alignItems: "center", fontSize: 13 }}>
