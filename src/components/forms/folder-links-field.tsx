@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { OpenLinkButton } from "@/components/ui/open-link-button";
 import { MAX_FOLDER_LINKS } from "@/lib/domain/folder-links";
 
 export function FolderLinksField({
@@ -69,8 +70,12 @@ export function FolderLinksField({
                   ? "https://… (ตั้งชื่อ Folder เป็นเลขที่ PI)"
                   : `https://… (ลิงก์ Share Folder แบบร่าง ${idx + 1})`
               }
-              style={{ flex: 1, minWidth: 0 }}
+              style={{ flex: 1, minWidth: 0, fontWeight: 400 }}
               onChange={(e) => updateRow(idx, e.target.value)}
+            />
+            <OpenLinkButton
+              url={url}
+              ariaLabel={`เปิดลิงก์แบบร่าง ${idx + 1} ในแท็บใหม่`}
             />
             {rows.length > 1 && (
               <button

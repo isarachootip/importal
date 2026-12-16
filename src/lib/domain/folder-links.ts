@@ -54,6 +54,24 @@ export function validateFolderLinks(
 }
 
 /**
+ * Returns a trimmed, safe http(s) URL suitable for use in an <a href> tag,
+ * or null if the input is empty or not a valid http/https URL.
+ */
+export function toOpenableHttpUrl(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed || !HTTP_URL_REGEX.test(trimmed)) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if ((parsed.protocol !== "http:" && parsed.protocol !== "https:") || !parsed.hostname) {
+      return null;
+    }
+    return trimmed;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Formats one or more Share Folder links into a clean plain-text value
  * for Excel exports and edit logs.
  */

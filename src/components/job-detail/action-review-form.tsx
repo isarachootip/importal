@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { OpenLinkButton } from "@/components/ui/open-link-button";
 import { SaveDraftButton } from "@/components/ui/status-badges";
 import { REASONS } from "@/lib/domain/aw-constants";
 import type { DraftData, JobRecord } from "@/lib/domain/job-types";
@@ -107,7 +108,10 @@ export function ActionReviewForm({
         <div className="drop">
           <input type="file" multiple accept=".jpg,.jpeg,.png,.pdf" aria-label="แนบไฟล์คอมเมนต์" onChange={(e) => setFiles(e.target.files ? Array.from(e.target.files) : [])} />
           <div className="hint" style={{ margin: "6px 0" }}>หรือ กรอก Link Share Folder</div>
-          <input type="url" placeholder="https://…" aria-label="Link Share Folder" value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} style={{ border: "1px solid #C9D2DE", borderRadius: 6, padding: "7px 9px", width: "100%" }} />
+          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <input type="url" placeholder="https://…" aria-label="Link Share Folder" value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} style={{ border: "1px solid #C9D2DE", borderRadius: 6, padding: "7px 9px", flex: 1, minWidth: 0 }} />
+            <OpenLinkButton url={linkUrl} ariaLabel="เปิด Link Share Folder ในแท็บใหม่" />
+          </div>
           <div className="hint" style={{ marginTop: 4 }}>JPG, JPEG, PNG, PDF หรือ Link อย่างใดอย่างหนึ่ง · ไม่ใส่ก็ส่งได้</div>
         </div>
       </div>

@@ -96,6 +96,8 @@ input, select, textarea { font: inherit; font-size: 14px; color: var(--ink); }
 .btn.pri { background: var(--navy); color: #fff; border-color: var(--navy); font-weight: 600; }
 .btn.pri:hover { background: var(--navy2); }
 .btn.warn { background: #fff; color: var(--org-d); border-color: #F0B48F; }
+.btn.link-open { background: var(--tint); color: var(--accent-d); border-color: var(--tint-border); font-weight: 600; }
+.btn.link-open:hover { background: var(--tint-strong); border-color: var(--accent); color: var(--navy); }
 .btn.sm { padding: 6px 11px; font-size: 13px; white-space: nowrap; }
 
 .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }

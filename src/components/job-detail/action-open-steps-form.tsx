@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useTracker } from "@/components/context/tracker-context";
+import { OpenLinkButton } from "@/components/ui/open-link-button";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { SaveDraftButton } from "@/components/ui/status-badges";
 import { CHECK_ITEMS, type SubStatus } from "@/lib/domain/aw-constants";
@@ -108,7 +109,9 @@ export function ActionOpenAndDesignerForms({
         <div className="info">
           Share Folder:{" "}
           {folderLinks.length <= 1 ? (
-            <a href={job.folder} target="_blank" rel="noopener noreferrer">{job.folder}</a>
+            folderLinks[0] ? (
+              <a href={folderLinks[0]} target="_blank" rel="noopener noreferrer">{folderLinks[0]}</a>
+            ) : "–"
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 4 }}>
               {folderLinks.map((url, idx) => (
@@ -149,7 +152,10 @@ export function ActionOpenAndDesignerForms({
           {sub !== "Final AW" && (
             <>
               <div className="hint" style={{ margin: "6px 0" }}>หรือ กรอก Link Share Folder</div>
-              <input type="url" placeholder="https://…" value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} style={{ border: "1px solid #C9D2DE", borderRadius: 6, padding: "7px 9px", width: "100%" }} />
+              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <input type="url" placeholder="https://…" value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} style={{ border: "1px solid #C9D2DE", borderRadius: 6, padding: "7px 9px", flex: 1, minWidth: 0 }} />
+                <OpenLinkButton url={linkUrl} ariaLabel="เปิด Link Share Folder ในแท็บใหม่" />
+              </div>
             </>
           )}
           <div className="hint" style={{ marginTop: 4 }}>{sub === "Final AW" ? "AI, PDF · ไม่แนบก็ส่งได้" : "JPG, JPEG, PNG, PDF หรือ Link อย่างใดอย่างหนึ่ง · ไม่ใส่ก็ส่งได้"}</div>

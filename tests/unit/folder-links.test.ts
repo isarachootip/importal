@@ -8,6 +8,7 @@ import {
 import {
   formatFolderLinksForText,
   resolveFolderLinks,
+  toOpenableHttpUrl,
   validateFolderLinks,
 } from "@/lib/domain/folder-links";
 import { JobFormSchema } from "@/lib/validations/aw-schemas";
@@ -161,5 +162,20 @@ describe("Multiple Share Folder links per PI", () => {
       expect(checked.data.folder).toBe("https://drive.example.com/PI2612160001/draft1");
       expect(checked.data.folders).toEqual(filled.folders);
     }
+  });
+
+  it("returns a safe openable URL only for valid http/https links", () => {
+    expect(
+      toOpenableHttpUrl("  https://docs.google.com/document/d/18lbZtYv/edit?tab=t.0  ")
+    ).toBe("https://docs.google.com/document/d/18lbZtYv/edit?tab=t.0");
+    expect(toOpenableHttpUrl("http://intranet.chg.co.th/folder/PI2612160001")).toBe(
+      "http://intranet.chg.co.th/folder/PI2612160001"
+    );
+    expect(toOpenableHttpUrl("")).toBeNull();
+    expect(toOpenableHttpUrl("   ")).toBeNull();
+    expect(toOpenableHttpUrl("javascript:alert(1)")).toBeNull();
+    expect(toOpenableHttpUrl("docs.google.com/document/d/123")).toBeNull();
+    expect(toOpenableHttpUrl("https://has space.example.com")).toBeNull();
+    expect(toOpenableHttpUrl("https://")).toBeNull();
   });
 });
