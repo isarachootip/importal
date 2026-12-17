@@ -3,14 +3,18 @@
 import Link from "next/link";
 import React, { useMemo } from "react";
 import { useTracker } from "@/components/context/tracker-context";
-import { listAccessibleCreateDrafts, summarizeCreateDraft } from "@/lib/domain/create-drafts";
+import {
+  isDraftOwner,
+  listAccessibleCreateDrafts,
+  summarizeCreateDraft,
+} from "@/lib/domain/create-drafts";
 import { fmtThaiDate } from "@/lib/domain/working-days";
 
 export function MyDraftsSection() {
-  const { drafts, session } = useTracker();
+  const { drafts, session, staff } = useTracker();
   const createDrafts = useMemo(
-    () => listAccessibleCreateDrafts(drafts, session),
-    [drafts, session]
+    () => listAccessibleCreateDrafts(drafts, session, staff),
+    [drafts, session, staff]
   );
 
   if (createDrafts.length === 0) return null;
@@ -28,7 +32,7 @@ export function MyDraftsSection() {
         }}
       >
         <div style={{ fontSize: 14, fontWeight: 700, color: "#1E6B34" }}>
-          📝 ร่างแจ้งงานที่ยังไม่ได้ส่ง ({createDrafts.length} รายการ)
+          📝 ร่างแจ้งงานที่ยังไม่ได้ยืนยัน PI ({createDrafts.length} รายการ)
         </div>
         <Link href="/create" className="btn sm pri">
           + แจ้งงานใหม่
@@ -37,6 +41,7 @@ export function MyDraftsSection() {
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {createDrafts.map((draft) => {
           const summary = summarizeCreateDraft(draft);
+          const foreign = !isDraftOwner(draft, session);
           return (
             <div
               key={draft.key}
@@ -53,19 +58,34 @@ export function MyDraftsSection() {
               }}
             >
               <div>
-                <div style={{ fontSize: 13 }}>
-                  <b>{summary.title}</b> · <span className="hint">{summary.subtitle}</span>
+                <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", fontSize: 13 }}>
+                  <b>{summary.title}</b>
+                  {summary.hasPi && summary.jobNo && (
+                    <span className="chip neu" style={{ fontSize: 11, padding: "1px 6px" }}>
+                      PI: {summary.pi}
+                    </span>
+                  )}
+                  {summary.subDrafts.length > 0 && (
+                    <span className="chip ok" style={{ fontSize: 11, padding: "1px 6px" }}>
+                      {summary.subDrafts.length} ร่างย่อย
+                    </span>
+                  )}
+                  {foreign && (
+                    <span className="chip bad" style={{ fontSize: 11, padding: "1px 6px" }}>
+                      ของ {summary.ownerLabel}
+                    </span>
+                  )}
+                  <span className="hint">· {summary.subtitle}</span>
                 </div>
                 <div className="hint" style={{ fontSize: 12, marginTop: 2 }}>
-                  บันทึกไว้ {fmtThaiDate(draft.d)} {draft.t} น.
-                  {session.role === "admin" ? ` · โดย ${draft.by}` : ""}
+                  บันทึกไว้ {fmtThaiDate(draft.d)} {draft.t} น. · ล่าสุดโดย {draft.by}
                 </div>
               </div>
               <Link
                 href={`/create?draft=${encodeURIComponent(draft.key)}`}
                 className="btn sm pri"
               >
-                กรอกต่อ
+                แก้ไข / ยืนยัน PI
               </Link>
             </div>
           );

@@ -11,7 +11,7 @@ import {
 } from "@/components/forms/job-form-fields";
 import { DraftBanner, SaveDraftButton } from "@/components/ui/status-badges";
 import { ROLE_TH, sdeptLabel } from "@/lib/domain/aw-constants";
-import { resolveFolderLinks } from "@/lib/domain/folder-links";
+import { resolveSubDrafts } from "@/lib/domain/folder-links";
 import type { JobRecord } from "@/lib/domain/job-types";
 import { briefLabelTh, curSub, jobPattern } from "@/lib/domain/sla-engine";
 import { fmtThaiDate } from "@/lib/domain/working-days";
@@ -103,27 +103,25 @@ export function JobInfoCard({ job }: { job: JobRecord }) {
         {itemCell("Import", job.importer)}
         {job.poNumber && itemCell("PO Number", job.poNumber)}
         {itemCell(
-          "Link Share Folder · Data for designing Packaging",
+          "ร่างย่อย & Link Share Folder · Data for designing Packaging",
           (() => {
-            const links = resolveFolderLinks(job.folder, job.folders);
-            if (links.length === 0) return "–";
-            if (links.length === 1) {
-              return (
-                <a href={links[0]} target="_blank" rel="noopener noreferrer">
-                  {links[0]}
-                </a>
-              );
-            }
+            const subDrafts = resolveSubDrafts(job.folder, job.folders, job.subDrafts);
+            if (subDrafts.length === 0) return "–";
             return (
               <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 4 }}>
-                {links.map((url, idx) => (
-                  <div key={url} style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                {subDrafts.map((item, idx) => (
+                  <div key={`${item.url}-${idx}`} style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                     <span className="chip neu" style={{ fontSize: 11, fontWeight: 600 }}>
-                      แบบร่าง {idx + 1}
+                      {item.label || `ร่างย่อย ${idx + 1}`}
                     </span>
-                    <a href={url} target="_blank" rel="noopener noreferrer">
-                      {url}
+                    <a href={item.url} target="_blank" rel="noopener noreferrer">
+                      {item.url}
                     </a>
+                    {item.note && (
+                      <span className="hint" style={{ fontWeight: 400 }}>
+                        ({item.note})
+                      </span>
+                    )}
                   </div>
                 ))}
               </div>

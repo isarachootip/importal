@@ -1,14 +1,19 @@
 "use client";
 
 import React from "react";
-import { summarizeCreateDraft } from "@/lib/domain/create-drafts";
+import {
+  type DraftAccessActor,
+  isDraftOwner,
+  summarizeCreateDraft,
+} from "@/lib/domain/create-drafts";
 import type { DraftData } from "@/lib/domain/job-types";
 import { fmtThaiDate } from "@/lib/domain/working-days";
 
 interface CreateDraftsPanelProps {
   drafts: DraftData[];
+  totalCount: number;
   activeDraftKey: string | null;
-  showOwner: boolean;
+  actor: DraftAccessActor;
   busy?: boolean;
   onSelect: (draftKey: string) => void;
   onCreateNew: () => void;
@@ -17,13 +22,16 @@ interface CreateDraftsPanelProps {
 
 export function CreateDraftsPanel({
   drafts,
+  totalCount,
   activeDraftKey,
-  showOwner,
+  actor,
   busy = false,
   onSelect,
   onCreateNew,
   onDelete,
 }: CreateDraftsPanelProps) {
+  const isFiltered = drafts.length !== totalCount;
+
   return (
     <div className="card">
       <div
@@ -37,7 +45,7 @@ export function CreateDraftsPanel({
         }}
       >
         <h2 style={{ margin: 0, fontSize: 15 }}>
-          📝 แบบร่างที่บันทึกไว้ ({drafts.length})
+          📝 แบบร่างที่บันทึกไว้ ({isFiltered ? `${drafts.length}/${totalCount}` : totalCount})
         </h2>
         <button
           type="button"
@@ -51,29 +59,39 @@ export function CreateDraftsPanel({
 
       {drafts.length === 0 ? (
         <div className="hint" style={{ fontSize: 13 }}>
-          ยังไม่มีแบบร่างที่บันทึกไว้ · กรอกข้อมูลแล้วกด <b>บันทึกร่าง</b> เพื่อเก็บไว้ทำต่อภายหลังได้หลายรายการ
+          {totalCount === 0
+            ? "ยังไม่มีแบบร่างที่บันทึกไว้ · กรอกข้อมูลแล้วกด บันทึกร่าง เพื่อออกเลข Job No. เก็บไว้ทำต่อได้หลายรายการ"
+            : "ไม่พบแบบร่างตามคำค้นหาหรือตัวกรองที่เลือก"}
         </div>
       ) : (
         <div className="draft-list">
           {drafts.map((draft) => {
             const summary = summarizeCreateDraft(draft);
             const isActive = draft.key === activeDraftKey;
+            const foreign = !isDraftOwner(draft, actor);
+            const editCount = draft.editLogs?.length ?? 0;
+
             return (
-              <div
-                key={draft.key}
-                className={`draft-item${isActive ? " active" : ""}`}
-              >
+              <div key={draft.key} className={`draft-item${isActive ? " active" : ""}`}>
                 <button
                   type="button"
                   className="draft-item-main"
                   disabled={busy}
                   onClick={() => onSelect(draft.key)}
-                  title="คลิกเพื่อเปิดร่างนี้มากรอกต่อ"
+                  title="คลิกเพื่อเปิดร่างนี้มากรอกต่อหรือยืนยันด้วยเลขที่ PI"
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-                    <b style={{ fontSize: 13, color: summary.hasPi ? "var(--ink)" : "var(--mut)" }}>
-                      {summary.title}
-                    </b>
+                    <b style={{ fontSize: 13, color: "var(--ink)" }}>{summary.title}</b>
+                    {summary.hasPi && summary.jobNo && (
+                      <span className="chip neu" style={{ fontSize: 11, padding: "1px 6px" }}>
+                        PI: {summary.pi}
+                      </span>
+                    )}
+                    {summary.subDrafts.length > 0 && (
+                      <span className="chip ok" style={{ fontSize: 11, padding: "1px 6px" }}>
+                        {summary.subDrafts.length} ร่างย่อย
+                      </span>
+                    )}
                     {isActive && (
                       <span
                         className="chip"
@@ -82,13 +100,18 @@ export function CreateDraftsPanel({
                         กำลังแก้ไข
                       </span>
                     )}
+                    {foreign && (
+                      <span className="chip bad" style={{ fontSize: 11, padding: "1px 6px" }}>
+                        ของ {summary.ownerLabel}
+                      </span>
+                    )}
                   </div>
                   <div className="hint" style={{ fontSize: 12, marginTop: 2 }}>
                     {summary.subtitle}
                   </div>
                   <div className="hint" style={{ fontSize: 11, marginTop: 3 }}>
-                    {fmtThaiDate(draft.d)} {draft.t} น.
-                    {showOwner ? ` · โดย ${draft.by}` : ""}
+                    {fmtThaiDate(draft.d)} {draft.t} น. · ล่าสุดโดย {draft.by}
+                    {editCount > 1 ? ` · แก้ไข ${editCount - 1} ครั้ง` : ""}
                   </div>
                 </button>
                 <div style={{ display: "flex", gap: 4, alignItems: "center", flexShrink: 0 }}>

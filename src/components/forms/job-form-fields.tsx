@@ -4,13 +4,7 @@ import React, { useMemo } from "react";
 import { useTracker } from "@/components/context/tracker-context";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import {
-  BRANDS,
-  BU_LIST,
-  LICENSE_LIST,
-  OTHER_SUPPLIER,
-  PACKAGES,
-  PATTERNS,
-  SUPPLIERS,
+  BRANDS, BU_LIST, LICENSE_LIST, OTHER_SUPPLIER, PACKAGES, PATTERNS, SUPPLIERS,
 } from "@/lib/domain/aw-constants";
 import { SDEPT_MASTER } from "@/lib/domain/directory-import-design";
 import { computeNextJobNo, PI_NUMBER_MAX_LENGTH } from "@/lib/domain/job-number";
@@ -18,27 +12,26 @@ import { FolderLinksField } from "./folder-links-field";
 import type { JobFormValues } from "./job-form-helpers";
 
 export {
-  buildInitialFormValues,
-  deserializeFormDraft,
-  serializeFormDraft,
-  validateAndBuildApiPayload,
-  type JobFormValues,
+  buildInitialFormValues, deserializeFormDraft, serializeFormDraft,
+  validateAndBuildApiPayload, type JobFormValues,
 } from "./job-form-helpers";
 
 export function JobFormFields({
   values,
   today,
   mode = "create",
+  activeDraftJobNo = null,
   allowedSdepts = null,
   onChange,
 }: {
   values: JobFormValues;
   today: string;
   mode?: "create" | "edit";
+  activeDraftJobNo?: string | null;
   allowedSdepts?: number[] | null;
   onChange: React.Dispatch<React.SetStateAction<JobFormValues>>;
 }) {
-  const { jobs, designerOptions } = useTracker();
+  const { jobs, drafts, designerOptions } = useTracker();
   const sdeptOpts = useMemo(() => {
     const allowedSet = allowedSdepts ? new Set(allowedSdepts) : null;
     return SDEPT_MASTER
@@ -53,12 +46,19 @@ export function JobFormFields({
   const isEdit = mode === "edit";
   const autoJobNoPreview = useMemo(() => {
     try {
-      return computeNextJobNo(today, jobs.map((j) => j.jobNo));
+      const existingNos = [
+        ...jobs.map((j) => j.jobNo),
+        ...Object.values(drafts)
+          .map((d) => d.jobNo)
+          .filter((v): v is string => Boolean(v)),
+      ];
+      return computeNextJobNo(today, existingNos);
     } catch {
-      return "JOB2612160001";
+      return "JOB2612170001";
     }
-  }, [today, jobs]);
-  const displayJobNo = isEdit ? values.jobNo : autoJobNoPreview;
+  }, [today, jobs, drafts]);
+  const displayJobNo = isEdit ? values.jobNo : (activeDraftJobNo || autoJobNoPreview);
+  const jobNoBadge = isEdit ? "ล็อกอัตโนมัติ" : activeDraftJobNo ? "ล็อกในร่าง" : "Auto";
 
   return (
     <div className="form">
@@ -66,19 +66,21 @@ export function JobFormFields({
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
           Job No.
           <span className="chip neu" style={{ fontSize: 11, fontWeight: 500, padding: "1px 7px" }}>
-            {isEdit ? "ล็อกอัตโนมัติ" : "Auto"}
+            {jobNoBadge}
           </span>
         </span>
         <input
           value={displayJobNo}
           readOnly
           aria-readonly="true"
-          title={isEdit ? "เลขที่ Job No. ไม่สามารถแก้ไขได้" : "ระบบสร้างเลขที่ Job No. อัตโนมัติ"}
+          title={isEdit ? "เลขที่ Job No. ไม่สามารถแก้ไขได้" : "ระบบสร้างเลขที่ Job No. อัตโนมัติเมื่อบันทึกร่างหรือส่งงาน"}
         />
         <small>
           {isEdit
             ? "เลขที่ Job No. ถูกสร้างอัตโนมัติโดยระบบ ไม่สามารถแก้ไขได้"
-            : "ระบบสร้างอัตโนมัติตามวันที่แจ้งงาน (JOB + yymmdd + running 4 หลัก)"}
+            : activeDraftJobNo
+              ? "จองเลข Job No. นี้ไว้ในฉบับร่างแล้ว และจะใช้เลขนี้ต่อเมื่อยืนยันด้วยเลขที่ PI"
+              : "ระบบออกอัตโนมัติเมื่อกดบันทึกร่าง (JOB + yymmdd + running 4 หลัก)"}
         </small>
       </label>
 
@@ -87,14 +89,16 @@ export function JobFormFields({
         <input
           value={values.pi}
           maxLength={PI_NUMBER_MAX_LENGTH}
-          placeholder="เช่น PI-2026-001 (กรอกเลข PI ของ Supplier)"
+          placeholder="เช่น PI-2026-001 (ปล่อยว่างไว้ตอนทำร่างได้)"
           onChange={(e) => onChange((p) => ({ ...p, pi: e.target.value }))}
         />
+        {!isEdit && <small>ปล่อยว่างได้ตอนบันทึกร่าง · จำเป็นเมื่อกดยืนยันส่งงาน</small>}
       </label>
 
       <label className="fld">
         <span>PI approval date by EVP <span className="req">*</span></span>
         <input type="date" value={values.piDate} max={today} onChange={(e) => onChange((p) => ({ ...p, piDate: e.target.value }))} />
+        {!isEdit && <small>ปล่อยว่างได้ตอนบันทึกร่าง · จำเป็นเมื่อกดยืนยันส่งงาน</small>}
       </label>
 
       <label className="fld">
@@ -183,8 +187,8 @@ export function JobFormFields({
       </div>
 
       <FolderLinksField
-        folders={values.folders}
-        onChange={(nextFolders) => onChange((p) => ({ ...p, folders: nextFolders }))}
+        subDrafts={values.subDrafts}
+        onChange={(nextSubDrafts) => onChange((p) => ({ ...p, subDrafts: nextSubDrafts }))}
       />
     </div>
   );

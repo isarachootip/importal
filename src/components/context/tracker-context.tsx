@@ -84,7 +84,8 @@ export function TrackerProvider({ initial, children }: { initial: BootstrapPaylo
       const data = (await res.json()) as { draft?: DraftData; error?: string };
       if (!res.ok || !data.draft) throw new Error(data.error ?? "บันทึกร่างไม่สำเร็จ");
       setState((prev) => ({ ...prev, drafts: { ...prev.drafts, [key]: data.draft! } }));
-      showToast(`บันทึกร่างแล้ว · กลับมากรอกต่อได้ทุกเมื่อ${fileNames.length ? " · บันทึกรายชื่อไฟล์แนบไว้แล้ว" : ""}`);
+      const jobRef = data.draft.jobNo ? ` ${data.draft.jobNo}` : "";
+      showToast(`บันทึกร่าง${jobRef} แล้ว · กลับมากรอกต่อหรือยืนยันด้วยเลขที่ PI ได้ทุกเมื่อ${fileNames.length ? " · บันทึกรายชื่อไฟล์แนบไว้แล้ว" : ""}`);
       return data.draft;
     },
     [showToast]

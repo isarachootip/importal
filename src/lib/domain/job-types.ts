@@ -39,6 +39,21 @@ export interface JobSkuEntry {
   gr: string | null;
 }
 
+export interface SubDraftEntry {
+  label: string;
+  url: string;
+  note: string;
+}
+
+export interface DraftEditLogEntry {
+  d: string;
+  t: string;
+  by: string;
+  user: string;
+  email: string;
+  ch: string[];
+}
+
 export interface JobRecord {
   id: string;
   jobNo: string;
@@ -52,6 +67,7 @@ export interface JobRecord {
   sdepts: number[];
   folder: string;
   folders: string[];
+  subDrafts?: SubDraftEntry[];
   items: number;
   license: string;
   packages: string[];
@@ -70,9 +86,12 @@ export interface JobRecord {
 
 export interface DraftData {
   key: string;
+  jobNo?: string | null;
   ownerEmail?: string | null;
+  ownerName?: string | null;
   v: Record<string, string | boolean>;
   files: string[];
+  editLogs?: DraftEditLogEntry[];
   d: string;
   t: string;
   by: string;

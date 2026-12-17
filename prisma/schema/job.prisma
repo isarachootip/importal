@@ -16,6 +16,7 @@ model PackagingJob {
   briefRequired String
   folderUrl     String
   folderUrls    String[] @default([])
+  subDrafts     Json     @default("[]")
   hasPhotoShoot Boolean  @default(false)
   leadtimeDays  Int?
   poNumber      String?

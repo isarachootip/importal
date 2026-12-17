@@ -2,94 +2,23 @@ import { Prisma } from "@prisma/client";
 import type { z } from "zod";
 import type { TrackerSession } from "@/lib/auth/types";
 import { prisma } from "@/lib/db/prisma";
-import type { SubStatus } from "@/lib/domain/aw-constants";
-import { resolveFolderLinks } from "@/lib/domain/folder-links";
-import type { HistoryMark, JobRecord, OutboxMail } from "@/lib/domain/job-types";
-import { computeNextJobNo, formatJobNoDatePrefix, JOB_NO_PREFIX } from "@/lib/domain/job-number";
+import type { JobRecord, OutboxMail } from "@/lib/domain/job-types";
 import { isSdeptAllowedForUser } from "@/lib/domain/team-access";
-import { HOL_DEFAULT, todayBangkok } from "@/lib/domain/working-days";
+import { todayBangkok } from "@/lib/domain/working-days";
 import type { JobFormSchema } from "@/lib/validations/aw-schemas";
 import { ApiError } from "./api-helpers";
-import { deleteSubmittedCreateDraft } from "./draft-service";
+import { allocateCombinedNextJobNo, fetchDraftAccessStaff } from "./draft-helpers";
+import { consumeSubmittedCreateDraft } from "./draft-service";
 import { dispatchJobNotification } from "./email-service";
+import {
+  type DbJobWithRelations,
+  fetchHolidaySet,
+  JOB_INCLUDE,
+  mapDbJobToRecord,
+} from "./job-mapper";
 
 export { editExistingJob } from "./job-edit-service";
-
-export const JOB_INCLUDE = {
-  history: { orderBy: { seq: "asc" as const } },
-  edits: { orderBy: { createdAt: "desc" as const } },
-  files: { orderBy: { createdAt: "asc" as const } },
-  skus: { orderBy: { seq: "asc" as const } },
-} satisfies Prisma.PackagingJobInclude;
-
-type DbJobWithRelations = Prisma.PackagingJobGetPayload<{ include: typeof JOB_INCLUDE }>;
-
-export function mapDbJobToRecord(row: DbJobWithRelations): JobRecord {
-  const sdepts = row.sdeptCodes.length > 0 ? row.sdeptCodes : [102];
-  const folders = resolveFolderLinks(row.folderUrl, row.folderUrls);
-  return {
-    id: row.id,
-    jobNo: row.jobNo,
-    pi: row.piNumber,
-    piDate: row.piDate,
-    bu: row.bu,
-    supplier: row.supplier,
-    brand: row.brand,
-    pattern: row.patternId,
-    sdept: sdepts[0]!,
-    sdepts,
-    folder: folders[0] ?? row.folderUrl,
-    folders,
-    items: row.itemCount,
-    license: row.license,
-    packages: row.packages,
-    importer: row.importerName,
-    designer: row.designerName,
-    brief: row.briefRequired === "Y" ? "Y" : "N",
-    photo: row.hasPhotoShoot,
-    leadtime: row.leadtimeDays,
-    poNumber: row.poNumber,
-    skuFile: row.skuFileName,
-    history: row.history.map((h) => ({
-      id: h.id,
-      sub: h.subStatus as SubStatus,
-      d: h.actionDate,
-      by: h.actorRole,
-      act: h.actionTitle,
-      note: h.note,
-      mark: (h.mark as HistoryMark | null) ?? null,
-    })),
-    edits: row.edits.map((e) => ({
-      id: e.id,
-      d: e.editedDate,
-      by: e.actorRole,
-      user: e.actorUser,
-      ch: e.changes,
-      sla: e.slaDiff,
-    })),
-    files: row.files.map((f) => ({
-      id: f.id,
-      name: f.fileName,
-      storageKey: f.storageKey,
-      link: f.isLink,
-      mimeType: f.mimeType,
-      sizeBytes: f.sizeBytes,
-      by: f.uploadedByRole,
-      d: f.uploadedDate,
-    })),
-    skus: row.skus.map((s) => ({
-      id: s.id,
-      sku: s.skuCode,
-      created: s.mmsCreatedDate,
-      gr: s.goodsReceivedDate,
-    })),
-  };
-}
-
-export async function fetchHolidaySet(): Promise<Set<string>> {
-  const rows = await prisma.companyHoliday.findMany({ select: { date: true } });
-  return new Set(rows.length > 0 ? rows.map((r) => r.date) : HOL_DEFAULT);
-}
+export { fetchHolidaySet, JOB_INCLUDE, mapDbJobToRecord } from "./job-mapper";
 
 export async function listAllJobs(): Promise<JobRecord[]> {
   const rows = await prisma.packagingJob.findMany({
@@ -133,19 +62,50 @@ export async function createNewJob(
     );
   }
   const today = todayBangkok();
-  const datePrefix = `${JOB_NO_PREFIX}${formatJobNoDatePrefix(today)}`;
+  const staffList = input.draftKey ? await fetchDraftAccessStaff() : [];
   let created: DbJobWithRelations | null = null;
 
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
       created = await prisma.$transaction(async (tx) => {
-        const todayRows = await tx.packagingJob.findMany({
-          where: { jobNo: { startsWith: datePrefix } },
-          select: { jobNo: true },
-        });
-        const nextJobNo = computeNextJobNo(today, todayRows.map((r) => r.jobNo));
+        const consumed = await consumeSubmittedCreateDraft(tx, input.draftKey, session, staffList);
+        let nextJobNo = consumed?.jobNo ?? null;
+        if (nextJobNo) {
+          const exists = await tx.packagingJob.findUnique({
+            where: { jobNo: nextJobNo },
+            select: { id: true },
+          });
+          if (exists) nextJobNo = null;
+        }
+        if (!nextJobNo) {
+          nextJobNo = await allocateCombinedNextJobNo(tx, today);
+        }
 
-        await deleteSubmittedCreateDraft(tx, input.draftKey, session);
+        const ownerStaff = consumed?.ownerEmail
+          ? staffList.find((u) => u.email.toLowerCase() === consumed.ownerEmail?.toLowerCase())
+          : undefined;
+        const resolvedImporter =
+          ownerStaff?.role === "import" && consumed?.ownerName
+            ? consumed.ownerName
+            : session.role === "import"
+              ? session.userDisplayName
+              : consumed?.ownerName || "คุณหมู";
+
+        const confirmedByOther =
+          consumed?.ownerEmail &&
+          consumed.ownerEmail.toLowerCase() !== session.userEmail.toLowerCase();
+        const historyNote = confirmedByOther
+          ? `ยืนยันส่งงานด้วยเลขที่ PI โดย ${session.userDisplayName} (${session.roleName}) แทน ${consumed.ownerName ?? consumed.ownerEmail}`
+          : "";
+
+        const migratedEdits = (consumed?.editLogs ?? []).map((log) => ({
+          editedDate: log.d,
+          actorRole: log.by,
+          actorUser: `${log.user} (ฉบับร่าง ${log.t} น.)`,
+          changes: log.ch,
+          slaDiff: "",
+        }));
+
         return tx.packagingJob.create({
           data: {
             jobNo: nextJobNo,
@@ -159,11 +119,12 @@ export async function createNewJob(
             itemCount: input.items,
             license: input.license,
             packages: input.packages,
-            importerName: session.role === "import" ? session.userDisplayName : "คุณหมู",
+            importerName: resolvedImporter,
             designerName: input.designer,
             briefRequired: input.brief,
             folderUrl: input.folder,
             folderUrls: input.folders,
+            subDrafts: input.subDrafts as unknown as Prisma.InputJsonValue,
             history: {
               create: {
                 seq: 0,
@@ -171,10 +132,11 @@ export async function createNewJob(
                 actionDate: today,
                 actorRole: "import",
                 actionTitle: "แจ้งงานออกแบบ (Create Job)",
-                note: "",
+                note: historyNote,
                 mark: "create",
               },
             },
+            ...(migratedEdits.length > 0 ? { edits: { create: migratedEdits } } : {}),
           },
           include: JOB_INCLUDE,
         });

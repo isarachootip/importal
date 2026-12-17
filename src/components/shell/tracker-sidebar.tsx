@@ -7,6 +7,7 @@ import { useTracker } from "@/components/context/tracker-context";
 import { SUB_MAP } from "@/lib/domain/aw-constants";
 import { curSub } from "@/lib/domain/sla-engine";
 import { fmtThaiDate } from "@/lib/domain/working-days";
+import { SidebarRoleSwitcher } from "./sidebar-role-switcher";
 
 const NAV_ITEMS = [
   {
@@ -135,6 +136,8 @@ export function TrackerSidebar() {
           </Link>
         );
       })}
+
+      <SidebarRoleSwitcher />
 
       <div className="foot">
         <div>

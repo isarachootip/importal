@@ -7,8 +7,9 @@ import {
   PACKAGES,
   SUPPLIERS,
 } from "@/lib/domain/aw-constants";
-import { resolveFolderLinks, validateFolderLinks } from "@/lib/domain/folder-links";
-import type { JobRecord } from "@/lib/domain/job-types";
+import { parseSubDraftsFromValues } from "@/lib/domain/draft-diff";
+import { resolveSubDrafts, validateSubDrafts } from "@/lib/domain/folder-links";
+import type { JobRecord, SubDraftEntry } from "@/lib/domain/job-types";
 
 export interface JobFormValues {
   jobNo: string;
@@ -27,15 +28,15 @@ export interface JobFormValues {
   designer: string;
   brief: "" | "Y" | "N";
   packages: string[];
-  folders: string[];
+  subDrafts: SubDraftEntry[];
 }
 
-export function buildInitialFormValues(today: string, job?: JobRecord): JobFormValues {
+export function buildInitialFormValues(_today: string, job?: JobRecord): JobFormValues {
   if (!job) {
     return {
       jobNo: "",
       pi: "",
-      piDate: today,
+      piDate: "",
       bu: BU_LIST[0],
       supplierSelect: SUPPLIERS[0],
       supplierOther: "",
@@ -49,11 +50,11 @@ export function buildInitialFormValues(today: string, job?: JobRecord): JobFormV
       designer: DESIGNER_NAMES[0] ?? "คุณพีท",
       brief: "",
       packages: [PACKAGES[0]],
-      folders: [""],
+      subDrafts: [{ label: "", url: "", note: "" }],
     };
   }
   const isKnownSup = (SUPPLIERS as readonly string[]).includes(job.supplier);
-  const existingFolders = resolveFolderLinks(job.folder, job.folders);
+  const existingSubDrafts = resolveSubDrafts(job.folder, job.folders, job.subDrafts);
   return {
     jobNo: job.jobNo,
     pi: job.pi,
@@ -71,11 +72,12 @@ export function buildInitialFormValues(today: string, job?: JobRecord): JobFormV
     designer: job.designer,
     brief: job.brief,
     packages: [...job.packages],
-    folders: existingFolders.length > 0 ? existingFolders : [""],
+    subDrafts: existingSubDrafts.length > 0 ? existingSubDrafts : [{ label: "", url: "", note: "" }],
   };
 }
 
 export function serializeFormDraft(v: JobFormValues): Record<string, string | boolean> {
+  const rows = v.subDrafts.length > 0 ? v.subDrafts : [{ label: "", url: "", note: "" }];
   const out: Record<string, string | boolean> = {
     pi: v.pi,
     piDate: v.piDate,
@@ -91,11 +93,15 @@ export function serializeFormDraft(v: JobFormValues): Record<string, string | bo
     license: v.license,
     designer: v.designer,
     brief: v.brief,
-    folder: v.folders[0] ?? "",
-    folderCount: String(v.folders.length),
+    folder: rows[0]?.url ?? "",
+    folderCount: String(rows.length),
+    subDraftCount: String(rows.length),
   };
-  v.folders.forEach((url, idx) => {
-    out[`folder|${idx}`] = url;
+  rows.forEach((item, idx) => {
+    out[`folder|${idx}`] = item.url;
+    out[`subDraft|${idx}|label`] = item.label;
+    out[`subDraft|${idx}|url`] = item.url;
+    out[`subDraft|${idx}|note`] = item.note;
   });
   PACKAGES.forEach((pkg) => {
     out[`pkg|${pkg}`] = v.packages.includes(pkg);
@@ -103,27 +109,21 @@ export function serializeFormDraft(v: JobFormValues): Record<string, string | bo
   return out;
 }
 
-export function deserializeFormDraft(raw: Record<string, string | boolean>, fallback: JobFormValues): JobFormValues {
+export function deserializeFormDraft(
+  raw: Record<string, string | boolean>,
+  fallback: JobFormValues
+): JobFormValues {
   const pkgs = PACKAGES.filter((pkg) => raw[`pkg|${pkg}`] === true);
-  const parsedCount = Number(raw.folderCount);
-  let folders: string[];
-  if (Number.isInteger(parsedCount) && parsedCount > 0) {
-    folders = Array.from({ length: parsedCount }, (_, idx) => {
-      const val = raw[`folder|${idx}`];
-      return typeof val === "string" ? val : "";
-    });
-  } else if (typeof raw.folder === "string") {
-    folders = [raw.folder];
-  } else {
-    folders = fallback.folders;
-  }
+  const parsedSubDrafts = parseSubDraftsFromValues(raw);
   return {
     jobNo: fallback.jobNo,
     pi: typeof raw.pi === "string" ? raw.pi : fallback.pi,
     piDate: typeof raw.piDate === "string" ? raw.piDate : fallback.piDate,
     bu: typeof raw.bu === "string" ? raw.bu : fallback.bu,
-    supplierSelect: typeof raw.supplierSelect === "string" ? raw.supplierSelect : fallback.supplierSelect,
-    supplierOther: typeof raw.supplierOther === "string" ? raw.supplierOther : fallback.supplierOther,
+    supplierSelect:
+      typeof raw.supplierSelect === "string" ? raw.supplierSelect : fallback.supplierSelect,
+    supplierOther:
+      typeof raw.supplierOther === "string" ? raw.supplierOther : fallback.supplierOther,
     brand: typeof raw.brand === "string" ? raw.brand : fallback.brand,
     items: raw.items ? Math.max(1, Number(raw.items) || 1) : fallback.items,
     sd1: typeof raw.sd1 === "string" ? raw.sd1 : fallback.sd1,
@@ -134,23 +134,26 @@ export function deserializeFormDraft(raw: Record<string, string | boolean>, fall
     designer: typeof raw.designer === "string" ? raw.designer : fallback.designer,
     brief: raw.brief === "Y" || raw.brief === "N" ? raw.brief : fallback.brief,
     packages: pkgs.length > 0 ? pkgs : fallback.packages,
-    folders: folders.length > 0 ? folders : [""],
+    subDrafts: parsedSubDrafts.length > 0 ? parsedSubDrafts : [{ label: "", url: "", note: "" }],
   };
 }
 
 export function validateAndBuildApiPayload(v: JobFormValues) {
   const pi = v.pi.trim();
-  if (!pi) return { err: "กรุณาระบุเลขที่ PI (จาก Supplier)" };
+  if (!pi) return { err: "กรุณาระบุเลขที่ PI (จาก Supplier) เพื่อยืนยันส่งงาน" };
   if (pi.length > 80) return { err: "เลขที่ PI ยาวเกิน 80 ตัวอักษร" };
-  if (!v.piDate) return { err: "กรุณาระบุ PI approval date" };
+  if (!v.piDate) return { err: "กรุณาระบุ PI approval date by EVP เพื่อยืนยันส่งงาน" };
   if (!v.sd1) return { err: "กรุณาเลือก Sdept & Sdept Name 1" };
   const sdepts = [v.sd1, v.sd2, v.sd3].filter(Boolean).map(Number);
   if (new Set(sdepts).size !== sdepts.length) return { err: "เลือก Sdept ซ้ำกัน" };
-  const supplier = v.supplierSelect === OTHER_SUPPLIER ? v.supplierOther.trim() : v.supplierSelect;
+  const supplier =
+    v.supplierSelect === OTHER_SUPPLIER ? v.supplierOther.trim() : v.supplierSelect;
   if (!supplier) return { err: "กรุณาระบุชื่อ Supplier" };
-  if (v.brief !== "Y" && v.brief !== "N") return { err: "กรุณาเลือกว่าต้องประชุม Brief กับ Designer หรือไม่ (Y/N)" };
-  const folderCheck = validateFolderLinks(v.folders);
-  if ("err" in folderCheck) return { err: folderCheck.err };
+  if (v.brief !== "Y" && v.brief !== "N") {
+    return { err: "กรุณาเลือกว่าต้องประชุม Brief กับ Designer หรือไม่ (Y/N)" };
+  }
+  const subCheck = validateSubDrafts(v.subDrafts);
+  if ("err" in subCheck) return { err: subCheck.err };
   return {
     data: {
       pi,
@@ -165,8 +168,9 @@ export function validateAndBuildApiPayload(v: JobFormValues) {
       designer: v.designer,
       brief: v.brief,
       packages: v.packages,
-      folder: folderCheck.folders[0]!,
-      folders: folderCheck.folders,
+      folder: subCheck.folders[0]!,
+      folders: subCheck.folders,
+      subDrafts: subCheck.subDrafts,
     },
   };
 }

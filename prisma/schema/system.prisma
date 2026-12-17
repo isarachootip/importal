@@ -1,8 +1,11 @@
 model FormDraft {
   draftKey   String   @id
+  jobNo      String?  @unique
   ownerEmail String?
+  ownerName  String?
   values     Json
   fileNames  String[]
+  editLogs   Json     @default("[]")
   savedDate  String
   savedTime  String
   savedBy    String

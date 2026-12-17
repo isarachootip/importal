@@ -7,34 +7,85 @@ import {
   createNewDraftKey,
   isCreateDraftAuthorizedRole,
   isCreateDraftKey,
+  isDraftOwner,
   listAccessibleCreateDrafts,
+  matchesDraftSearch,
   summarizeCreateDraft,
 } from "@/lib/domain/create-drafts";
 import type { DraftData } from "@/lib/domain/job-types";
+import { IMPORT_TEAM_CONSTRUCTION, IMPORT_TEAM_HOUSEHOLD } from "@/lib/domain/team-access";
 
 const ADMIN_SESSION = {
   role: "admin" as const,
   userEmail: "admin@chg.co.th",
   userDisplayName: "Admin",
+  orgLevel: "EVP",
+  teamName: null,
+};
+
+const MGMT_SESSION = {
+  role: "mgmt" as const,
+  userEmail: "mgmt@chg.co.th",
+  userDisplayName: "Management",
+  orgLevel: "EVP",
+  teamName: null,
 };
 
 const MOO_SESSION = {
   role: "import" as const,
   userEmail: "moo@chg.co.th",
   userDisplayName: "คุณหมู",
+  orgLevel: "SR_MGR",
+  teamName: IMPORT_TEAM_CONSTRUCTION,
+};
+
+const DIV_T1_SESSION = {
+  role: "import" as const,
+  userEmail: "div1@chg.co.th",
+  userDisplayName: "คุณเอิง",
+  orgLevel: "DIV",
+  teamName: IMPORT_TEAM_CONSTRUCTION,
 };
 
 const BEE_SESSION = {
   role: "import" as const,
   userEmail: "bee@chg.co.th",
   userDisplayName: "คุณบี",
+  orgLevel: "DM",
+  teamName: IMPORT_TEAM_CONSTRUCTION,
+};
+
+const PEER_DM_SESSION = {
+  role: "import" as const,
+  userEmail: "care@chg.co.th",
+  userDisplayName: "คุณแคร์",
+  orgLevel: "DM",
+  teamName: IMPORT_TEAM_CONSTRUCTION,
+};
+
+const OTHER_TEAM_SR_SESSION = {
+  role: "import" as const,
+  userEmail: "king@chg.co.th",
+  userDisplayName: "คุณกิ่ง",
+  orgLevel: "SR_MGR",
+  teamName: IMPORT_TEAM_HOUSEHOLD,
 };
 
 const DESIGNER_SESSION = {
   role: "designer" as const,
   userEmail: "pete@chg.co.th",
   userDisplayName: "คุณพีท",
+  orgLevel: "DIV",
+  teamName: null,
 };
+
+const STAFF_DIRECTORY = [
+  { email: "moo@chg.co.th", role: "import", orgLevel: "SR_MGR", teamName: IMPORT_TEAM_CONSTRUCTION, isActive: true },
+  { email: "div1@chg.co.th", role: "import", orgLevel: "DIV", teamName: IMPORT_TEAM_CONSTRUCTION, isActive: true },
+  { email: "bee@chg.co.th", role: "import", orgLevel: "DM", teamName: IMPORT_TEAM_CONSTRUCTION, isActive: true },
+  { email: "care@chg.co.th", role: "import", orgLevel: "DM", teamName: IMPORT_TEAM_CONSTRUCTION, isActive: true },
+  { email: "king@chg.co.th", role: "import", orgLevel: "SR_MGR", teamName: IMPORT_TEAM_HOUSEHOLD, isActive: true },
+];
 
 function makeDraft(overrides: Partial<DraftData> = {}): DraftData {
   return {
@@ -142,19 +193,47 @@ describe("Multi-Draft Create Job domain helpers", () => {
     expect(adminList.map((d) => d.key)).toEqual(["create:other", "create:new", "create:old"]);
   });
 
-  it("auto-summarizes draft display labels cleanly including empty PI and custom supplier", () => {
-    const withPi = summarizeCreateDraft(makeDraft());
-    expect(withPi.title).toBe("PI-2026-001");
-    expect(withPi.hasPi).toBe(true);
-    expect(withPi.supplier).toBe("Supplier A (CN)");
-    expect(withPi.brand).toBe("Kassa");
-    expect(withPi.items).toBe(12);
-    expect(withPi.subtitle).toContain("Kassa");
-    expect(withPi.subtitle).toContain("Supplier A (CN)");
-    expect(withPi.subtitle).toContain("12 items");
+  it("auto-summarizes draft display labels using Job No. first and supports sub-draft search", () => {
+    const withJobNo = makeDraft({
+      jobNo: "JOB2612170001",
+      ownerEmail: "bee@chg.co.th",
+      ownerName: "คุณบี",
+      v: {
+        pi: "",
+        brand: "Kassa",
+        supplierSelect: "Supplier A (CN)",
+        supplierOther: "",
+        items: "12",
+        sd1: "102",
+        subDraftCount: "2",
+        "subDraft|0|label": "กล่องสี",
+        "subDraft|0|url": "https://drive.example.com/box",
+        "subDraft|0|note": "ขนาดใหญ่",
+        "subDraft|1|label": "สติกเกอร์",
+        "subDraft|1|url": "https://drive.example.com/stk",
+        "subDraft|1|note": "",
+      },
+    });
+    const summary = summarizeCreateDraft(withJobNo);
+    expect(summary.title).toBe("JOB2612170001");
+    expect(summary.jobNo).toBe("JOB2612170001");
+    expect(summary.hasPi).toBe(false);
+    expect(summary.ownerLabel).toBe("คุณบี");
+    expect(summary.subDrafts).toHaveLength(2);
+    expect(summary.subtitle).toContain("Kassa");
+    expect(summary.subtitle).toContain("Supplier A (CN)");
+
+    expect(matchesDraftSearch(withJobNo, "JOB2612170001")).toBe(true);
+    expect(matchesDraftSearch(withJobNo, "กล่องสี")).toBe(true);
+    expect(matchesDraftSearch(withJobNo, "ขนาดใหญ่")).toBe(true);
+    expect(matchesDraftSearch(withJobNo, "102")).toBe(true);
+    expect(matchesDraftSearch(withJobNo, "ไม่พบคำนี้")).toBe(false);
+    expect(matchesDraftSearch(withJobNo, "", "bee@chg.co.th")).toBe(true);
+    expect(matchesDraftSearch(withJobNo, "", "moo@chg.co.th")).toBe(false);
 
     const noPiOtherSup = summarizeCreateDraft(
       makeDraft({
+        jobNo: null,
         v: {
           pi: "   ",
           brand: "Giants",
@@ -164,11 +243,44 @@ describe("Multi-Draft Create Job domain helpers", () => {
         },
       })
     );
-    expect(noPiOtherSup.title).toBe("ยังไม่ระบุ PI");
     expect(noPiOtherSup.hasPi).toBe(false);
     expect(noPiOtherSup.supplier).toBe("Shenzhen Best Co.");
     expect(noPiOtherSup.subtitle).toContain("Giants");
     expect(noPiOtherSup.subtitle).toContain("Shenzhen Best Co.");
+  });
+
+  it("allows same-team supervisors (SR_MGR > DIV > DM), MGMT, and Admin while blocking peers and cross-team leaders", () => {
+    const beeDraft = makeDraft({
+      key: "create:bee-1",
+      jobNo: "JOB2612170005",
+      ownerEmail: "bee@chg.co.th",
+      ownerName: "คุณบี",
+      by: "คุณบี",
+    });
+
+    // Owner, same-team higher OrgLevel (DIV & SR_MGR), MGMT, Admin can access
+    expect(canAccessCreateDraft(beeDraft, BEE_SESSION, STAFF_DIRECTORY)).toBe(true);
+    expect(isDraftOwner(beeDraft, BEE_SESSION)).toBe(true);
+    expect(canAccessCreateDraft(beeDraft, DIV_T1_SESSION, STAFF_DIRECTORY)).toBe(true);
+    expect(isDraftOwner(beeDraft, DIV_T1_SESSION)).toBe(false);
+    expect(canAccessCreateDraft(beeDraft, MOO_SESSION, STAFF_DIRECTORY)).toBe(true);
+    expect(canAccessCreateDraft(beeDraft, MGMT_SESSION, STAFF_DIRECTORY)).toBe(true);
+    expect(canAccessCreateDraft(beeDraft, ADMIN_SESSION, STAFF_DIRECTORY)).toBe(true);
+
+    // Same-rank peer DM, cross-team SR_MGR, and Designer are strictly blocked
+    expect(canAccessCreateDraft(beeDraft, PEER_DM_SESSION, STAFF_DIRECTORY)).toBe(false);
+    expect(canAccessCreateDraft(beeDraft, OTHER_TEAM_SR_SESSION, STAFF_DIRECTORY)).toBe(false);
+    expect(canAccessCreateDraft(beeDraft, DESIGNER_SESSION, STAFF_DIRECTORY)).toBe(false);
+
+    // Subordinate cannot access supervisor's draft
+    const mooDraft = makeDraft({
+      key: "create:moo-1",
+      ownerEmail: "moo@chg.co.th",
+      ownerName: "คุณหมู",
+      by: "คุณหมู",
+    });
+    expect(canAccessCreateDraft(mooDraft, DIV_T1_SESSION, STAFF_DIRECTORY)).toBe(false);
+    expect(canAccessCreateDraft(mooDraft, BEE_SESSION, STAFF_DIRECTORY)).toBe(false);
   });
 
   it("detects dirty vs clean serialized form draft maps accurately", () => {

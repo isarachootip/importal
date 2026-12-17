@@ -43,10 +43,14 @@ export function DraftBanner({
   onCreateNew?: () => void;
 }) {
   if (!draft) return null;
+  const ownerLabel = draft.ownerName?.trim();
+  const editedByOther = ownerLabel && ownerLabel !== draft.by;
   return (
     <div className="draftbar">
       <span>
-        📝 <b>เปิดจากร่างที่บันทึกไว้</b> · {fmtThaiDate(draft.d)} {draft.t} น. โดย {draft.by}
+        📝 <b>เปิดจากฉบับร่าง{draft.jobNo ? ` ${draft.jobNo}` : ""}</b> · {fmtThaiDate(draft.d)} {draft.t} น.
+        {ownerLabel ? ` · เจ้าของร่าง: ${ownerLabel}` : ""}
+        {editedByOther ? ` (แก้ล่าสุดโดย ${draft.by})` : !ownerLabel ? ` โดย ${draft.by}` : ""}
         {draft.files.length > 0 ? ` · ไฟล์ที่แนบไว้: ${draft.files.join(", ")}` : ""}
       </span>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>

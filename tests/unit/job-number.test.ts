@@ -98,16 +98,24 @@ describe("Job No. domain rules (JOB + yymmdd + 4-digit running)", () => {
     }
   });
 
-  it("validates UI form payload requiring manual PI and preserves PI in form drafts", () => {
+  it("validates UI form payload requiring manual PI and PI date and preserves PI in form drafts", () => {
     const emptyPiValues = {
       ...buildInitialFormValues("2026-12-16"),
       pi: "  ",
+      piDate: "2026-12-16",
       sd1: "102",
       brief: "Y" as const,
-      folders: ["https://drive.example.com/folder"],
+      subDrafts: [{ label: "ร่างย่อย 1", url: "https://drive.example.com/folder", note: "" }],
     };
     const emptyChecked = validateAndBuildApiPayload(emptyPiValues);
     expect("err" in emptyChecked).toBe(true);
+
+    const missingDateChecked = validateAndBuildApiPayload({
+      ...emptyPiValues,
+      pi: "INV-SUP-889",
+      piDate: "",
+    });
+    expect("err" in missingDateChecked).toBe(true);
 
     const validValues = { ...emptyPiValues, pi: "  INV-SUP-889  " };
     const checked = validateAndBuildApiPayload(validValues);

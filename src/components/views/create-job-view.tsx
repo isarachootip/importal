@@ -1,20 +1,24 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import React from "react";
+import React, { useMemo, useState } from "react";
 import { useTracker } from "@/components/context/tracker-context";
 import { CreateDraftsPanel } from "@/components/forms/create-drafts-panel";
+import { DraftEditLogCard } from "@/components/forms/draft-edit-log-card";
+import { DraftSearchBar } from "@/components/forms/draft-search-bar";
 import { JobFormFields } from "@/components/forms/job-form-fields";
 import { SlaPreviewCard } from "@/components/forms/sla-preview-card";
 import { useCreateJobDrafts } from "@/components/forms/use-create-job-drafts";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { DraftBanner, SaveDraftButton } from "@/components/ui/status-badges";
-import { isCreateDraftAuthorizedRole } from "@/lib/domain/create-drafts";
+import { isCreateDraftAuthorizedRole, matchesDraftSearch } from "@/lib/domain/create-drafts";
 import { resolveAllowedSdepts } from "@/lib/domain/team-access";
 
 export function CreateJobView({ initialDraftKey = null }: { initialDraftKey?: string | null }) {
   const router = useRouter();
   const { session, today, holidaySet, switchSession } = useTracker();
+  const [draftQuery, setDraftQuery] = useState("");
+  const [draftOwnerFilter, setDraftOwnerFilter] = useState("");
   const {
     accessibleDrafts,
     activeDraftKey,
@@ -30,6 +34,11 @@ export function CreateJobView({ initialDraftKey = null }: { initialDraftKey?: st
     handleDeleteDraft,
     handleSubmit,
   } = useCreateJobDrafts(initialDraftKey);
+
+  const filteredDrafts = useMemo(
+    () => accessibleDrafts.filter((d) => matchesDraftSearch(d, draftQuery, draftOwnerFilter)),
+    [accessibleDrafts, draftQuery, draftOwnerFilter]
+  );
 
   if (!isCreateDraftAuthorizedRole(session.role)) {
     return (
@@ -59,42 +68,66 @@ export function CreateJobView({ initialDraftKey = null }: { initialDraftKey?: st
 
   return (
     <>
+      <DraftSearchBar
+        allDrafts={accessibleDrafts}
+        filteredDrafts={filteredDrafts}
+        activeDraftKey={activeDraftKey}
+        actor={session}
+        query={draftQuery}
+        ownerFilter={draftOwnerFilter}
+        busy={busy}
+        onQueryChange={setDraftQuery}
+        onOwnerFilterChange={setDraftOwnerFilter}
+        onSelect={requestSelectDraft}
+        onCreateNew={requestCreateNew}
+      />
+
       <div
         className="grid create-grid"
         style={{ gridTemplateColumns: "minmax(0, 1fr) 340px", alignItems: "start" }}
       >
-        <div className="card">
-          <DraftBanner
-            draft={activeDraft}
-            onCreateNew={requestCreateNew}
-            onDelete={() => {
-              if (activeDraftKey) void handleDeleteDraft(activeDraftKey);
-            }}
-          />
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 4 }}>
-            <h2>ข้อมูลงาน</h2>
-            {!activeDraft && (
-              <span className="chip neu" style={{ fontSize: 12 }}>
-                ฟอร์มงานใหม่
-              </span>
-            )}
-          </div>
-          {allowedSdepts !== null && (
-            <div className="info" style={{ marginBottom: 14, padding: "10px 14px" }}>
-              สร้างงานได้เฉพาะกลุ่มสินค้าที่รับผิดชอบ
-              {session.teamName ? <> · ทีม <b>{session.teamName}</b></> : null} ({allowedSdepts.length} Sdept)
+        <div>
+          <div className="card">
+            <DraftBanner
+              draft={activeDraft}
+              onCreateNew={requestCreateNew}
+              onDelete={() => {
+                if (activeDraftKey) void handleDeleteDraft(activeDraftKey);
+              }}
+            />
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 4 }}>
+              <h2>ข้อมูลงาน</h2>
+              {!activeDraft && (
+                <span className="chip neu" style={{ fontSize: 12 }}>
+                  ฟอร์มงานใหม่
+                </span>
+              )}
             </div>
-          )}
-          <JobFormFields values={values} today={today} allowedSdepts={allowedSdepts} onChange={setValues} />
-          <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 20, flexWrap: "wrap" }}>
-            <button type="button" className="btn" onClick={() => router.push("/")}>
-              ยกเลิก
-            </button>
-            <SaveDraftButton onClick={() => void handleSaveDraft()} />
-            <button type="button" className="btn pri" disabled={busy} onClick={() => void handleSubmit()}>
-              Send · แจ้งงานออกแบบ
-            </button>
+            {allowedSdepts !== null && (
+              <div className="info" style={{ marginBottom: 14, padding: "10px 14px" }}>
+                สร้างงานได้เฉพาะกลุ่มสินค้าที่รับผิดชอบ
+                {session.teamName ? <> · ทีม <b>{session.teamName}</b></> : null} ({allowedSdepts.length} Sdept)
+              </div>
+            )}
+            <JobFormFields
+              values={values}
+              today={today}
+              activeDraftJobNo={activeDraft?.jobNo ?? null}
+              allowedSdepts={allowedSdepts}
+              onChange={setValues}
+            />
+            <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 20, flexWrap: "wrap" }}>
+              <button type="button" className="btn" onClick={() => router.push("/")}>
+                ยกเลิก
+              </button>
+              <SaveDraftButton onClick={() => void handleSaveDraft()} />
+              <button type="button" className="btn pri" disabled={busy} onClick={() => void handleSubmit()}>
+                ยืนยันส่งงาน (ด้วยเลขที่ PI)
+              </button>
+            </div>
           </div>
+
+          <DraftEditLogCard logs={activeDraft?.editLogs ?? []} />
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -106,9 +139,10 @@ export function CreateJobView({ initialDraftKey = null }: { initialDraftKey?: st
             holidays={holidaySet}
           />
           <CreateDraftsPanel
-            drafts={accessibleDrafts}
+            drafts={filteredDrafts}
+            totalCount={accessibleDrafts.length}
             activeDraftKey={activeDraftKey}
-            showOwner={session.role === "admin"}
+            actor={session}
             busy={busy}
             onSelect={requestSelectDraft}
             onCreateNew={requestCreateNew}
@@ -122,7 +156,7 @@ export function CreateJobView({ initialDraftKey = null }: { initialDraftKey?: st
         title={pendingConfirm?.title ?? ""}
         message={pendingConfirm?.message ?? ""}
         confirmLabel={pendingConfirm?.confirmLabel}
-        danger
+        danger={pendingConfirm?.danger ?? true}
         onCancel={() => setPendingConfirm(null)}
         onConfirm={() => {
           const action = pendingConfirm?.run;

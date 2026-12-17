@@ -6,7 +6,7 @@ import {
   SUB_MAP,
   type SubStatus,
 } from "./aw-constants";
-import { formatFolderLinksForText, resolveFolderLinks } from "./folder-links";
+import { formatSubDraftsForText, resolveSubDrafts } from "./folder-links";
 import type { JobRecord } from "./job-types";
 import {
   awDeltaDays,
@@ -99,7 +99,7 @@ export async function buildJobsReportXlsx(
       fin || !open ? "" : sg(diffWorkingDays(awD, today, holidays)), D(fin),
       s === "Cancelled" ? "" : D(grD), gr || !open ? "" : sg(diffWorkingDays(grD, today, holidays)),
       D(gr), ot ? { v: ot, s: ot === "ทัน" ? 14 : /ช้า|เลย/.test(ot) ? 4 : 0 } : "",
-      j.poNumber ?? "", j.designer, j.importer, formatFolderLinksForText(resolveFolderLinks(j.folder, j.folders)),
+      j.poNumber ?? "", j.designer, j.importer, formatSubDraftsForText(resolveSubDrafts(j.folder, j.folders, j.subDrafts)),
     ]);
   });
 
