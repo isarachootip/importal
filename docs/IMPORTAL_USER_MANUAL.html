@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>คู่มือการใช้งานระบบ Thaiwatsadu Packaging Tracking (Importal / TPT)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #7B1120;
+    --primary-dark: #5B0B17;
+    --accent: #A61C31;
+    --green: #2F8F6B;
+    --orange: #D96B27;
+    --ink: #1F1A1C;
+    --muted: #64585D;
+    --line: #E6DDE0;
+    --bg: #F6F3F4;
+    --soft: #FAF7F8;
+    --tint: #FDF4F5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'IBM Plex Sans Thai', 'Sarabun', 'Leelawadee UI', 'Segoe UI', sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .toolbar {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--primary-dark); color: #fff;
+    padding: 10px 24px; display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 2px 10px rgba(0,0,0,.15);
+  }
+  .toolbar-left { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; }
+  .badge-tpt { background: #fff; color: var(--primary); font-weight: 800; padding: 3px 8px; border-radius: 6px; font-size: 12px; }
+  .btn-print {
+    background: #fff; color: var(--primary); border: 0; border-radius: 7px;
+    padding: 7px 16px; font-family: inherit; font-weight: 700; font-size: 13px; cursor: pointer;
+  }
+  .btn-print:hover { background: var(--tint); }
+
+  .container { max-width: 980px; margin: 24px auto 48px; padding: 0 18px; }
+  .cover {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: #fff; border-radius: 16px; padding: 48px 44px; margin-bottom: 24px;
+    box-shadow: 0 8px 28px rgba(91,11,23,.18);
+  }
+  .cover-tag {
+    display: inline-block; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.32);
+    border-radius: 999px; padding: 4px 14px; font-size: 12px; font-weight: 600; margin-bottom: 16px;
+  }
+  .cover h1 { margin: 0 0 10px; font-size: 32px; line-height: 1.25; }
+  .cover p { margin: 0 0 24px; font-size: 16px; opacity: .92; max-width: 720px; }
+  .cover-meta {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.22); font-size: 13px;
+  }
+  .cover-meta b { display: block; font-size: 11px; text-transform: uppercase; opacity: .75; letter-spacing: .04em; }
+
+  .section {
+    background: #fff; border: 1px solid var(--line); border-radius: 14px;
+    padding: 28px 32px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(31,26,28,.04);
+  }
+  h2 {
+    margin: 0 0 14px; font-size: 20px; color: var(--primary);
+    padding-bottom: 8px; border-bottom: 2px solid var(--tint);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .sec-num {
+    background: var(--primary); color: #fff; font-size: 13px; font-weight: 700;
+    width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; flex: none;
+  }
+  h3 { margin: 20px 0 8px; font-size: 16px; color: var(--primary-dark); }
+  p { margin: 0 0 10px; }
+  ul, ol { margin: 6px 0 12px; padding-left: 22px; }
+  li { margin-bottom: 5px; }
+
+  .toc { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px 18px; }
+  .toc a {
+    display: block; padding: 7px 10px; border-radius: 8px; color: var(--ink);
+    text-decoration: none; background: var(--soft); border: 1px solid var(--line); font-weight: 500; font-size: 13.5px;
+  }
+  .toc a:hover { background: var(--tint); border-color: var(--accent); color: var(--primary); }
+
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: 13px; }
+  th { background: var(--primary); color: #fff; text-align: left; padding: 9px 10px; font-weight: 600; }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:nth-child(even) td { background: var(--soft); }
+  .num { text-align: right; white-space: nowrap; }
+
+  .callout {
+    background: var(--tint); border-left: 4px solid var(--primary);
+    border-radius: 0 10px 10px 0; padding: 12px 16px; margin: 12px 0; font-size: 13.5px;
+  }
+  .callout.green { background: #EEF8F4; border-left-color: var(--green); }
+  .callout.orange { background: #FFF5EE; border-left-color: var(--orange); }
+
+  .pill {
+    display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap;
+  }
+  .p-imp { background: #F8E3E6; color: #7B1120; }
+  .p-des { background: #E3F0FA; color: #155280; }
+  .p-pho { background: #EDE7F6; color: #4A148C; }
+  .p-mds { background: #FFF0E0; color: #A64B00; }
+  .p-evp { background: #FCE4EC; color: #880E4F; }
+  .p-adm { background: #E6F4EE; color: #1B5E20; }
+  .p-ok  { background: #E6F4EE; color: #1F7A5A; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin: 10px 0; }
+  .card-mini { background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .card-mini h4 { margin: 0 0 6px; font-size: 14px; color: var(--primary); }
+  .flow-wrap { overflow-x: auto; padding: 10px 0; }
+  code { background: #F1ECEE; padding: 1px 6px; border-radius: 4px; font-size: 12.5px; color: var(--primary-dark); }
+
+  .faq-item { border-bottom: 1px solid var(--line); padding: 12px 0; }
+  .faq-item:last-child { border-bottom: 0; }
+  .faq-q { font-weight: 700; color: var(--primary-dark); margin-bottom: 4px; }
+
+  @media print {
+    body { background: #fff; font-size: 12px; }
+    .toolbar { display: none; }
+    .container { max-width: 100%; margin: 0; padding: 0; }
+    .cover { border-radius: 0; page-break-after: always; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .section { border: 0; box-shadow: none; padding: 12px 4px; margin-bottom: 14px; page-break-inside: avoid; }
+    th, .pill, .sec-num, .callout { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="toolbar-left">
+    <span class="badge-tpt">TPT</span>
+    <span>คู่มือการใช้งานระบบ Thaiwatsadu Packaging Tracking (Importal) — ฉบับสมบูรณ์</span>
+  </div>
+  <button class="btn-print" onclick="window.print()">🖨️ พิมพ์ / บันทึกเป็น PDF</button>
+</div>
+
+<div class="container">
+  <header class="cover">
+    <span class="cover-tag">USER MANUAL · ฉบับสมบูรณ์ (ครบทั้ง 7 บทบาท)</span>
+    <h1>คู่มือการใช้งานระบบ<br>Thaiwatsadu Packaging Tracking (Importal)</h1>
+    <p>แนวทางการปฏิบัติงานออกแบบบรรจุภัณฑ์สินค้า Import แบบครบวงจร ตั้งแต่แจ้งงาน PI, ตรวจข้อมูล &amp; ถ่ายภาพ, ออกแบบ Draft, ตรวจร่วม Import + MDSG, ขออนุมัติ EVP, ส่งโรงงานพร้อม Upload SKU จนถึงสินค้าเข้าคลัง</p>
+    <div class="cover-meta">
+      <div><b>กลุ่มผู้ใช้งาน</b>Import · Designer · Photo · MDSG · EVP · MGMT · Admin</div>
+      <div><b>มาตรฐานการนับเวลา</b>วันทำงานจริง (ไม่รวมเสาร์-อาทิตย์ &amp; วันหยุด)</div>
+      <div><b>เกณฑ์เป้าหมาย KPI</b>% On-time ≥ 80%</div>
+      <div><b>เวอร์ชันเอกสาร</b>v1.0 · ธันวาคม 2026</div>
+    </div>
+  </header>
+
+  <section class="section">
+    <h2><span class="sec-num">0</span> สารบัญ</h2>
+    <div class="toc">
+      <a href="#s1">1. ภาพรวมระบบและโครงสร้างเมนู</a>
+      <a href="#s2">2. บทบาทผู้ใช้งานทั้ง 7 Role และสิทธิ์</a>
+      <a href="#s3">3. การเข้าสู่ระบบและการสลับบัญชี</a>
+      <a href="#s4">4. ผัง Workflow และตาราง SLA Pattern 2–5</a>
+      <a href="#s5">5. คู่มือปฏิบัติการทีละขั้นตอน (Step-by-Step)</a>
+      <a href="#s6">6. หน้างานของฉัน, รายการงาน และ Export Excel</a>
+      <a href="#s7">7. การใช้งาน Dashboard (3 ส่วนหลัก)</a>
+      <a href="#s8">8. คู่มือผู้ดูแลระบบ (Admin)</a>
+      <a href="#s9">9. คำถามที่พบบ่อย (FAQ)</a>
+    </div>
+  </section>
+
+  <section class="section" id="s1">
+    <h2><span class="sec-num">1</span> ภาพรวมระบบและโครงสร้างเมนู</h2>
+    <p>ระบบ <strong>Thaiwatsadu Packaging Tracking (TPT / Importal)</strong> เป็นศูนย์กลางติดตามงานออกแบบบรรจุภัณฑ์สินค้า Import ทุกขั้นตอน ช่วยให้ทุกทีมเห็นสถานะงานเดียวกัน วัดผล SLA ตามวันทำงานจริง และแจ้งเตือนอัตโนมัติเมื่อถึงคิวหรือใกล้เกินกำหนด</p>
+    <table>
+      <thead><tr><th>เมนู (Sidebar)</th><th>URL</th><th>ผู้เข้าถึง</th><th>หน้าที่หลัก</th></tr></thead>
+      <tbody>
+        <tr><td><b>งานของฉัน</b></td><td><code>/</code></td><td>ทุก Role</td><td>งานที่รอคุณดำเนินการ เรียงตามงานเกิน/ใกล้เกิน SLA ขึ้นก่อน + รายการร่าง</td></tr>
+        <tr><td><b>รายการงานทั้งหมด</b></td><td><code>/jobs</code></td><td>ทุก Role</td><td>ค้นหา กรองตาม Status / ปี / เดือน / Sdept / Brand และ <b>Export Excel (5 ชีต)</b></td></tr>
+        <tr><td><b>แจ้งงานออกแบบใหม่</b></td><td><code>/create</code></td><td>Import, MGMT, Admin</td><td>กรอกข้อมูล PI, แนบลิงก์ Share Folder ย่อยหลายรายการ, บันทึกร่าง และดู SLA ล่วงหน้า</td></tr>
+        <tr><td><b>Dashboard</b></td><td><code>/dashboard</code></td><td>ทุก Role</td><td>ติดตาม KPI 3 ส่วน: ① ภาพรวมทุกส่วนงาน ② Designer &amp; Photo ③ Improvement &amp; SLA</td></tr>
+        <tr><td><b>Workflow &amp; SLA</b></td><td><code>/workflow</code></td><td>ทุก Role</td><td>แสดงผังลำดับขั้นตอนและมาตรฐาน SLA ของแต่ละช่วง</td></tr>
+        <tr><td><b>เกณฑ์การวัด (Review)</b></td><td><code>/rules</code></td><td><span class="pill p-adm">Admin เท่านั้น</span></td><td>ทบทวนมาตรฐาน SLA/KPI และจัดการ <b>วันหยุดประจำปีบริษัท</b></td></tr>
+        <tr><td><b>แจ้งเตือน Email</b></td><td><code>/notifications</code></td><td><span class="pill p-adm">Admin เท่านั้น</span></td><td>ตั้งค่ารูปแบบอีเมล (ทันที / สรุปรายวัน 08:30 / ปิด), ดูตัวอย่างอีเมล และ Outbox</td></tr>
+        <tr><td><b>จัดการผู้ใช้งาน</b></td><td><code>/users</code></td><td><span class="pill p-adm">Admin เท่านั้น</span></td><td>เพิ่ม/แก้ไข/ปิดใช้งานบัญชี กำหนด Role, OrgLevel, ทีม และ Sdept</td></tr>
+      </tbody>
+    </table>
+    <div class="callout">💡 <b>Quick Search มุมบนขวา:</b> พิมพ์ <code>Job No.</code> หรือ <code>PI No.</code> จากหน้าใดก็ได้ เพื่อเปิดหน้ารายละเอียดงานทันที</div>
+  </section>
+
+  <section class="section" id="s2">
+    <h2><span class="sec-num">2</span> บทบาทผู้ใช้งานทั้ง 7 Role และสิทธิ์การเข้าถึง</h2>
+    <table>
+      <thead><tr><th>บทบาท</th><th>หน้าที่หลักใน Workflow</th><th>สิทธิ์และขอบเขตเฉพาะ</th></tr></thead>
+      <tbody>
+        <tr><td><span class="pill p-imp">Import</span></td><td>แจ้งงานใหม่, ส่งข้อมูลเพิ่ม, ตรวจ Draft (ขั้น 1/2), ส่งโรงงาน + Leadtime &amp; Upload SKU</td><td>สร้างงานได้เฉพาะ Sdept ในทีมตนเอง (3 ทีม) · หัวหน้าทีม (SR_MGR/DIV) เห็นและช่วยแก้ร่างลูกทีมได้ · แก้ไข/ยกเลิกงานได้</td></tr>
+        <tr><td><span class="pill p-des">Designer</span></td><td>ตรวจข้อมูล &amp; Brief (Y/N), ออกแบบ Draft, แก้ไข Draft, Present AW, แก้ตาม EVP, Submit Final AW</td><td>แก้ไขข้อมูลงานที่ยังไม่ยกเลิก และยืนยันชื่อ Designer ผู้รับผิดชอบได้</td></tr>
+        <tr><td><span class="pill p-pho">Photographer</span></td><td>ถ่ายรูปสินค้าเมื่อโรงงานไม่มีรูป และอัปโหลดลง Share Folder</td><td>รับงานอัตโนมัติเมื่อ Designer ระบุ <code>Available Photos = No</code> (SLA 7 วันทำงาน)</td></tr>
+        <tr><td><span class="pill p-mds">MDSG</span></td><td>ตรวจ Draft (ขั้น 2/2) และสรุปผลรวมคู่กับผลของ Import</td><td>ผูกสายผู้ตรวจอัตโนมัติตาม <b>Sdept</b> (Buyer / GM / VP และเพิ่ม EVP เมื่อเป็น Pattern 4–5)</td></tr>
+        <tr><td><span class="pill p-evp">EVP MDSG</span></td><td>พิจารณาอนุมัติ / ไม่อนุมัติ AW หลัง Designer Present AW</td><td>SLA พิจารณา 1 วันทำงาน</td></tr>
+        <tr><td><span class="pill p-adm">ผู้บริหาร (MGMT)</span></td><td>ติดตามภาพรวม Dashboard, รายการงาน และยกเลิกงานกรณีจำเป็น</td><td>ไม่จำกัด Sdept · ดูร่างสร้างงานได้ทั้งหมด · ไม่มีงานค้างรายขั้นตอน</td></tr>
+        <tr><td><span class="pill p-adm">Admin</span></td><td>จัดการผู้ใช้งาน, ตั้งค่าวันหยุดบริษัท, ตั้งค่าอีเมลแจ้งเตือน, Review เกณฑ์ SLA/KPI</td><td>เข้าถึงเมนู Admin 3 หน้า และจัดการข้อมูลได้ไม่จำกัด Sdept</td></tr>
+      </tbody>
+    </table>
+    <div class="grid-2">
+      <div class="card-mini">
+        <h4>ทีม Import ทั้ง 3 ทีม (แบ่งตาม Sdept)</h4>
+        <ul>
+          <li><b>Construction &amp; Home Solution</b> (19 Sdept: 102, 114, 116, 201–205, 301–302, 306–307, 406, 408–413)</li>
+          <li><b>Household &amp; Lifestyle</b> (14 Sdept: 303–304, 402, 405, 407, 804, 807–808, 902–907)</li>
+          <li><b>Home Fur, Gardening &amp; Hardware</b> (11 Sdept: 101, 104–111, 113, 401)</li>
+        </ul>
+      </div>
+      <div class="card-mini">
+        <h4>ลำดับระดับตำแหน่ง (OrgLevel)</h4>
+        <p><code>EVP (6) &gt; VP (5) &gt; GM (4) &gt; SR_MGR (3) &gt; DIV (2) &gt; DM (1) &gt; TEAM (0)</code></p>
+        <p>ระบบใช้ระดับนี้ในการหา <b>หัวหน้าทีมอัตโนมัติ</b> สำหรับการ CC อีเมลเตือนเกิน SLA และสิทธิ์ดูร่างสร้างงานของลูกทีมในทีมเดียวกัน</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="s3">
+    <h2><span class="sec-num">3</span> การเข้าสู่ระบบและการสลับบัญชีพนักงาน</h2>
+    <ol>
+      <li>คลิกปุ่ม <b>「สลับบัญชีพนักงาน (@chg.co.th)」</b> ด้านล่างของแถบเมนูซ้าย (หน้า <code>/login</code>)</li>
+      <li>เลือกแท็บตาม Role หรือพิมพ์ค้นหาด้วย ชื่อ / อีเมล / ทีม / รหัส Sdept</li>
+      <li>คลิก <b>「เลือกใช้บัญชีนี้」</b> เพื่อเข้าใช้งานตามสิทธิ์และเปิดหน้า <b>งานของฉัน</b> ทันที</li>
+    </ol>
+  </section>
+
+  <section class="section" id="s4">
+    <h2><span class="sec-num">4</span> ผัง Workflow และตาราง SLA Pattern 2–5</h2>
+    <div class="flow-wrap">
+      <svg viewBox="0 0 920 270" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family: 'IBM Plex Sans Thai', sans-serif;">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#7B1120"/>
+          </marker>
+          <marker id="arr-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#D96B27"/>
+          </marker>
+        </defs>
+        <!-- Row 1: Main Happy Path -->
+        <rect x="10" y="24" width="120" height="58" rx="8" fill="#FAF7F8" stroke="#7B1120" stroke-width="1.6"/>
+        <text x="70" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7B1120">1. แจ้งงาน PI</text>
+        <text x="70" y="62" text-anchor="middle" font-size="10" fill="#64585D">Import · 2 หรือ 7 วัน</text>
+
+        <line x1="130" y1="53" x2="158" y2="53" stroke="#7B1120" stroke-width="1.6" marker-end="url(#arr)"/>
+
+        <rect x="160" y="24" width="130" height="58" rx="8" fill="#E3F0FA" stroke="#155280" stroke-width="1.6"/>
+        <text x="225" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="#155280">2. Info Checking</text>
+        <text x="225" y="62" text-anchor="middle" font-size="10" fill="#155280">Designer · 2 วัน</text>
+
+        <line x1="290" y1="53" x2="318" y2="53" stroke="#7B1120" stroke-width="1.6" marker-end="url(#arr)"/>
+
+        <rect x="320" y="24" width="125" height="58" rx="8" fill="#E3F0FA" stroke="#155280" stroke-width="1.6"/>
+        <text x="382" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="#155280">3. Drafting</text>
+        <text x="382" y="62" text-anchor="middle" font-size="10" fill="#155280">Designer · 7 วัน</text>
+
+        <line x1="445" y1="53" x2="473" y2="53" stroke="#7B1120" stroke-width="1.6" marker-end="url(#arr)"/>
+
+        <rect x="475" y="24" width="135" height="58" rx="8" fill="#FFF0E0" stroke="#A64B00" stroke-width="1.6"/>
+        <text x="542" y="43" text-anchor="middle" font-size="11" font-weight="700" fill="#A64B00">4. Import → MDSG</text>
+        <text x="542" y="60" text-anchor="middle" font-size="10" fill="#A64B00">ตรวจรวมกัน 2 วัน</text>
+
+        <line x1="610" y1="53" x2="638" y2="53" stroke="#7B1120" stroke-width="1.6" marker-end="url(#arr)"/>
+
+        <rect x="640" y="24" width="125" height="58" rx="8" fill="#FCE4EC" stroke="#880E4F" stroke-width="1.6"/>
+        <text x="702" y="43" text-anchor="middle" font-size="11" font-weight="700" fill="#880E4F">5. Present → EVP</text>
+        <text x="702" y="60" text-anchor="middle" font-size="10" fill="#880E4F">1 วัน + 1 วัน</text>
+
+        <line x1="765" y1="53" x2="793" y2="53" stroke="#7B1120" stroke-width="1.6" marker-end="url(#arr)"/>
+
+        <rect x="795" y="24" width="115" height="58" rx="8" fill="#7B1120" stroke="#5B0B17" stroke-width="1.6"/>
+        <text x="852" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">6. Final AW</text>
+        <text x="852" y="62" text-anchor="middle" font-size="10" fill="#F8E3E6">Designer · 1 วัน</text>
+
+        <!-- Down to Row 2 Production -->
+        <path d="M 852 82 L 852 178" stroke="#7B1120" stroke-width="1.6" fill="none" marker-end="url(#arr)"/>
+
+        <rect x="765" y="182" width="145" height="58" rx="8" fill="#F8E3E6" stroke="#7B1120" stroke-width="1.6"/>
+        <text x="837" y="203" text-anchor="middle" font-size="11" font-weight="700" fill="#7B1120">7. Send to Factory</text>
+        <text x="837" y="220" text-anchor="middle" font-size="10" fill="#7B1120">Import · 1 วัน (Leadtime+SKU)</text>
+
+        <line x1="765" y1="211" x2="718" y2="211" stroke="#7B1120" stroke-width="1.6" marker-end="url(#arr)"/>
+
+        <rect x="555" y="182" width="160" height="58" rx="8" fill="#FAF7F8" stroke="#7B1120" stroke-width="1.6"/>
+        <text x="635" y="203" text-anchor="middle" font-size="11" font-weight="700" fill="#1F1A1C">8. In Production</text>
+        <text x="635" y="220" text-anchor="middle" font-size="10" fill="#64585D">Factory · Leadtime + 20 วัน</text>
+
+        <line x1="555" y1="211" x2="508" y2="211" stroke="#2F8F6B" stroke-width="1.8" marker-end="url(#arr)"/>
+
+        <rect x="355" y="182" width="150" height="58" rx="8" fill="#2F8F6B"/>
+        <text x="430" y="203" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">9. Goods Received</text>
+        <text x="430" y="220" text-anchor="middle" font-size="10" fill="#E6F4EE">API Sync (SKU แรกเข้า)</text>
+
+        <!-- Branches: Photo Shoot, Info Incomplete, Revising, EVP Revising -->
+        <rect x="20" y="112" width="145" height="46" rx="7" fill="#EDE7F6" stroke="#4A148C" stroke-width="1.3"/>
+        <text x="92" y="131" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4A148C">Photo Shoot (+7 วัน)</text>
+        <text x="92" y="147" text-anchor="middle" font-size="9.5" fill="#4A148C">ไม่มีรูป → Photo Team</text>
+        <path d="M 195 82 L 195 135 L 167 135" stroke="#D96B27" stroke-width="1.3" stroke-dasharray="4,2" fill="none" marker-end="url(#arr-o)"/>
+
+        <rect x="180" y="112" width="145" height="46" rx="7" fill="#FFF5EE" stroke="#D96B27" stroke-width="1.3"/>
+        <text x="252" y="131" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B4410C">Info Incomplete (2 วัน)</text>
+        <text x="252" y="147" text-anchor="middle" font-size="9.5" fill="#B4410C">ข้อมูลไม่ครบ → Import</text>
+        <path d="M 245 82 L 245 110" stroke="#D96B27" stroke-width="1.3" stroke-dasharray="4,2" fill="none" marker-end="url(#arr-o)"/>
+
+        <rect x="465" y="112" width="150" height="46" rx="7" fill="#FFF5EE" stroke="#D96B27" stroke-width="1.3"/>
+        <text x="540" y="131" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B4410C">Revising (3 วัน/รอบ)</text>
+        <text x="540" y="147" text-anchor="middle" font-size="9.5" fill="#B4410C">Fail ทีมใดทีมหนึ่ง → แก้รอบเดียว</text>
+        <path d="M 540 82 L 540 110" stroke="#D96B27" stroke-width="1.3" stroke-dasharray="4,2" fill="none" marker-end="url(#arr-o)"/>
+
+        <rect x="635" y="112" width="145" height="46" rx="7" fill="#FFF5EE" stroke="#D96B27" stroke-width="1.3"/>
+        <text x="707" y="131" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B4410C">EVP Revising (1 วัน)</text>
+        <text x="707" y="147" text-anchor="middle" font-size="9.5" fill="#B4410C">EVP ไม่อนุมัติ → Designer แก้</text>
+        <path d="M 705 82 L 705 110" stroke="#D96B27" stroke-width="1.3" stroke-dasharray="4,2" fill="none" marker-end="url(#arr-o)"/>
+      </svg>
+    </div>
+
+    <h3>ตารางมาตรฐาน SLA ตาม Type of Pattern (วันทำงาน)</h3>
+    <table>
+      <thead><tr><th>Pattern</th><th>รายละเอียด</th><th class="num">Info</th><th class="num">ตรวจ &amp; Brief</th><th class="num">AW</th><th class="num">Prod</th><th class="num">Log+Insp</th><th class="num">รวม (วัน)</th></tr></thead>
+      <tbody>
+        <tr><td><b>Pattern 2</b></td><td>Old SKUs &amp; Use approval Pattern</td><td class="num">2</td><td class="num">2</td><td class="num">15</td><td class="num">55</td><td class="num">20</td><td class="num"><b>94</b></td></tr>
+        <tr><td><b>Pattern 3</b></td><td>New SKUs &amp; Use approval Pattern</td><td class="num">7</td><td class="num">2</td><td class="num">15</td><td class="num">55</td><td class="num">20</td><td class="num"><b>99</b></td></tr>
+        <tr><td><b>Pattern 4</b></td><td>Old SKUs &amp; Design New Pattern</td><td class="num">2</td><td class="num">2</td><td class="num">25</td><td class="num">55</td><td class="num">20</td><td class="num"><b>104</b></td></tr>
+        <tr><td><b>Pattern 5</b></td><td>New SKUs &amp; Design New Pattern</td><td class="num">7</td><td class="num">2</td><td class="num">25</td><td class="num">55</td><td class="num">20</td><td class="num"><b>109</b></td></tr>
+      </tbody>
+    </table>
+    <div class="callout orange">
+      <b>สูตรปรับบวก SLA อัตโนมัติ:</b>
+      (1) เกิน 30 SKUs → <b>+7 วัน</b> ทุกๆ 30 SKUs (ช่วง AW) ·
+      (2) ถ่ายรูปสินค้าใหม่ → <b>+7 วัน</b> (ช่วง Info) ·
+      (3) TISI (มอก.) → <b>+90 วัน</b> (ช่วง Production) ·
+      (4) อย. → <b>+60 วัน</b> (ช่วง Production) ·
+      <em>*งานที่มี มอก./อย. ไม่หยุดนับ SLA ของ Designer</em>
+    </div>
+  </section>
+
+  <section class="section" id="s5">
+    <h2><span class="sec-num">5</span> คู่มือปฏิบัติการทีละขั้นตอน (Step-by-Step)</h2>
+
+    <h3>5.1 การแจ้งงานออกแบบใหม่ &amp; ระบบร่าง <span class="pill p-imp">Import</span></h3>
+    <ol>
+      <li>เปิดเมนู <b>「แจ้งงานออกแบบใหม่」</b> (<code>/create</code>) ระบบจะจองเลข <code>Job No.</code> อัตโนมัติ</li>
+      <li>กรอกข้อมูลบังคับ: <b>PI Number</b>, <b>PI approval date by EVP</b> (จุดเริ่มนับ SLA ห้ามเกินวันนี้), <b>BU</b>, <b>Supplier</b> (เลือก <code>อื่นๆ</code> เพื่อพิมพ์เองได้), <b>House Brand</b>, <b>No. of items</b>, <b>Sdept 1–3</b> (เฉพาะในทีมตนเอง), <b>Pattern 2–5</b>, <b>License</b>, <b>Designer</b>, <b>ประชุม Brief (Y/N)</b> และ <b>Package Design</b></li>
+      <li>เพิ่ม <b>ร่างย่อย &amp; Link Share Folder</b> ได้หลายรายการ (กด <code>+ เพิ่ม link design ย่อย</code>) พร้อมปุ่มทดสอบเปิดลิงก์ — ในโฟลเดอร์ควรมีข้อมูลครบ 7 รายการ</li>
+      <li>ตรวจการ์ด <b>SLA Preview</b> ด้านขวา แล้วเลือกกด <b>「บันทึกร่าง」</b> (เก็บไว้ทำต่อพร้อมประวัติ <code>Draft Edit Log</code>) หรือกด <b>「ยืนยันส่งงาน (ด้วยเลขที่ PI)」</b> เพื่อส่งงานให้ Designer</li>
+    </ol>
+
+    <h3>5.2 การตรวจข้อมูล &amp; นัด Brief <span class="pill p-des">Designer · SLA 2 วัน</span></h3>
+    <ol>
+      <li>เปิดงานจากหน้า <b>งานของฉัน</b> → ตรวจสอบไฟล์ใน Share Folder และปรับตัวเลือก <b>ประชุม Brief (Y/N)</b> หรือยืนยัน <b>Designer's name</b> ได้</li>
+      <li>ระบุ <b>Available Photos from Factory (Yes / No)</b> และตรวจความครบถ้วนทั้ง 7 รายการ แล้วกด <b>「บันทึกผลตรวจ」</b>:
+        <ul>
+          <li><code>Available Photos = No</code> → ส่งต่อไป <b>Photo Team</b> (`Photo Shoot`, บวก SLA +7 วัน)</li>
+          <li>มีหัวข้อใดเป็น <code>No</code> → ตีกลับ <b>Import</b> (`Info Incomplete`, SLA 2 วัน) พร้อมรายการที่ขาด</li>
+          <li>ครบทั้งหมด (<code>Yes</code>) → บันทึก <b>Confirm Info Complete</b> และเริ่มนับ SLA ออกแบบ Draft 7 วัน</li>
+        </ul>
+      </li>
+    </ol>
+
+    <h3>5.3 การถ่ายรูปสินค้า <span class="pill p-pho">Photographer · 7 วัน</span> &amp; ส่งข้อมูลเพิ่ม <span class="pill p-imp">Import · 2 วัน</span></h3>
+    <ul>
+      <li><b>Photo Shoot:</b> อัปโหลดรูปลง Share Folder → ติ๊กยืนยัน → กด <b>「ส่งรูปให้ Designer」</b> (งานกลับไป <code>Info Checking</code>)</li>
+      <li><b>Info Incomplete:</b> อ่านรายการที่ขาดจากกล่องคอมเมนต์ล่าสุด → เพิ่มไฟล์ลง Share Folder (หากเปลี่ยนลิงก์ให้กดแก้ไขข้อมูลงานด้านบนก่อน) → ติ๊กยืนยัน → กด <b>「ส่งข้อมูลเพิ่มเติม」</b></li>
+    </ul>
+
+    <h3>5.4 การออกแบบและส่ง Draft <span class="pill p-des">Designer · SLA 7 วัน</span></h3>
+    <p>อัปโหลดไฟล์ Draft (<code>.jpg/.jpeg/.png/.pdf</code>) หรือวาง Link Share Folder + หมายเหตุ → กด <b>「ส่ง Draft ให้ Import ตรวจ」</b></p>
+
+    <h3>5.5 การตรวจ Draft ร่วมกัน: Import → MDSG <span class="pill p-mds">รวม 2 วันทำงาน</span></h3>
+    <div class="callout green">
+      <b>กฎรวมผลตรวจครั้งเดียว:</b> ไม่ว่า Import จะกด Pass หรือ Fail ระบบจะส่งต่อให้ <b>MDSG</b> ตรวจทุกกรณี แล้วค่อยสรุปผลรวมทีเดียว:
+      <b>Pass ทั้ง 2 ทีม</b> = <code>Confirm AW</code> ไป Present EVP · <b>ทีมใดทีมหนึ่ง Fail</b> = นับรอบแก้ +1 แล้วรวมคอมเมนต์ส่งกลับ Designer แก้รอบเดียว (<code>Revising</code> · 3 วัน)
+    </div>
+    <ul>
+      <li><b>ขั้นที่ 1/2 (Import Review):</b> เลือก Pass/Fail (ถ้า Fail ต้องเลือก Reason), แนบไฟล์ Markup/Link + คอมเมนต์ → กด <b>「บันทึกผล Import · ส่งต่อ MDSG」</b></li>
+      <li><b>ขั้นที่ 2/2 (MDSG Review):</b> ระบบแสดงสายผู้ตรวจตาม Sdept (<code>Buyer / GM / VP</code> และเพิ่ม <code>EVP</code> สำหรับ Pattern 4–5) ติ๊กผู้ตรวจ + ใส่คอมเมนต์แต่ละตำแหน่ง → เลือกผลสรุป → กด <b>「บันทึกผล MDSG · สรุปผลรวม」</b></li>
+    </ul>
+
+    <h3>5.6 Present AW, EVP พิจารณาอนุมัติ และแก้ไขตาม EVP</h3>
+    <ul>
+      <li><b>Present AW</b> (<span class="pill p-des">Designer · 1 วัน</span>): แนบไฟล์ Present → กด <b>「ส่งให้ EVP พิจารณา」</b> (อีเมลถึง EVP + CC คุณพีท Designer GM)</li>
+      <li><b>EVP Review</b> (<span class="pill p-evp">EVP · 1 วัน</span>): เลือก <code>Yes · อนุมัติ</code> (ไป <code>Final AW</code>) หรือ <code>No · ให้แก้ไข</code> + เลือก Reason (ไป <code>EVP Revising</code> · Designer แก้ภายใน 1 วัน แล้วส่งกลับ EVP)</li>
+    </ul>
+
+    <h3>5.7 Final AW, ส่งโรงงาน + Upload SKU และรับสินค้า (GR Sync)</h3>
+    <ol>
+      <li><b>Submit Final AW</b> (<span class="pill p-des">Designer · 1 วัน</span>): อัปโหลดไฟล์ <code>.ai / .pdf</code> → กด <b>「Submit Final AW」</b> (ปิดตัวชี้วัด On-time Designer)</li>
+      <li><b>Send to Factory</b> (<span class="pill p-imp">Import · 1 วัน</span>): ติ๊กส่งโรงงานแล้ว, กรอก <b>Production Leadtime</b> (ค่าเริ่มต้น 55 วัน) และ <b>PO Number</b> (ไม่บังคับ) → กด <b>「ดาวน์โหลดแบบฟอร์ม Excel」</b> กรอกเลข SKU ใน <b>Column A เท่านั้น</b> (คงหัวคอลัมน์ <code>SKU</code> แถวแรก) → อัปโหลด <code>.xlsx/.csv</code> → กด <b>「บันทึก」</b></li>
+      <li><b>In Production → Goods Received:</b> SLA ช่วงผลิต+ขนส่ง = <code>Leadtime + 20 วันทำงาน</code> · เมื่อ API Sync พบว่า <b>SKU แรกเข้าคลัง</b> ระบบจะปิดงานเป็น <code>Goods Received</code> และแจ้งอีเมล Import (CC Designer) อัตโนมัติ</li>
+    </ol>
+
+    <h3>5.8 การแก้ไขข้อมูลงานและการยกเลิกงาน</h3>
+    <ul>
+      <li><b>แก้ไขข้อมูลงาน:</b> ทำได้โดย <b>Import</b> และ <b>Designer</b> (งานที่ยังไม่ยกเลิก) ระบบบันทึกประวัติ <code>JobEditLog</code> ทุกครั้ง</li>
+      <li><b>ยกเลิกงาน:</b> ทำได้โดย <b>Import, MGMT, Admin</b> เลือกเหตุผล (<code>ยกเลิก PI / เปลี่ยน Supplier / ยกเลิกสินค้า / อื่นๆ</code>) งานที่ยกเลิกจะไม่ถูกนำไปคำนวณ KPI</li>
+    </ul>
+  </section>
+
+  <section class="section" id="s6">
+    <h2><span class="sec-num">6</span> หน้างานของฉัน, รายการงาน และ Export Excel (5 ชีต)</h2>
+    <div class="grid-2">
+      <div class="card-mini">
+        <h4>หน้างานของฉัน (<code>/</code>)</h4>
+        <ul>
+          <li>กรองตาม <code>Import Name</code>, <code>Designer's Name</code>, <code>Sdept</code></li>
+          <li>แสดงการ์ด KPI: งานที่รอคุณ · เกิน SLA · ครบกำหนดวันนี้/พรุ่งนี้</li>
+          <li>เรียงงานเร่งด่วน/เกิน SLA ขึ้นบนสุด พร้อมแสดงร่างที่บันทึกไว้ (<code>My Drafts</code>)</li>
+        </ul>
+      </div>
+      <div class="card-mini">
+        <h4>Export Excel (<code>/jobs</code> → ⬇ Export Excel)</h4>
+        <ol>
+          <li><b>สรุป:</b> ภาพรวม Status, Sub Status และภาระงานราย Designer</li>
+          <li><b>รายการงาน:</b> 32 คอลัมน์ครบถ้วน พร้อมสีบอก <code>+/- วัน</code></li>
+          <li><b>วันในแต่ละขั้น:</b> เปรียบเทียบวันจริงราย Phase กับ SLA รวม</li>
+          <li><b>ประวัติขั้นตอน:</b> Log ทุกการเปลี่ยนสถานะแบบละเอียด</li>
+          <li><b>คำอธิบาย:</b> สูตรและนิยามของทุกคอลัมน์</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="s7">
+    <h2><span class="sec-num">7</span> การใช้งาน Dashboard (3 ส่วนหลัก)</h2>
+    <table>
+      <thead><tr><th>แท็บ Dashboard</th><th>กลุ่มเป้าหมายหลัก</th><th>ข้อมูลและตัวชี้วัดสำคัญ</th></tr></thead>
+      <tbody>
+        <tr><td><b>ส่วนที่ 1: ภาพรวมทุกส่วนงาน</b></td><td>ทุกทีม &amp; ผู้บริหาร</td><td>KPI 6 การ์ด (PI ทั้งหมด, ค้าง, Production, GR, Cancelled, % On-time Overall) + กราฟงานเข้ารายเดือนแบบคลิกเจาะข้อมูลได้ (Drill-down)</td></tr>
+        <tr><td><b>ส่วนที่ 2: Designer &amp; Photographer</b></td><td>ทีมออกแบบ &amp; ถ่ายภาพ</td><td>ตัวกรองเฉพาะส่วนที่ 2 + On-time Designer (Confirm Info → Final AW) + ตาราง Workload รายบุคคลและ Photo Team</td></tr>
+        <tr><td><b>ส่วนที่ 3: Improvement &amp; SLA</b></td><td>หัวหน้าทีม &amp; ผู้บริหาร</td><td>เวลาเฉลี่ยราย Phase เทียบมาตรฐาน SLA, แนวโน้ม 3 เดือนล่าสุดเทียบก่อนหน้า และการ์ดวิเคราะห์รายหน่วยงาน</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section" id="s8">
+    <h2><span class="sec-num">8</span> คู่มือผู้ดูแลระบบ (Admin)</h2>
+    <ul>
+      <li><b>เกณฑ์การวัด &amp; วันหยุดบริษัท (<code>/rules</code>):</b> ตรวจสอบเกณฑ์ 4 หมวด, Export ผล Review เป็น CSV (Excel) และเพิ่ม/ลบ <b>วันหยุดประจำปีบริษัท</b> เพื่อให้การนับวันทำงานของระบบถูกต้องตลอดปี</li>
+      <li><b>แจ้งเตือน Email (<code>/notifications</code>):</b> ตั้งค่ารูปแบบการส่งของทั้ง 16 เหตุการณ์ (<code>ทันที</code> / <code>สรุปรายวัน 08:30</code> / <code>ปิด</code>), ตรวจสอบกฎเตือน SLA 4 ระดับ (ใกล้ครบ SLA 1 วัน · เกิน SLA CC หัวหน้าทีม · เกิน SLA ≥ 3 วัน CC หัวหน้าทีม+Director · สรุปรายวัน 08:30), ดูตัวอย่างอีเมล และตรวจประวัติ Outbox</li>
+      <li><b>จัดการผู้ใช้งาน (<code>/users</code>):</b> เพิ่ม/แก้ไขพนักงาน, กำหนด Role/OrgLevel/Team/Sdept และปิดใช้งานบัญชี (ระบบทำ Soft Deactivate อัตโนมัติหากมีงานเก่าอ้างอิง)</li>
+    </ul>
+  </section>
+
+  <section class="section" id="s9">
+    <h2><span class="sec-num">9</span> คำถามที่พบบ่อย (FAQ)</h2>
+    <div class="faq-item">
+      <div class="faq-q">Q1: ทำไมเลือก Sdept บางหมวดไม่ได้ตอนแจ้งงานใหม่?</div>
+      <div>บัญชี Import สร้างงานได้เฉพาะ Sdept ที่อยู่ในทีมตนเอง (Construction / Household / Home Fur) หากรับผิดชอบหมวดเพิ่ม ให้แจ้ง Admin อัปเดตที่หน้า <code>/users</code></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Q2: ทำไม Import กด Fail แล้วงานยังไม่ตีกลับ Designer ทันที?</div>
+      <div>ตามกติการะบบ งานจะส่งต่อให้ MDSG ตรวจก่อนทุกกรณี เพื่อรวมคอมเมนต์จากทั้ง 2 ทีมส่งให้ Designer แก้ไขในรอบเดียว ลดการส่งงานวนซ้ำ</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Q3: งานที่ต้องขอ มอก. (TISI) หรือ อย. ต้องหยุดนับ SLA ของ Designer หรือไม่?</div>
+      <div>ไม่ต้องหยุดนับครับ ระบบจะบวกเวลาใบอนุญาต (+90 / +60 วัน) ให้ในช่วง Production ของ SLA รวมอัตโนมัติ โดย Designer ออกแบบตามกรอบ AW ปกติ</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Q4: อัปโหลดไฟล์ SKU ตอนส่งโรงงานไม่ผ่าน ควรแก้ยังไง?</div>
+      <div>ใช้แบบฟอร์มที่กดดาวน์โหลดจากหน้าจอโดยตรง กรอกเลข SKU ใน <b>Column A เท่านั้น</b> และคงคำว่า <code>SKU</code> ไว้ที่แถวที่ 1</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Q5: ใครสามารถมองเห็นและแก้ไขร่าง (Draft) ที่ฉันบันทึกไว้ได้บ้าง?</div>
+      <div>ตัวเจ้าของร่างเอง, หัวหน้าทีม Import ในทีมเดียวกันที่มีระดับสูงกว่า (SR_MGR / DIV), ผู้บริหาร และ Admin เท่านั้น (เพื่อนร่วมทีมระดับเดียวกันจะไม่เห็น)</div>
+    </div>
+  </section>
+</div>
+</body>
+</html>
