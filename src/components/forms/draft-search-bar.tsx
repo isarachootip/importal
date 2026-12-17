@@ -1,12 +1,11 @@
 "use client";
 
 import React, { useMemo } from "react";
-import {
-  isDraftOwner,
-  summarizeCreateDraft,
-  type DraftAccessActor,
-} from "@/lib/domain/create-drafts";
+import { isDraftOwner, type DraftAccessActor } from "@/lib/domain/create-drafts";
+import { formatDraftChipLabel, formatDraftChipTooltip } from "@/lib/domain/draft-display";
 import type { DraftData } from "@/lib/domain/job-types";
+
+const MAX_SEARCH_CHIPS = 12;
 
 interface DraftSearchBarProps {
   allDrafts: DraftData[];
@@ -108,33 +107,27 @@ export function DraftSearchBar({
               ไม่พบฉบับร่างที่ตรงกับเงื่อนไขการค้นหา
             </div>
           ) : (
-            filteredDrafts.slice(0, 6).map((d) => {
-              const s = summarizeCreateDraft(d);
-              const isActive = d.key === activeDraftKey;
-              const foreign = !isDraftOwner(d, actor);
-              return (
-                <button
-                  key={d.key}
-                  type="button"
-                  className={`draft-search-chip${isActive ? " active" : ""}`}
-                  disabled={busy}
-                  onClick={() => onSelect(d.key)}
-                >
-                  <b>{s.title}</b>
-                  <span className="hint">{s.subtitle}</span>
-                  {s.subDrafts.length > 0 && (
-                    <span className="chip ok" style={{ fontSize: 11, padding: "1px 6px" }}>
-                      {s.subDrafts.length} ร่างย่อย
-                    </span>
-                  )}
-                  {foreign && (
-                    <span className="chip bad" style={{ fontSize: 11, padding: "1px 6px" }}>
-                      ของ {s.ownerLabel}
-                    </span>
-                  )}
-                </button>
-              );
-            })
+            <>
+              {filteredDrafts.slice(0, MAX_SEARCH_CHIPS).map((d) => {
+                const isActive = d.key === activeDraftKey;
+                const foreign = !isDraftOwner(d, actor);
+                return (
+                  <button
+                    key={d.key}
+                    type="button"
+                    className={`draft-no-chip neutral${isActive ? " active" : ""}`}
+                    disabled={busy}
+                    title={formatDraftChipTooltip(d, foreign)}
+                    onClick={() => onSelect(d.key)}
+                  >
+                    {formatDraftChipLabel(d)}
+                  </button>
+                );
+              })}
+              {filteredDrafts.length > MAX_SEARCH_CHIPS && (
+                <span className="hint">+{filteredDrafts.length - MAX_SEARCH_CHIPS} รายการ</span>
+              )}
+            </>
           )}
         </div>
       )}

@@ -182,10 +182,17 @@ input, select, textarea { font: inherit; font-size: 14px; color: var(--ink); }
 .draft-search-input-wrap svg { width: 16px; height: 16px; color: var(--mut); flex: none; }
 .draft-search-input-wrap input { border: 0; background: transparent; outline: none; width: 100%; font-size: 13.5px; }
 .draft-owner-sel { border: 1px solid #D8CCD0; border-radius: 8px; padding: 7px 10px; background: #fff; font-size: 13px; max-width: 240px; }
-.draft-search-results { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
-.draft-search-chip { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; border: 1px solid var(--line); background: var(--soft); border-radius: 8px; padding: 6px 10px; font-size: 12.5px; text-align: left; }
-.draft-search-chip:hover { border-color: var(--accent); background: var(--tint); }
-.draft-search-chip.active { border-color: #2E8540; background: #F5FBF5; }
+.draft-search-results { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); align-items: center; }
+.draft-chip-grid { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.draft-no-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #C8E0CB; background: #fff; color: var(--ink); border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; text-decoration: none; transition: border-color .15s, background .15s, color .15s, box-shadow .15s, transform .12s; }
+.draft-no-chip:hover { border-color: var(--accent); background: var(--tint); color: var(--navy); box-shadow: 0 2px 6px rgba(123,17,32,.10); transform: translateY(-1px); }
+.draft-no-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.draft-no-chip.neutral { border-color: var(--line); background: var(--soft); }
+.draft-no-chip.neutral:hover { border-color: var(--accent); background: var(--tint); }
+.draft-no-chip.active { border-color: #2E8540; background: #EEF6EE; color: #1E6B34; }
+.draft-no-chip:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+.draft-no-chip-toggle { display: inline-flex; align-items: center; border: 1px dashed #9EC5A3; background: transparent; color: #1E6B34; border-radius: 8px; padding: 6px 11px; font-size: 12.5px; font-weight: 600; }
+.draft-no-chip-toggle:hover { background: #E8F5E9; border-color: #2E8540; }
 .subdraft-row { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); }
 .subdraft-row-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .subdraft-row-body { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
