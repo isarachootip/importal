@@ -16,7 +16,6 @@ interface CreateDraftsPanelProps {
   actor: DraftAccessActor;
   busy?: boolean;
   onSelect: (draftKey: string) => void;
-  onCreateNew: () => void;
   onDelete: (draftKey: string) => void;
 }
 
@@ -27,7 +26,6 @@ export function CreateDraftsPanel({
   actor,
   busy = false,
   onSelect,
-  onCreateNew,
   onDelete,
 }: CreateDraftsPanelProps) {
   const isFiltered = drafts.length !== totalCount;
@@ -47,14 +45,6 @@ export function CreateDraftsPanel({
         <h2 style={{ margin: 0, fontSize: 15 }}>
           📝 แบบร่างที่บันทึกไว้ ({isFiltered ? `${drafts.length}/${totalCount}` : totalCount})
         </h2>
-        <button
-          type="button"
-          className="btn sm pri"
-          disabled={busy}
-          onClick={onCreateNew}
-        >
-          + สร้างงานใหม่
-        </button>
       </div>
 
       {drafts.length === 0 ? (

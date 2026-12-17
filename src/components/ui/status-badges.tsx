@@ -37,12 +37,10 @@ export function DraftBanner({
   draft,
   busy = false,
   onDelete,
-  onCreateNew,
 }: {
   draft: DraftData | undefined;
   busy?: boolean;
   onDelete: () => void;
-  onCreateNew?: () => void;
 }) {
   if (!draft) return null;
   const ownerLabel = draft.ownerName?.trim();
@@ -55,16 +53,9 @@ export function DraftBanner({
         {editedByOther ? ` (แก้ล่าสุดโดย ${draft.by})` : !ownerLabel ? ` โดย ${draft.by}` : ""}
         {draft.files.length > 0 ? ` · ไฟล์ที่แนบไว้: ${draft.files.join(", ")}` : ""}
       </span>
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-        {onCreateNew && (
-          <button type="button" className="btn sm pri" disabled={busy} onClick={onCreateNew}>
-            + สร้างงานใหม่
-          </button>
-        )}
-        <button type="button" className="btn sm" disabled={busy} onClick={onDelete}>
-          ลบร่าง
-        </button>
-      </div>
+      <button type="button" className="btn sm" disabled={busy} onClick={onDelete}>
+        ลบร่าง
+      </button>
     </div>
   );
 }

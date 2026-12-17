@@ -91,7 +91,6 @@ export function CreateJobView({ initialDraftKey = null }: { initialDraftKey?: st
             <DraftBanner
               draft={activeDraft}
               busy={busy}
-              onCreateNew={requestCreateNew}
               onDelete={() => {
                 if (activeDraftKey) void handleDeleteDraft(activeDraftKey);
               }}
@@ -146,7 +145,6 @@ export function CreateJobView({ initialDraftKey = null }: { initialDraftKey?: st
             actor={session}
             busy={busy}
             onSelect={requestSelectDraft}
-            onCreateNew={requestCreateNew}
             onDelete={(key) => void handleDeleteDraft(key)}
           />
         </div>
