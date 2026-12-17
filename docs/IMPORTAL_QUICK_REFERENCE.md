@@ -1,6 +1,6 @@
 # คู่มือฉบับย่อ (Quick Reference / Cheat Sheet) — Importal (TPT)
 
-> **Thaiwatsadu Packaging Tracking** · สรุปครบ Workflow, มาตรฐาน SLA, หน้าที่ทั้ง 7 Role, อีเมลแจ้งเตือน และ FAQ สำหรับพกพา/แปะหน้าโต๊ะทำงาน
+> **Thaiwatsadu Packaging Tracking (v1.1)** · สรุปครบ Workflow, มาตรฐาน SLA, หน้าที่ทั้ง 7 Role, ระบบร่างแบบ Chip, อีเมลแจ้งเตือน และ FAQ สำหรับพกพา/แปะหน้าโต๊ะทำงาน
 
 ---
 
@@ -65,7 +65,7 @@ flowchart LR
 
 | Role | สิ่งที่ต้องทำประจำวัน | เมนูหลักที่ใช้ |
 |---|---|---|
-| **Import** | แจ้งงานใหม่ (เฉพาะ Sdept ทีมตน) / บันทึกร่าง · เติมข้อมูลหากโดนตีกลับ · ตรวจ Draft (ขั้น 1/2) · ส่งโรงงาน + กรอก Leadtime + Upload SKU Excel | `/create`, `/`, `/jobs` |
+| **Import** | แจ้งงานใหม่ (เฉพาะ Sdept ทีมตน) / จัดการร่างแบบ Chip (`Job No.` + Hover Tooltip) & ปุ่ม `+ สร้างงานใหม่` · เติมข้อมูลหากโดนตีกลับ · ตรวจ Draft (ขั้น 1/2) · ส่งโรงงาน + Leadtime + Upload SKU Excel | `/create`, `/`, `/jobs` |
 | **Designer** | ตรวจข้อมูล 7 หัวข้อ & ยืนยัน Brief (Y/N) · ส่งถ่ายรูปถ้าไม่มีรูป · ออกแบบ & ส่ง Draft · แก้ไข Draft · Present AW · ส่ง Final AW (`.ai`/`.pdf`) | `/`, `/jobs`, `/dashboard?tab=2` |
 | **Photographer** | รับงาน `Photo Shoot` → ถ่ายรูปอัปโหลดลง Share Folder → กดส่งรูปให้ Designer (ภายใน 7 วัน) | `/` |
 | **MDSG** | ตรวจ Draft (ขั้น 2/2) ตามสาย Sdept (`Buyer/GM/VP`) ติ๊กผู้ตรวจ + ใส่คอมเมนต์ → กดสรุปผลรวม | `/`, `/jobs` |
@@ -92,4 +92,4 @@ flowchart LR
 2. **Import + MDSG ตรวจคู่กัน:** Import กด Fail ก็ยังส่งต่อ MDSG เพื่อรวมคอมเมนต์ส่งกลับ Designer แก้รอบเดียว
 3. **Upload SKU ต้องใช้ Column A:** ดาวน์โหลดแบบฟอร์มจากหน้า `Send to Factory` กรอกเลข SKU ใน Column A (แถว 1 = `SKU`)
 4. **ปิดงานเมื่อ SKU แรกเข้า:** On-time Overall นับจาก `PI Approval by EVP → วันที่ SKU แรกเข้าคลัง` (ไม่รวมงาน Cancelled)
-5. **สิทธิ์ดูร่าง (Draft):** เห็นได้เฉพาะเจ้าของร่าง + หัวหน้าทีม Import (ระดับสูงกว่าในทีมเดียวกัน) + MGMT + Admin
+5. **สิทธิ์ดูร่าง (Draft) & การสาธิตอบรม:** ร่างแสดงเป็น Chip เลขที่ `Job No.` (ชี้เมาส์ดูรายละเอียด) เห็นได้เฉพาะเจ้าของร่าง + หัวหน้าทีม Import (ระดับสูงกว่า) + MGMT + Admin · กด **รีเซ็ตข้อมูล Demo** ล่างซ้ายได้ชุดตัวอย่าง **15 งาน (ครบ 15 Sub-Status)** สำหรับใช้ซ้อม/อบรมทันที

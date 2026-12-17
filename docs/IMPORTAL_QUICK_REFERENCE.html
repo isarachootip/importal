@@ -36,6 +36,9 @@
   .header h1 { margin: 0; font-size: 20px; }
   .header p { margin: 2px 0 0; font-size: 12px; opacity: .9; }
   .badge { background: #fff; color: var(--primary); font-weight: 800; padding: 5px 10px; border-radius: 7px; font-size: 13px; }
+  .brand-lockup { display: flex; align-items: center; gap: 12px; }
+  .logo-box { background: #fff; border-radius: 8px; padding: 5px 10px; display: flex; align-items: center; flex: none; }
+  .logo-box img { height: 28px; width: auto; display: block; }
 
   h2 {
     margin: 14px 0 7px; font-size: 14px; color: var(--primary);
@@ -74,15 +77,18 @@
 </head>
 <body>
 <div class="toolbar">
-  <span><b>TPT Quick Reference / Cheat Sheet</b> — ออกแบบสำหรับพิมพ์ลงกระดาษ A4 แนวนอน (2 หน้าจบ)</span>
+  <span><b>TPT Quick Reference / Cheat Sheet v1.1</b> — ออกแบบสำหรับพิมพ์ลงกระดาษ A4 แนวนอน (2 หน้าจบ)</span>
   <button class="btn-print" onclick="window.print()">🖨️ พิมพ์ / บันทึกเป็น PDF</button>
 </div>
 
 <div class="sheet">
   <div class="header">
-    <div>
-      <h1>Importal (TPT) — Quick Reference &amp; Cheat Sheet</h1>
-      <p>สรุปขั้นตอนการทำงาน, มาตรฐาน SLA (วันทำงานจริง), หน้าที่ทั้ง 7 Role, ระบบเตือนอีเมล และกติกาสำคัญ</p>
+    <div class="brand-lockup">
+      <div class="logo-box"><img src="data:image/webp;base64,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" alt="Thaiwatsadu"></div>
+      <div>
+        <h1>Importal (TPT) — Quick Reference &amp; Cheat Sheet <span style="font-size:13px;opacity:.85;">v1.1</span></h1>
+        <p>สรุปขั้นตอนการทำงาน, มาตรฐาน SLA (วันทำงานจริง), หน้าที่ทั้ง 7 Role, ระบบร่างแบบ Chip และกติกาสำคัญ</p>
+      </div>
     </div>
     <div class="badge">KPI เป้าหมาย ≥ 80%</div>
   </div>
@@ -223,7 +229,7 @@
   <div class="role-grid">
     <div class="role-card">
       <b>1. Import (3 ทีมตาม Sdept)</b>
-      แจ้งงานใหม่ (<code>/create</code>) · บันทึกร่าง · เติมข้อมูลหากโดนตีกลับ · ตรวจ Draft ขั้น 1/2 · ส่งโรงงาน + กรอก Leadtime + Upload SKU Excel (Column A)
+      แจ้งงานใหม่ (<code>/create</code>) · ปุ่ม <code>+ สร้างงานใหม่</code> &amp; ร่างแบบ Chip (<code>Job No.</code> + Hover Tooltip) · เติมข้อมูล · ตรวจ Draft 1/2 · ส่งโรงงาน + Leadtime + Upload SKU (Column A)
     </div>
     <div class="role-card">
       <b>2. Designer</b>
@@ -259,7 +265,7 @@
         <li><b>Import + MDSG ตรวจรวมกัน 2 วัน:</b> Import กด Fail ก็ยังส่งต่อ MDSG เพื่อรวมคอมเมนต์แก้ทีเดียว</li>
         <li><b>Upload SKU:</b> ต้องใช้แบบฟอร์มจากหน้าจอ กรอกเลข SKU ใน <b>Column A เท่านั้น</b> (แถว 1 = <code>SKU</code>)</li>
         <li><b>ปิดงานเมื่อ SKU แรกเข้าคลัง:</b> On-time Overall นับ PI Approval → วันที่ SKU แรกเข้า (ไม่รวม Cancelled)</li>
-        <li><b>สิทธิ์เห็นร่าง (Draft):</b> เฉพาะเจ้าของร่าง + หัวหน้าทีม Import (ระดับสูงกว่า) + MGMT + Admin</li>
+        <li><b>สิทธิ์เห็นร่าง (Draft) &amp; โหมด Demo:</b> ร่างแสดงเป็น Chip เลขที่ <code>Job No.</code> (ชี้เมาส์ดูรายละเอียด) เห็นเฉพาะเจ้าของ + หัวหน้าทีม Import + MGMT + Admin · ปุ่ม <b>รีเซ็ตข้อมูล Demo</b> สร้าง <b>15 งานตัวอย่าง (ครบ 15 Sub-Status)</b> สำหรับอบรมทันที</li>
       </ol>
     </div>
     <div class="box">
