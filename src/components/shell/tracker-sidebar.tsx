@@ -7,6 +7,7 @@ import { useTracker } from "@/components/context/tracker-context";
 import { SUB_MAP } from "@/lib/domain/aw-constants";
 import { curSub } from "@/lib/domain/sla-engine";
 import { fmtThaiDate } from "@/lib/domain/working-days";
+import { SidebarBrand } from "./sidebar-brand";
 import { SidebarRoleSwitcher } from "./sidebar-role-switcher";
 
 const NAV_ITEMS = [
@@ -112,13 +113,7 @@ export function TrackerSidebar() {
 
   return (
     <aside className="side">
-      <div className="brand">
-        <div className="brand-top">
-          <span className="brand-badge">TPT</span>
-          <b>Thaiwatsadu Packaging Tracking</b>
-        </div>
-        <span>งานออกแบบบรรจุภัณฑ์ สินค้า Import</span>
-      </div>
+      <SidebarBrand />
 
       {NAV_ITEMS.filter((item) => !("adminOnly" in item && item.adminOnly) || session.role === "admin").map((item) => {
         const active =

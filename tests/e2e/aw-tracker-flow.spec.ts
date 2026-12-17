@@ -18,7 +18,8 @@ test.describe("Thaiwatsadu Packaging Tracking — Full E2E Verification", () => 
     // 1. My Tasks (/)
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "งานของฉัน" })).toBeVisible();
-    await expect(page.getByText("Thaiwatsadu Packaging Tracking")).toBeVisible();
+    await expect(page.getByRole("img", { name: "Thaiwatsadu" })).toBeVisible();
+    await expect(page.getByText("Packaging Tracking")).toBeVisible();
     await maybeShot(page, "01-my-tasks.png");
 
     // 2. All Jobs (/jobs) + 5-Sheet Excel Export API
