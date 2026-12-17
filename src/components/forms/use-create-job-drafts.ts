@@ -4,21 +4,27 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTracker } from "@/components/context/tracker-context";
 import {
-  buildInitialFormValues, deserializeFormDraft, type JobFormValues,
-  serializeFormDraft, validateAndBuildApiPayload,
+  buildCreateNewConfirm,
+  buildDuplicatePiConfirm,
+  buildSwitchDraftConfirm,
+  type PendingDraftConfirm,
+  submitCreateJobRequest,
+} from "@/components/forms/create-job-draft-helpers";
+import {
+  buildInitialFormValues,
+  deserializeFormDraft,
+  type JobFormValues,
+  serializeFormDraft,
+  validateAndBuildApiPayload,
 } from "@/components/forms/job-form-fields";
 import {
-  areSerializedDraftsEqual, createNewDraftKey, listAccessibleCreateDrafts,
+  areSerializedDraftsEqual,
+  createNewDraftKey,
+  listAccessibleCreateDrafts,
 } from "@/lib/domain/create-drafts";
-import type { DraftData, JobRecord, OutboxMail } from "@/lib/domain/job-types";
+import type { DraftData } from "@/lib/domain/job-types";
 
-export interface PendingDraftConfirm {
-  title: string;
-  message: string;
-  confirmLabel: string;
-  danger?: boolean;
-  run: () => void;
-}
+export type { PendingDraftConfirm } from "@/components/forms/create-job-draft-helpers";
 
 function buildValuesForDraft(today: string, draft: DraftData | undefined): JobFormValues {
   const base = buildInitialFormValues(today);
@@ -49,17 +55,22 @@ export function useCreateJobDrafts(initialDraftKey: string | null) {
   const [busy, setBusy] = useState(false);
   const [pendingConfirm, setPendingConfirm] = useState<PendingDraftConfirm | null>(null);
 
-  const syncedUrlKeyRef = useRef<string | null>(initialDraftKey);
+  const prevUrlKeyRef = useRef<string | null>(initialDraftKey);
+  const pendingUrlKeyRef = useRef<string | null | undefined>(undefined);
   const actorKey = `${session.role}:${session.userEmail}`;
   const prevActorRef = useRef(actorKey);
 
   useEffect(() => {
-    const urlChanged = syncedUrlKeyRef.current !== initialDraftKey;
+    const urlChanged = prevUrlKeyRef.current !== initialDraftKey;
     const actorChanged = prevActorRef.current !== actorKey;
     if (!urlChanged && !actorChanged) return;
-    syncedUrlKeyRef.current = initialDraftKey;
+    prevUrlKeyRef.current = initialDraftKey;
     prevActorRef.current = actorKey;
-
+    if (urlChanged && !actorChanged && pendingUrlKeyRef.current === initialDraftKey) {
+      pendingUrlKeyRef.current = undefined;
+      return;
+    }
+    pendingUrlKeyRef.current = undefined;
     const targetKey =
       initialDraftKey && accessibleDrafts.some((d) => d.key === initialDraftKey) ? initialDraftKey : null;
     const nextValues = buildValuesForDraft(today, targetKey ? drafts[targetKey] : undefined);
@@ -71,44 +82,53 @@ export function useCreateJobDrafts(initialDraftKey: string | null) {
   const activeDraft = activeDraftKey ? drafts[activeDraftKey] : undefined;
   const isDirty = !areSerializedDraftsEqual(serializeFormDraft(values), baseline);
 
+  function syncUrlToDraft(key: string | null) {
+    pendingUrlKeyRef.current = key;
+    router.replace(key ? `/create?draft=${encodeURIComponent(key)}` : "/create", { scroll: false });
+  }
+
   function loadFormState(key: string | null, draft?: DraftData) {
     const nextValues = buildValuesForDraft(today, draft);
     setActiveDraftKey(key);
     setValues(nextValues);
     setBaseline(serializeFormDraft(nextValues));
-    syncedUrlKeyRef.current = key;
-    router.replace(key ? `/create?draft=${encodeURIComponent(key)}` : "/create", { scroll: false });
+    syncUrlToDraft(key);
+  }
+
+  async function executeCreateNew() {
+    const targetKey = createNewDraftKey();
+    const freshValues = buildInitialFormValues(today);
+    const serialized = serializeFormDraft(freshValues);
+    setBusy(true);
+    try {
+      const created = await saveDraftRemote(targetKey, serialized);
+      const nextValues = deserializeFormDraft(created.v, freshValues);
+      setActiveDraftKey(targetKey);
+      setValues(nextValues);
+      setBaseline(serialized);
+      syncUrlToDraft(targetKey);
+      showToast(`สร้างงานใหม่${created.jobNo ? ` ${created.jobNo}` : ""} แล้ว · พร้อมกรอกข้อมูล`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "สร้างงานใหม่ไม่สำเร็จ");
+    } finally {
+      setBusy(false);
+    }
   }
 
   function requestCreateNew() {
-    if (!activeDraftKey && !isDirty) {
-      showToast("พร้อมกรอกงานใหม่แล้ว");
-      return;
-    }
+    if (busy) return;
     if (isDirty) {
-      setPendingConfirm({
-        title: "มีการแก้ไขที่ยังไม่ได้บันทึก",
-        message: "หากเริ่มสร้างงานใหม่ ข้อมูลที่แก้ไขค้างไว้ในฟอร์มปัจจุบันจะหายไป ต้องการเริ่มฟอร์มใหม่หรือไม่?",
-        confirmLabel: "เริ่มฟอร์มใหม่",
-        danger: true,
-        run: () => loadFormState(null),
-      });
+      setPendingConfirm(buildCreateNewConfirm(() => void executeCreateNew()));
       return;
     }
-    loadFormState(null);
+    void executeCreateNew();
   }
 
   function requestSelectDraft(key: string) {
     const target = drafts[key];
     if (!target || key === activeDraftKey) return;
     if (isDirty) {
-      setPendingConfirm({
-        title: "มีการแก้ไขที่ยังไม่ได้บันทึก",
-        message: "หากสลับไปเปิดแบบร่างอื่น ข้อมูลที่แก้ไขค้างไว้ในฟอร์มปัจจุบันจะหายไป ต้องการดำเนินการต่อหรือไม่?",
-        confirmLabel: "สลับร่าง",
-        danger: true,
-        run: () => loadFormState(key, target),
-      });
+      setPendingConfirm(buildSwitchDraftConfirm(() => loadFormState(key, target)));
       return;
     }
     loadFormState(key, target);
@@ -122,10 +142,7 @@ export function useCreateJobDrafts(initialDraftKey: string | null) {
       await saveDraftRemote(targetKey, serialized);
       setActiveDraftKey(targetKey);
       setBaseline(serialized);
-      if (syncedUrlKeyRef.current !== targetKey) {
-        syncedUrlKeyRef.current = targetKey;
-        router.replace(`/create?draft=${encodeURIComponent(targetKey)}`, { scroll: false });
-      }
+      if (activeDraftKey !== targetKey) syncUrlToDraft(targetKey);
     } catch (err) {
       showToast(err instanceof Error ? err.message : "บันทึกร่างไม่สำเร็จ");
     } finally {
@@ -149,19 +166,10 @@ export function useCreateJobDrafts(initialDraftKey: string | null) {
   async function executeSubmit(payload: Record<string, unknown>) {
     setBusy(true);
     try {
-      const res = await fetch("/api/jobs", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...payload,
-          ...(activeDraftKey ? { draftKey: activeDraftKey } : {}),
-        }),
-      });
-      const json = (await res.json()) as { job?: JobRecord; mail?: OutboxMail | null; error?: string };
-      if (!res.ok || !json.job) throw new Error(json.error ?? "แจ้งงานไม่สำเร็จ");
-      upsertJobState(json.job, json.mail, activeDraftKey);
-      showToast(`ยืนยันงาน ${json.job.jobNo} (PI: ${json.job.pi}) แล้ว · รอ Designer ตรวจข้อมูลภายใน 2 วันทำงาน`);
-      router.push(`/jobs/${json.job.id}`);
+      const { job, mail } = await submitCreateJobRequest(payload, activeDraftKey);
+      upsertJobState(job, mail, activeDraftKey);
+      showToast(`ยืนยันงาน ${job.jobNo} (PI: ${job.pi}) แล้ว · รอ Designer ตรวจข้อมูลภายใน 2 วันทำงาน`);
+      router.push(`/jobs/${job.id}`);
     } catch (err) {
       showToast(err instanceof Error ? err.message : "เกิดข้อผิดพลาด");
     } finally {
@@ -178,14 +186,7 @@ export function useCreateJobDrafts(initialDraftKey: string | null) {
     const normPi = checked.data.pi.trim().toLowerCase();
     const dupJobs = jobs.filter((j) => j.pi.trim().toLowerCase() === normPi);
     if (dupJobs.length > 0) {
-      const refList = dupJobs.slice(0, 3).map((j) => j.jobNo).join(", ");
-      setPendingConfirm({
-        title: "พบเลขที่ PI ซ้ำกับงานที่มีอยู่แล้ว",
-        message: `เลขที่ PI "${checked.data.pi}" ถูกใช้แล้วในงาน ${refList}${dupJobs.length > 3 ? ` และอีก ${dupJobs.length - 3} งาน` : ""} · ต้องการยืนยันส่งงานใหม่ภายใต้เลขที่ PI นี้หรือไม่?`,
-        confirmLabel: "ยืนยันส่งงานด้วย PI นี้",
-        danger: false,
-        run: () => void executeSubmit(checked.data),
-      });
+      setPendingConfirm(buildDuplicatePiConfirm(checked.data.pi, dupJobs, () => void executeSubmit(checked.data)));
       return;
     }
     await executeSubmit(checked.data);

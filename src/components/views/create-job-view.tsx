@@ -90,6 +90,7 @@ export function CreateJobView({ initialDraftKey = null }: { initialDraftKey?: st
           <div className="card">
             <DraftBanner
               draft={activeDraft}
+              busy={busy}
               onCreateNew={requestCreateNew}
               onDelete={() => {
                 if (activeDraftKey) void handleDeleteDraft(activeDraftKey);

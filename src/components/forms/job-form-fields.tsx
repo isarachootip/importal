@@ -75,13 +75,6 @@ export function JobFormFields({
           aria-readonly="true"
           title={isEdit ? "เลขที่ Job No. ไม่สามารถแก้ไขได้" : "ระบบสร้างเลขที่ Job No. อัตโนมัติเมื่อบันทึกร่างหรือส่งงาน"}
         />
-        <small>
-          {isEdit
-            ? "เลขที่ Job No. ถูกสร้างอัตโนมัติโดยระบบ ไม่สามารถแก้ไขได้"
-            : activeDraftJobNo
-              ? "จองเลข Job No. นี้ไว้ในฉบับร่างแล้ว และจะใช้เลขนี้ต่อเมื่อยืนยันด้วยเลขที่ PI"
-              : "ระบบออกอัตโนมัติเมื่อกดบันทึกร่าง (JOB + yymmdd + running 4 หลัก)"}
-        </small>
       </label>
 
       <label className="fld">
@@ -89,16 +82,14 @@ export function JobFormFields({
         <input
           value={values.pi}
           maxLength={PI_NUMBER_MAX_LENGTH}
-          placeholder="เช่น PI-2026-001 (ปล่อยว่างไว้ตอนทำร่างได้)"
+          placeholder="เช่น PI-2026-001"
           onChange={(e) => onChange((p) => ({ ...p, pi: e.target.value }))}
         />
-        {!isEdit && <small>ปล่อยว่างได้ตอนบันทึกร่าง · จำเป็นเมื่อกดยืนยันส่งงาน</small>}
       </label>
 
       <label className="fld">
         <span>PI approval date by EVP <span className="req">*</span></span>
         <input type="date" value={values.piDate} max={today} onChange={(e) => onChange((p) => ({ ...p, piDate: e.target.value }))} />
-        {!isEdit && <small>ปล่อยว่างได้ตอนบันทึกร่าง · จำเป็นเมื่อกดยืนยันส่งงาน</small>}
       </label>
 
       <label className="fld">
@@ -167,7 +158,6 @@ export function JobFormFields({
             </label>
           ))}
         </div>
-        <small>N = ข้อมูลใน Folder ชัดเจนแล้ว Designer เริ่มงานได้โดยไม่ต้องนัดคุย</small>
       </div>
 
       <div className="fld full">

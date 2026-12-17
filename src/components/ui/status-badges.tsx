@@ -35,10 +35,12 @@ export function SlaChip({
 
 export function DraftBanner({
   draft,
+  busy = false,
   onDelete,
   onCreateNew,
 }: {
   draft: DraftData | undefined;
+  busy?: boolean;
   onDelete: () => void;
   onCreateNew?: () => void;
 }) {
@@ -55,11 +57,11 @@ export function DraftBanner({
       </span>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
         {onCreateNew && (
-          <button type="button" className="btn sm pri" onClick={onCreateNew}>
+          <button type="button" className="btn sm pri" disabled={busy} onClick={onCreateNew}>
             + สร้างงานใหม่
           </button>
         )}
-        <button type="button" className="btn sm" onClick={onDelete}>
+        <button type="button" className="btn sm" disabled={busy} onClick={onDelete}>
           ลบร่าง
         </button>
       </div>

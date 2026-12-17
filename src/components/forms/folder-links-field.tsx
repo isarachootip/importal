@@ -54,9 +54,9 @@ export function FolderLinksField({
           className="btn sm"
           disabled={rows.length >= MAX_FOLDER_LINKS}
           onClick={addRow}
-          title="เพิ่มร่างย่อยเพิ่มเติมในงานเดียวกัน"
+          title="เพิ่ม link design ย่อยเพิ่มเติมในงานเดียวกัน"
         >
-          + เพิ่มร่างย่อย
+          + เพิ่ม link design ย่อย
         </button>
       </div>
 
