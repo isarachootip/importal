@@ -45,6 +45,8 @@ export function buildClientEventPreviewMail(
     to = [sample.designer]; toEmails = [desEmail]; cc = [sample.importer]; ccEmails = [impEmail];
   } else if (key === "EVP Review") {
     to = ["K.Chodok (EVP)"]; toEmails = ["BhChodok@chg.co.th"]; cc = ["คุณพีท (Designer GM)"]; ccEmails = ["SangtNarin@chg.co.th"];
+  } else if (key === "Release SO") {
+    to = [mdsg.displayLabel, sample.designer]; toEmails = [...new Set([...mdsg.emails, desEmail])]; cc = [sample.importer]; ccEmails = [impEmail];
   } else if (key === "Goods Received") {
     to = [sample.importer]; toEmails = [impEmail]; cc = [sample.designer]; ccEmails = [desEmail];
   } else if (key === "Cancelled") {
@@ -93,6 +95,8 @@ export function buildClientEventPreviewMail(
       ["Items", `${sample.items} items`],
       ["ประชุม Brief", briefLabelTh(sample.brief)],
       ["Supplier", sample.supplier],
+      ...(sample.soNumber ? [["SO Number", sample.soNumber] as [string, string]] : []),
+      ...(sample.soReleasedDate ? [["วันที่ปล่อยตู้ (Release SO)", fmtThaiDate(sample.soReleasedDate)] as [string, string]] : []),
       ["Status", `${curStatus(sample)} › ${curSub(sample)}`],
     ],
     note: fb && ["Revising", "EVP Revising", "Info Incomplete", "Cancelled"].includes(key) ? fb.note : "",

@@ -21,7 +21,7 @@ export function DashOverallSection({ data }: { data: OverallDashboardData }) {
   const { setFilter, setJobsTab } = useTracker();
 
   const pendRows = data.statusRows.filter((x) =>
-    ["Open", "Draft AW", "Final AW", "Production"].includes(x.s)
+    ["Open", "Draft AW", "Final AW", "Production", "Release SO"].includes(x.s)
   );
   const restRows = data.statusRows.filter((x) => !pendRows.includes(x));
   const pn = pendRows.reduce((a, x) => a + x.n, 0);
@@ -39,11 +39,12 @@ export function DashOverallSection({ data }: { data: OverallDashboardData }) {
 
   return (
     <>
-      <SectionHeading num={1} title="ภาพรวมทุกส่วนงาน" sub="Import · MDSG · Designer · Production" />
+      <SectionHeading num={1} title="ภาพรวมทุกส่วนงาน" sub="Import · MDSG · Designer · Production · Release SO" />
       <div className="kpis" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))" }}>
         <KpiCard label="PI ทั้งหมด" value={data.totalPi} sub={`${data.totalItems.toLocaleString()} items`} color="var(--navy)" />
         <KpiCard label="งานที่ยังค้าง" value={data.pendingCount} sub={`${data.pendingItems.toLocaleString()} items · Open + Draft AW + Final AW`} color="var(--navy)" />
-        <KpiCard label="Production" value={data.prodCount} sub={`${data.prodItems.toLocaleString()} items · ส่งโรงงานแล้ว รอสินค้าเข้า`} color="var(--navy)" />
+        <KpiCard label="Production" value={data.prodCount} sub={`${data.prodItems.toLocaleString()} items · ส่งโรงงานแล้ว รอปล่อยตู้`} color="var(--navy)" />
+        <KpiCard label="Release SO (ปล่อยตู้)" value={data.releaseSoCount} sub={`${data.releaseSoItems.toLocaleString()} items · ปล่อยตู้แล้ว รอสินค้าเข้า`} color="#1D5E96" />
         <KpiCard label="Goods Received" value={data.grCount} sub={`${data.grItems.toLocaleString()} items · สินค้าเข้าแล้ว`} color="#2F8F6B" />
         <KpiCard label="Cancelled (ยกเลิก)" value={data.cancelledCount} sub={`${data.cancelledItems.toLocaleString()} items · ไม่นำไปคิด Performance`} color="#B4410C" />
         <KpiCard label="% On-time Overall" value={pctText(data.grOnTimeCount, data.grCount)} sub={`${data.grOnTimeCount} จาก ${data.grCount} PI ที่สินค้าเข้าแล้ว · PI Approval → Goods Received`} color="var(--blue-d)" />

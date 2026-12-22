@@ -38,7 +38,7 @@ async function loadLiveDirectoryUsers(): Promise<DirectoryUserRecord[]> {
 function computeDueForEvent(j: JobRecord, key: string, today: string, holidays: ReadonlySet<string>): string | null {
   if (key === "_create") return addWorkingDays(today, 2, holidays);
   if (key === "MDSG Review") return addWorkingDays(stageStart(j), 2, holidays);
-  if (key === "In Production") return addWorkingDays(today, (j.leadtime ?? 55) + 20, holidays);
+  if (key === "In Production") return addWorkingDays(today, j.leadtime ?? 55, holidays);
   const subDef = SUB_MAP[key as SubStatus];
   if (subDef && subDef.sla != null) return addWorkingDays(today, subDef.sla, holidays);
   return null;
@@ -87,6 +87,8 @@ export function buildMailData(
       ["Items", `${j.items} items`],
       ["ประชุม Brief", briefLabelTh(j.brief)],
       ["Supplier", j.supplier],
+      ...(j.soNumber ? [["SO Number", j.soNumber] as [string, string]] : []),
+      ...(j.soReleasedDate ? [["วันที่ปล่อยตู้ (Release SO)", fmtThaiDate(j.soReleasedDate)] as [string, string]] : []),
       ["Status", `${curStatus(j)} › ${curSub(j)}`],
     ],
     note: fb && ["Revising", "EVP Revising", "Info Incomplete", "Cancelled"].includes(key) ? fb.note : "",

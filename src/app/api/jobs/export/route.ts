@@ -38,7 +38,7 @@ export async function GET(req: Request) {
 
     if (q) {
       filtered = filtered.filter((j) =>
-        (j.jobNo + j.pi + j.brand + j.supplier + j.importer + j.designer).toLowerCase().includes(q)
+        (j.jobNo + j.pi + (j.poNumber ?? "") + (j.soNumber ?? "") + j.brand + j.supplier + j.importer + j.designer).toLowerCase().includes(q)
       );
     }
 

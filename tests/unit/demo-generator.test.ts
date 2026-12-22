@@ -48,8 +48,9 @@ describe("generateDemoJobs (1 sample job per Sub-Status)", () => {
     }
   });
 
-  it("attaches realistic production artifacts (leadtime, files, SKUs) for production and received jobs", () => {
+  it("attaches realistic production artifacts (leadtime, files, SKUs, SO) for production, release SO, and received jobs", () => {
     const inProd = jobs.find((j) => j.history.at(-1)?.sub === "In Production");
+    const releaseSo = jobs.find((j) => j.history.at(-1)?.sub === "Release SO");
     const received = jobs.find((j) => j.history.at(-1)?.sub === "Goods Received");
 
     expect(inProd?.leadtime).toBeGreaterThan(0);
@@ -57,8 +58,14 @@ describe("generateDemoJobs (1 sample job per Sub-Status)", () => {
     expect(inProd?.skus.length).toBeGreaterThan(0);
     expect(inProd?.files.length).toBeGreaterThanOrEqual(2);
 
+    expect(releaseSo?.leadtime).toBeGreaterThan(0);
+    expect(releaseSo?.soNumber).toBeTruthy();
+    expect(releaseSo?.soReleasedDate).toBeTruthy();
+    expect(releaseSo?.skus.length).toBeGreaterThan(0);
+
     expect(received?.leadtime).toBeGreaterThan(0);
     expect(received?.poNumber).toBeTruthy();
+    expect(received?.soNumber).toBeTruthy();
     expect(received?.skus.some((s) => Boolean(s.gr))).toBe(true);
   });
 });

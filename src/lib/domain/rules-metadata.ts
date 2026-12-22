@@ -26,7 +26,8 @@ export const RULE_STEPS: RuleStepItem[] = [
   { key: "EVP Revising", status: "Draft AW", title: "แก้ไขตามคอมเมนต์ EVP", role: "designer", startWhen: "EVP ไม่อนุมัติ", stopWhen: "ส่ง AW แก้ไข", slaOverride: null, source: "Input Data: 1 Day after getting feedback", state: "done", extraNote: "" },
   { key: "Final AW", status: "Final AW", title: "Submit Final AW", role: "designer", startWhen: "EVP อนุมัติ", stopWhen: "อัปโหลด Final AW (.ai / .pdf)", slaOverride: null, source: "Input Data: 1 Day after getting approval", state: "done", extraNote: "" },
   { key: "Send to Factory", status: "Production", title: "ส่ง AW ให้โรงงาน + Leadtime + SKU", role: "import", startWhen: "Submit Final AW", stopWhen: "บันทึก Leadtime + Upload SKU", slaOverride: null, source: "Input Data: 1 Day after receiving Final AW", state: "done", extraNote: "" },
-  { key: "In Production", status: "Production", title: "ผลิต + ขนส่ง", role: "factory", startWhen: "บันทึก Leadtime + SKU", stopWhen: "SKU แรกเข้า (API: PI + SKU)", slaOverride: "Leadtime + 20", source: "OLD: Inspection + Logistic 20 วัน", state: "done", extraNote: "Leadtime ตามที่ Import กรอก · นับเป็นวันทำงานเหมือนขั้นอื่น" },
+  { key: "In Production", status: "Production", title: "ผลิต (โรงงาน) · รอ Import กดปล่อยตู้", role: "import", startWhen: "บันทึก Leadtime + SKU", stopWhen: "Import กด Release SO (ปล่อยตู้)", slaOverride: "Leadtime", source: "Production Leadtime ตามที่ Import กรอก · นับเป็นวันทำงาน", state: "done", extraNote: "ค่าตั้งต้น 55 วันทำงาน (ตาม Pattern)" },
+  { key: "Release SO", status: "Release SO", title: "ปล่อยตู้ / ขนส่ง (Release SO)", role: "factory", startWhen: "Import กด Release SO (ปล่อยตู้)", stopWhen: "SKU แรกเข้า (API: PI + SKU)", slaOverride: 20, source: "OLD: Inspection + Logistic 20 วัน", state: "done", extraNote: "รอสินค้าเข้าคลังและ Sync Goods Received ผ่าน API" },
 ];
 
 export interface RuleKpiItem {
@@ -84,7 +85,8 @@ export const NOTIF_DEFS: NotifEventDef[] = [
   { key: "EVP Revising", whenLabel: "EVP ไม่อนุมัติ", toDesc: "Designer ของงาน", ccDesc: "Import เจ้าของงาน", todo: "แก้ไขตามคอมเมนต์ EVP", defaultMode: "ทันที" },
   { key: "Final AW", whenLabel: "EVP อนุมัติ AW", toDesc: "Designer ของงาน", ccDesc: "Import เจ้าของงาน", todo: "Submit Final AW (.ai / .pdf)", defaultMode: "ทันที" },
   { key: "Send to Factory", whenLabel: "Submit Final AW แล้ว", toDesc: "Import เจ้าของงาน", ccDesc: "–", todo: "ส่ง AW ให้โรงงาน + ใส่ Leadtime & SKU", defaultMode: "ทันที" },
-  { key: "In Production", whenLabel: "ส่งโรงงานแล้ว", toDesc: "Designer ของงาน", ccDesc: "–", todo: "แจ้งให้ทราบ · รอสินค้าเข้า", defaultMode: "ปิด" },
+  { key: "In Production", whenLabel: "ส่งโรงงานแล้ว", toDesc: "Designer ของงาน", ccDesc: "–", todo: "แจ้งให้ทราบ · เริ่มผลิต รอ Import กด Release SO", defaultMode: "ปิด" },
+  { key: "Release SO", whenLabel: "Import กด Release SO (ปล่อยตู้แล้ว)", toDesc: "MDSG (ตาม Sdept), Designer ของงาน", ccDesc: "Import เจ้าของงาน (+ หัวหน้าทีม)", todo: "แจ้งให้ทราบ · ปล่อยตู้สินค้าแล้ว รอสินค้าเข้า (Goods Received)", defaultMode: "ทันที" },
   { key: "Goods Received", whenLabel: "สินค้าเข้า (SKU แรก)", toDesc: "Import เจ้าของงาน", ccDesc: "Designer ของงาน", todo: "แจ้งให้ทราบ · ตรวจรับสินค้า", defaultMode: "ทันที" },
   { key: "Cancelled", whenLabel: "ยกเลิกงาน", toDesc: "Import เจ้าของงาน, Designer ของงาน", ccDesc: "–", todo: "แจ้งให้ทราบ · หยุดดำเนินการ", defaultMode: "ทันที" },
 ];

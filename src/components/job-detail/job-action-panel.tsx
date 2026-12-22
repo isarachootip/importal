@@ -11,6 +11,7 @@ import { fmtThaiDate } from "@/lib/domain/working-days";
 import { ActionFactoryAndGrView } from "./action-factory-form";
 import { ActionOpenAndDesignerForms } from "./action-open-steps-form";
 import { ActionReviewForm } from "./action-review-form";
+import { InProductionActionPanel } from "./in-production-panel";
 
 async function uploadSelectedFiles(files: File[]) {
   if (!files.length) return [];
@@ -60,11 +61,64 @@ export function JobActionPanel({ job }: { job: JobRecord }) {
 
   if (s === "Cancelled") return <>{head}<div className="notice">งานนี้ถูกยกเลิก · ไม่นำไปคิด Performance</div></>;
 
-  if (s === "Goods Received" || s === "In Production") {
+  if (s === "Goods Received" || s === "Release SO") {
     return (
       <>
         {head}
-        <ActionFactoryAndGrView job={job} mode={s} holidays={holidaySet} draft={activeDraft} busy={busy} showToast={showToast} onSaveDraft={(v, fn) => void saveDraftRemote(draftKey, v, fn)} onSubmitFactory={() => {}} onTriggerGrSync={() => void postTransition({ kind: "grSync" })} />
+        <ActionFactoryAndGrView
+          job={job}
+          mode={s}
+          today={today}
+          holidays={holidaySet}
+          draft={activeDraft}
+          busy={busy}
+          canEditSo={session.role === "import" || session.role === "admin"}
+          showToast={showToast}
+          onSaveDraft={(v, fn) => void saveDraftRemote(draftKey, v, fn)}
+          onSubmitFactory={() => {}}
+          onTriggerGrSync={() => void postTransition({ kind: "grSync" })}
+          onUpdateReleaseSo={async (p) => {
+            await postTransition({ kind: "updateReleaseSo", ...p });
+          }}
+        />
+      </>
+    );
+  }
+
+  if (s === "In Production") {
+    return (
+      <>
+        {head}
+        <InProductionActionPanel
+          job={job}
+          today={today}
+          holidays={holidaySet}
+          draftKey={draftKey}
+          activeDraft={activeDraft}
+          busy={busy}
+          role={session.role}
+          roleName={session.roleName}
+          showToast={showToast}
+          onSaveDraft={(v, fn) => void saveDraftRemote(draftKey, v, fn)}
+          onDeleteDraft={() => { void deleteDraftRemote(draftKey); showToast("ลบร่างแล้ว"); }}
+          onSwitchRole={(r) => void switchSession(r)}
+          onSubmitReleaseSo={async (p) => {
+            if (p.linkUrl && !/^https?:\/\/\S+$/i.test(p.linkUrl.trim())) {
+              showToast("Link ต้องขึ้นต้นด้วย http:// หรือ https://");
+              return;
+            }
+            const uploadedFiles = await uploadSelectedFiles(p.files);
+            await postTransition({
+              kind: "releaseSo",
+              soNumber: p.soNumber,
+              soReleasedDate: p.soReleasedDate,
+              linkUrl: p.linkUrl,
+              uploadedFiles,
+              note: p.note,
+            });
+          }}
+          onTriggerGrSync={() => void postTransition({ kind: "grSync" })}
+        />
       </>
     );
   }
@@ -96,7 +150,7 @@ export function JobActionPanel({ job }: { job: JobRecord }) {
       <DraftBanner draft={activeDraft} onDelete={() => { void deleteDraftRemote(draftKey); showToast("ลบร่างแล้ว"); }} />
 
       {s === "Send to Factory" ? (
-        <ActionFactoryAndGrView job={job} mode="Send to Factory" holidays={holidaySet} draft={activeDraft} busy={busy} showToast={showToast} onSaveDraft={(v, fn) => void saveDraftRemote(draftKey, v, fn)} onSubmitFactory={(p) => void postTransition({ kind: "factory", ...p })} onTriggerGrSync={() => {}} />
+        <ActionFactoryAndGrView job={job} mode="Send to Factory" today={today} holidays={holidaySet} draft={activeDraft} busy={busy} showToast={showToast} onSaveDraft={(v, fn) => void saveDraftRemote(draftKey, v, fn)} onSubmitFactory={(p) => void postTransition({ kind: "factory", ...p })} onTriggerGrSync={() => {}} />
       ) : s === "Import Review" || s === "MDSG Review" || s === "EVP Review" ? (
         <ActionReviewForm
           key={draftKey} job={job} mode={s === "Import Review" ? "imp" : s === "MDSG Review" ? "mdsg" : "evp"} draft={activeDraft} busy={busy}

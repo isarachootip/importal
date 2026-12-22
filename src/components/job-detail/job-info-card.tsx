@@ -102,6 +102,8 @@ export function JobInfoCard({ job }: { job: JobRecord }) {
         {itemCell("ประชุม Brief กับ Designer", briefLabelTh(job.brief))}
         {itemCell("Import", job.importer)}
         {job.poNumber && itemCell("PO Number", job.poNumber)}
+        {job.soNumber && itemCell("SO Number", job.soNumber)}
+        {job.soReleasedDate && itemCell("วันที่ปล่อยตู้ (Release SO)", fmtThaiDate(job.soReleasedDate))}
         {itemCell(
           "ร่างย่อย & Link Share Folder · Data for designing Packaging",
           (() => {

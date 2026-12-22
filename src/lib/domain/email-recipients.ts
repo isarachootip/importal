@@ -132,6 +132,15 @@ export function resolveEventRecipientsFromStaff(
     case "In Production":
       base = { to: [j.designer], toEmails: [desEmail], cc: [], ccEmails: [] };
       break;
+    case "Release SO":
+      includesImport = true;
+      base = {
+        to: [mdsg.displayLabel, j.designer],
+        toEmails: [...new Set([...mdsg.emails, desEmail])],
+        cc: [j.importer],
+        ccEmails: [impEmail],
+      };
+      break;
     case "Goods Received":
       includesImport = true;
       base = { to: [j.importer], toEmails: [impEmail], cc: [j.designer], ccEmails: [desEmail] };

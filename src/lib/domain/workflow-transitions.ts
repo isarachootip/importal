@@ -1,6 +1,7 @@
 import type { SubStatus } from "./aw-constants";
 import type { HistoryMark, JobFileEntry, JobRecord, JobSkuEntry } from "./job-types";
 import { curSub, importReviewResult, roundsCount } from "./sla-engine";
+import { appendFilesOrLink, applyReleaseSoTransition, type ReleaseSoInput } from "./workflow-release-so";
 
 export type TransitionInput =
   | { kind: "check"; actorRole: string; today: string; designer: string; brief: "Y" | "N"; availablePhoto: "Yes" | "No"; missingItems: string[]; note: string }
@@ -14,6 +15,7 @@ export type TransitionInput =
   | { kind: "evpfix"; actorRole: string; today: string; linkUrl?: string; uploadedFiles: JobFileEntry[]; note: string }
   | { kind: "final"; actorRole: string; today: string; uploadedFiles: JobFileEntry[]; note: string }
   | { kind: "factory"; actorRole: string; today: string; leadtime: number; poNumber?: string; skuFileName: string; skuStorageKey?: string | null; skus: JobSkuEntry[]; note: string }
+  | ReleaseSoInput
   | { kind: "grSync"; actorRole: string; today: string }
   | { kind: "cancel"; actorRole: string; today: string; reason: string; note: string };
 
@@ -22,31 +24,6 @@ export interface TransitionResult {
   nextSub: SubStatus;
   notifyEventKey: string | null;
   toastMessage: string;
-}
-
-function appendFilesOrLink(
-  files: JobFileEntry[],
-  linkUrl: string | undefined,
-  uploadedFiles: JobFileEntry[],
-  fallbackName: string | null,
-  role: string,
-  today: string
-): JobFileEntry[] {
-  const next = [...files];
-  const trimmed = linkUrl?.trim() ?? "";
-  if (trimmed) {
-    if (!/^https?:\/\/\S+$/i.test(trimmed)) {
-      throw new Error("Link ต้องขึ้นต้นด้วย http:// หรือ https://");
-    }
-    next.push({ name: trimmed, link: true, by: role, d: today });
-    if (uploadedFiles.length === 0) return next;
-  }
-  if (uploadedFiles.length > 0) {
-    uploadedFiles.forEach((f) => next.push(f));
-  } else if (fallbackName) {
-    next.push({ name: fallbackName, by: role, d: today });
-  }
-  return next;
 }
 
 export function applyJobTransition(source: JobRecord, input: TransitionInput): TransitionResult {
@@ -152,7 +129,10 @@ export function applyJobTransition(source: JobRecord, input: TransitionInput): T
       job.files.push({ name: input.skuFileName, storageKey: input.skuStorageKey ?? null, by: "import", d: input.today });
       const poTxt = job.poNumber ? ` · PO ${job.poNumber}` : "";
       pushMove("In Production", `ส่ง Final AW ให้โรงงาน · Leadtime ${input.leadtime} วัน${poTxt} · SKU ${job.skus.length} รายการ`, input.note);
-      return { job, nextSub: "In Production", notifyEventKey: "In Production", toastMessage: `บันทึกแล้ว · ${job.skus.length} SKU · ระบบจะเช็ก Goods Received ผ่าน API (PI + SKU)` };
+      return { job, nextSub: "In Production", notifyEventKey: "In Production", toastMessage: `บันทึกแล้ว · ${job.skus.length} SKU · เมื่อพร้อมปล่อยตู้ให้ Import กด Release SO` };
+    }
+    case "releaseSo": {
+      return applyReleaseSoTransition(job, input);
     }
     case "grSync": {
       const wait = job.skus.filter((s) => !s.gr);
@@ -161,11 +141,13 @@ export function applyJobTransition(source: JobRecord, input: TransitionInput): T
       const count = wait.length > 1 && first ? Math.ceil(wait.length / 2) : wait.length;
       wait.slice(0, count).forEach((s) => { s.gr = input.today; });
       const left = job.skus.filter((s) => !s.gr).length;
-      if (curSub(job) === "In Production") {
-        pushMove("Goods Received", `Auto Sync Goods Received (API: PI + SKU) · SKU แรกเข้า${left ? ` · รออีก ${left} SKU` : " · รับครบทุก SKU"}`, "", "gr", "system");
+      const prevSub = curSub(job);
+      if (prevSub === "Release SO" || prevSub === "In Production") {
+        const directNote = prevSub === "In Production" ? "รับสินค้าเข้าโดยยังไม่ได้กด Release SO" : "";
+        pushMove("Goods Received", `Auto Sync Goods Received (API: PI + SKU) · SKU แรกเข้า${left ? ` · รออีก ${left} SKU` : " · รับครบทุก SKU"}`, directNote, "gr", "system");
         return { job, nextSub: "Goods Received", notifyEventKey: "Goods Received", toastMessage: `SKU แรกเข้าแล้ว · บันทึกวันที่สินค้าเข้าของ PI${left ? ` · รออีก ${left} SKU` : ""}` };
       }
-      return { job, nextSub: curSub(job), notifyEventKey: null, toastMessage: left ? `API: รับแล้ว ${job.skus.length - left}/${job.skus.length} SKU` : "รับครบทุก SKU แล้ว" };
+      return { job, nextSub: prevSub, notifyEventKey: null, toastMessage: left ? `API: รับแล้ว ${job.skus.length - left}/${job.skus.length} SKU` : "รับครบทุก SKU แล้ว" };
     }
     case "cancel": {
       const note = [input.reason, input.note].filter(Boolean).join(" · ");

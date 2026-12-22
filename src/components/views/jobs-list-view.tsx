@@ -28,7 +28,7 @@ export function JobsListView() {
   );
 
   const counts = useMemo(() => {
-    const out: Record<MainStatus, number> = { Open: 0, "Draft AW": 0, "Final AW": 0, Production: 0, "Goods Received": 0, Cancelled: 0 };
+    const out: Record<MainStatus, number> = { Open: 0, "Draft AW": 0, "Final AW": 0, Production: 0, "Release SO": 0, "Goods Received": 0, Cancelled: 0 };
     baseFiltered.forEach((j) => { out[curStatus(j)]++; });
     return out;
   }, [baseFiltered]);
@@ -39,7 +39,7 @@ export function JobsListView() {
     else if (jobsTab) F = F.filter((j) => curStatus(j) === jobsTab);
     if (jobsQuery.trim()) {
       const q = jobsQuery.trim().toLowerCase();
-      F = F.filter((j) => (j.jobNo + j.pi + j.brand + j.supplier + j.importer + j.designer).toLowerCase().includes(q));
+      F = F.filter((j) => (j.jobNo + j.pi + (j.poNumber ?? "") + (j.soNumber ?? "") + j.brand + j.supplier + j.importer + j.designer).toLowerCase().includes(q));
     }
     return F.sort((a, b) => b.piDate.localeCompare(a.piDate));
   }, [baseFiltered, jobsTab, jobsQuery, today, holidaySet]);

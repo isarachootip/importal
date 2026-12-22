@@ -18,9 +18,11 @@ model PackagingJob {
   folderUrls    String[] @default([])
   subDrafts     Json     @default("[]")
   hasPhotoShoot Boolean  @default(false)
-  leadtimeDays  Int?
-  poNumber      String?
-  skuFileName   String?
+  leadtimeDays   Int?
+  poNumber       String?
+  soNumber       String?
+  soReleasedDate String?
+  skuFileName    String?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 

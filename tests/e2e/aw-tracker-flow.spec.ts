@@ -120,6 +120,12 @@ test.describe("Thaiwatsadu Packaging Tracking — Full E2E Verification", () => 
     await expect(mainArea.getByText(/อ่านได้/)).toBeVisible();
     await mainArea.getByRole("button", { name: "บันทึก", exact: true }).click();
 
+    // 7b. Import: Release SO (ปล่อยตู้) -> Goods Received
+    await expect(mainArea.getByRole("button", { name: /ยืนยัน Release SO/ })).toBeVisible();
+    await mainArea.getByPlaceholder("เช่น SO-2026-001").fill("SO-E2E-888");
+    await mainArea.getByRole("button", { name: /ยืนยัน Release SO/ }).click();
+    await expect(mainArea.getByText(/ปล่อยตู้สินค้าแล้ว \(Release SO\)/)).toBeVisible();
+
     await expect(mainArea.getByRole("button", { name: /จำลองเรียก API Goods Received/ })).toBeVisible();
     await mainArea.getByRole("button", { name: /จำลองเรียก API Goods Received/ }).click();
     await expect(mainArea.getByText(/สินค้าเข้าแล้วเมื่อ/)).toBeVisible();

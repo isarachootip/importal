@@ -23,7 +23,14 @@ import { JobActionPanel } from "./job-action-panel";
 import { JobInfoCard } from "./job-info-card";
 import { JobTimelineAndFiles } from "./job-timeline-files";
 
-const MAIN_STEPS: MainStatus[] = ["Open", "Draft AW", "Final AW", "Production", "Goods Received"];
+const MAIN_STEPS: Array<{ key: MainStatus; label: string; sub?: string }> = [
+  { key: "Open", label: "Open" },
+  { key: "Draft AW", label: "Draft AW" },
+  { key: "Final AW", label: "Final AW" },
+  { key: "Production", label: "Production" },
+  { key: "Release SO", label: "Release SO", sub: "ปล่อยตู้" },
+  { key: "Goods Received", label: "Goods Received" },
+];
 
 export function JobDetailView({ jobId }: { jobId: string }) {
   const { jobs, session, today, holidaySet, setCancelJobId } = useTracker();
@@ -41,7 +48,7 @@ export function JobDetailView({ jobId }: { jobId: string }) {
   }
 
   const st = curStatus(job);
-  const ci = MAIN_STEPS.indexOf(st);
+  const ci = MAIN_STEPS.findIndex((step) => step.key === st);
   const grDate = dateOfMark(job, "gr");
   const used = diffWorkingDays(job.piDate, grDate ?? today, holidaySet);
   const tot = totalSla(job);
@@ -101,9 +108,10 @@ export function JobDetailView({ jobId }: { jobId: string }) {
             const done = i < ci || st === "Goods Received";
             const cur = i === ci && st !== "Goods Received";
             return (
-              <div key={m} className={`stp${done ? " done" : cur ? " cur" : ""}`}>
+              <div key={m.key} className={`stp${done ? " done" : cur ? " cur" : ""}`}>
                 <div className="c">{done ? "✓" : i + 1}</div>
-                {m}
+                <div>{m.label}</div>
+                {m.sub && <div style={{ fontSize: 11, opacity: 0.85, marginTop: 1 }}>{m.sub}</div>}
               </div>
             );
           })}

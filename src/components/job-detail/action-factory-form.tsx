@@ -8,19 +8,24 @@ import { ProductionAndGrStatusView, SkuListTable } from "./sku-list-and-gr-statu
 export function ActionFactoryAndGrView({
   job,
   mode,
+  today,
   holidays,
   draft,
   busy,
+  canEditSo = false,
   showToast,
   onSaveDraft,
   onSubmitFactory,
   onTriggerGrSync,
+  onUpdateReleaseSo,
 }: {
   job: JobRecord;
-  mode: "Send to Factory" | "In Production" | "Goods Received";
+  mode: "Send to Factory" | "In Production" | "Release SO" | "Goods Received";
+  today: string;
   holidays: ReadonlySet<string>;
   draft: DraftData | undefined;
   busy: boolean;
+  canEditSo?: boolean;
   showToast: (msg: string) => void;
   onSaveDraft: (values: Record<string, string | boolean>, fileNames: string[]) => void;
   onSubmitFactory: (payload: {
@@ -32,6 +37,7 @@ export function ActionFactoryAndGrView({
     note: string;
   }) => void;
   onTriggerGrSync: () => void;
+  onUpdateReleaseSo?: (payload: { soNumber: string; soReleasedDate: string; note: string }) => Promise<void> | void;
 }) {
   const [sentChecked, setSentChecked] = useState(() => draft?.v.sentChecked !== false);
   const [leadtime, setLeadtime] = useState<number>(() => (draft?.v.leadtime ? Number(draft.v.leadtime) || 55 : 55));
@@ -39,8 +45,19 @@ export function ActionFactoryAndGrView({
   const [note, setNote] = useState<string>(() => (typeof draft?.v.note === "string" ? draft.v.note : ""));
   const [skuDraft, setSkuDraft] = useState<{ file: string; storageKey: string | null; list: JobSkuEntry[]; warn: string[] } | null>(null);
 
-  if (mode === "Goods Received" || mode === "In Production") {
-    return <ProductionAndGrStatusView job={job} mode={mode} holidays={holidays} busy={busy} onTriggerGrSync={onTriggerGrSync} />;
+  if (mode === "Goods Received" || mode === "Release SO" || mode === "In Production") {
+    return (
+      <ProductionAndGrStatusView
+        job={job}
+        mode={mode}
+        today={today}
+        holidays={holidays}
+        busy={busy}
+        canEditSo={canEditSo}
+        onTriggerGrSync={onTriggerGrSync}
+        onUpdateReleaseSo={onUpdateReleaseSo}
+      />
+    );
   }
 
   async function handleSkuUpload(file: File | undefined) {

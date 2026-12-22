@@ -19,6 +19,7 @@ export type DemoStepKey =
   | "evpApprove"
   | "submitFinal"
   | "sendFactory"
+  | "releaseSo"
   | "goodsReceived"
   | "cancel";
 
@@ -48,6 +49,7 @@ export const DEMO_STEP_PRESETS: Record<DemoStepKey, DemoStepDef> = {
   evpApprove: { sub: "Final AW", by: "evp", act: "EVP อนุมัติ AW" },
   submitFinal: { sub: "Send to Factory", by: "designer", act: "Submit Final AW (.ai / .pdf)", mark: "final" },
   sendFactory: { sub: "In Production", by: "import", act: "ส่ง Final AW ให้โรงงาน · Leadtime 45 วัน · Upload SKU number แล้ว" },
+  releaseSo: { sub: "Release SO", by: "import", act: "Release SO (ปล่อยตู้) · SO-2026-0412", mark: "releaseSo" },
   goodsReceived: { sub: "Goods Received", by: "system", act: "Auto Sync PO · Goods received date", mark: "gr" },
   cancel: { sub: "Cancelled", by: "import", act: "ยกเลิกงาน", note: "ยกเลิก PI" },
 };
@@ -70,6 +72,7 @@ export interface SampleJobSpec {
   steps: Array<[DemoStepKey, number]>;
   leadtime?: number;
   poNumber?: string;
+  soNumber?: string;
 }
 
 export const SAMPLE_JOB_SPECS: readonly SampleJobSpec[] = [
@@ -166,12 +169,20 @@ export const SAMPLE_JOB_SPECS: readonly SampleJobSpec[] = [
     steps: [["confirmInfo", 2], ["draft1", 8], ["importPass", 1], ["mdsgConfirm", 1], ["presentAw", 1], ["evpApprove", 1], ["submitFinal", 1], ["sendFactory", 1]],
   },
   {
+    targetSub: "Release SO",
+    bu: "TWD", supplier: "Supplier A (CN)", brand: "Kassa Hotel", pattern: 4, sdepts: [401],
+    items: 12, license: "ไม่มี", packages: ["Color Box", "Sticker"],
+    importer: "คุณหมู", designer: "คุณพีท", brief: "N", leadPiDays: 3, ageDays: 6,
+    leadtime: 45, poNumber: "PO-2026-0719", soNumber: "SO-2026-0412",
+    steps: [["confirmInfo", 2], ["draft1", 7], ["importPass", 1], ["mdsgConfirm", 1], ["presentAw", 1], ["evpApprove", 1], ["submitFinal", 1], ["sendFactory", 1], ["releaseSo", 38]],
+  },
+  {
     targetSub: "Goods Received",
     bu: "TWD", supplier: "Supplier A (CN)", brand: "Kassa", pattern: 2, sdepts: [102],
     items: 8, license: "ไม่มี", packages: ["Color Box", "Sticker"],
     importer: "คุณหมู", designer: "คุณพีท", brief: "N", leadPiDays: 2, ageDays: 5,
-    leadtime: 45, poNumber: "PO-2026-0601",
-    steps: [["confirmInfo", 2], ["draft1", 6], ["importPass", 1], ["mdsgConfirm", 1], ["presentAw", 1], ["evpFail", 1], ["evpResend", 1], ["evpApprove", 1], ["submitFinal", 1], ["sendFactory", 1], ["goodsReceived", 60]],
+    leadtime: 45, poNumber: "PO-2026-0601", soNumber: "SO-2026-0305",
+    steps: [["confirmInfo", 2], ["draft1", 6], ["importPass", 1], ["mdsgConfirm", 1], ["presentAw", 1], ["evpFail", 1], ["evpResend", 1], ["evpApprove", 1], ["submitFinal", 1], ["sendFactory", 1], ["releaseSo", 42], ["goodsReceived", 18]],
   },
   {
     targetSub: "Cancelled",

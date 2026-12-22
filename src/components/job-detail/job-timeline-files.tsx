@@ -6,7 +6,7 @@ import type { JobRecord } from "@/lib/domain/job-types";
 import { isOpenJob, slaOf } from "@/lib/domain/sla-engine";
 import { diffWorkingDays, fmtThaiDate } from "@/lib/domain/working-days";
 
-const TRACKED_SUBS: SubStatus[] = [...STEP_SUBS, "In Production"];
+const TRACKED_SUBS: SubStatus[] = [...STEP_SUBS, "In Production", "Release SO"];
 
 export function JobTimelineAndFiles({
   job,

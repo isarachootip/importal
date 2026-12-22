@@ -127,6 +127,8 @@ export async function resetDemoJobsInDb(prisma: PrismaClient): Promise<number> {
         hasPhotoShoot: j.photo,
         leadtimeDays: j.leadtime ?? null,
         poNumber: j.poNumber ?? null,
+        soNumber: j.soNumber ?? null,
+        soReleasedDate: j.soReleasedDate ?? null,
         skuFileName: j.skuFile ?? null,
         history: {
           create: j.history.map((h, idx) => ({

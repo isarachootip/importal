@@ -21,7 +21,8 @@ const SWIMLANE_ROWS: Array<[string, Record<number, SwimCell>]> = [
   ["", { 2: ["EVP Approve?", "1 วัน", "dec", "No → แก้ไข"], 3: ["แก้ไข Draft (EVP)", "1 วัน"] }],
   ["Final AW", { 3: ["Submit Final AW (.ai / .pdf)", "1 วัน"] }],
   ["Production", { 1: ["ส่ง Final AW ให้โรงงาน + ใส่ Leadtime, PO & Upload SKU number", "1 วัน"] }],
-  ["", { 5: ["ผลิต / ขนส่ง", "Leadtime + 20 วัน"] }],
+  ["", { 5: ["โรงงานผลิตสินค้า", "Leadtime (55 วัน)"] }],
+  ["Release SO", { 1: ["Import กด Release SO (ปล่อยตู้)", "แจ้งปล่อยตู้ + SO No."], 5: ["ขนส่ง / Inspection", "20 วัน"] }],
   ["Goods Received", { 0: ["Auto Sync PO · Goods received date", ""] }],
 ];
 
@@ -123,7 +124,7 @@ export function WorkflowView() {
                   <td><b>{k}</b></td>
                   <td>{v.roles.map((r) => ROLE_TH[r] ?? r).join(" / ") || "–"}</td>
                   <td>{v.label}</td>
-                  <td className="r">{v.sla != null ? v.sla : k === "In Production" ? "Leadtime + 20" : "–"}</td>
+                  <td className="r">{v.sla != null ? v.sla : k === "In Production" ? "Leadtime" : "–"}</td>
                 </tr>
               ))}
             </tbody>

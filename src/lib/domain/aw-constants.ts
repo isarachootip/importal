@@ -82,14 +82,15 @@ export const ROLE_TH: Record<string, string> = {
   admin: "Admin",
 };
 
-export type MainStatus = "Open" | "Draft AW" | "Final AW" | "Production" | "Goods Received" | "Cancelled";
-export const STATUS_LIST: MainStatus[] = ["Open", "Draft AW", "Final AW", "Production", "Goods Received", "Cancelled"];
+export type MainStatus = "Open" | "Draft AW" | "Final AW" | "Production" | "Release SO" | "Goods Received" | "Cancelled";
+export const STATUS_LIST: MainStatus[] = ["Open", "Draft AW", "Final AW", "Production", "Release SO", "Goods Received", "Cancelled"];
 
 export const STATUS_COLORS: Record<MainStatus, string> = {
   "Open": "#7A7276",
   "Draft AW": "#B84A5B",
   "Final AW": "#9E1F32",
   "Production": "#7B1120",
+  "Release SO": "#1D5E96",
   "Goods Received": "#2F8F6B",
   "Cancelled": "#C2541A",
 };
@@ -99,7 +100,7 @@ export type SubStatus =
   | "Drafting" | "Import Review" | "MDSG Review" | "Revising"
   | "Present AW" | "EVP Review" | "EVP Revising"
   | "Final AW" | "Send to Factory" | "In Production"
-  | "Goods Received" | "Cancelled";
+  | "Release SO" | "Goods Received" | "Cancelled";
 
 export interface SubStatusDef {
   st: MainStatus;
@@ -121,7 +122,8 @@ export const SUB_MAP: Record<SubStatus, SubStatusDef> = {
   "EVP Revising": { st: "Draft AW", roles: ["designer"], sla: 1, label: "แก้ไขตามคอมเมนต์ EVP" },
   "Final AW": { st: "Final AW", roles: ["designer"], sla: 1, label: "Submit Final AW" },
   "Send to Factory": { st: "Production", roles: ["import"], sla: 1, label: "ส่ง AW ให้โรงงาน + ใส่ Leadtime & SKU number" },
-  "In Production": { st: "Production", roles: ["factory"], sla: null, label: "โรงงานผลิต / ขนส่ง (รอ Sync PO)" },
+  "In Production": { st: "Production", roles: ["import"], sla: null, label: "โรงงานผลิต · รอ Import กด Release SO (ปล่อยตู้)" },
+  "Release SO": { st: "Release SO", roles: ["factory"], sla: 20, label: "ปล่อยตู้สินค้าแล้ว · ขนส่ง / Inspection (รอ Sync PO)" },
   "Goods Received": { st: "Goods Received", roles: [], sla: null, label: "สินค้าเข้าแล้ว" },
   "Cancelled": { st: "Cancelled", roles: [], sla: null, label: "ยกเลิกงาน" },
 };
@@ -145,6 +147,8 @@ export const NEXT_ACTION_LABEL: Partial<Record<SubStatus, string>> = {
   "EVP Review": "EVP อนุมัติ",
   "EVP Revising": "แก้ตาม EVP",
   "Final AW": "Submit Final AW",
+  "Send to Factory": "ส่งโรงงาน + SKU",
+  "In Production": "Release SO (ปล่อยตู้)",
 };
 
 export function sdeptLabel(code: number): string {

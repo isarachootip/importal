@@ -51,6 +51,8 @@ export function mapDbJobToRecord(row: DbJobWithRelations): JobRecord {
     photo: row.hasPhotoShoot,
     leadtime: row.leadtimeDays,
     poNumber: row.poNumber,
+    soNumber: row.soNumber,
+    soReleasedDate: row.soReleasedDate,
     skuFile: row.skuFileName,
     history: row.history.map((h) => ({
       id: h.id,

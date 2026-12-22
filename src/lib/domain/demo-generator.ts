@@ -91,11 +91,15 @@ function buildSampleJob(
       job.skuFile = `SKU_${jobNo}.xlsx`;
       job.files.push({ name: job.skuFile, by: "import", d: cursor });
     }
+    if (key === "releaseSo") {
+      job.soNumber = spec.soNumber ?? `SO-${piDate.slice(0, 4)}-${String(index + 1).padStart(4, "0")}`;
+      job.soReleasedDate = cursor;
+    }
   }
 
   const finalDate = job.history.find((h) => h.mark === "final")?.d;
   const lastSub = job.history.at(-1)?.sub;
-  if (finalDate && (lastSub === "In Production" || lastSub === "Goods Received")) {
+  if (finalDate && (lastSub === "In Production" || lastSub === "Release SO" || lastSub === "Goods Received")) {
     const rr = createRng(hashString(jobNo));
     const grDate = job.history.find((h) => h.mark === "gr")?.d ?? null;
     const skuCount = Math.min(job.items, 12);

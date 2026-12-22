@@ -32,6 +32,8 @@ export interface OverallDashboardData {
   pendingItems: number;
   prodCount: number;
   prodItems: number;
+  releaseSoCount: number;
+  releaseSoItems: number;
   grCount: number;
   grItems: number;
   cancelledCount: number;
@@ -59,6 +61,7 @@ export function computeOverallDashboard(
   const grOn = gr.filter((j) => diffWorkingDays(j.piDate, dateOfMark(j, "gr"), holidays) <= totalSla(j));
   const pending = jobs.filter((j) => ["Open", "Draft AW", "Final AW"].includes(curStatus(j)));
   const prod = jobs.filter((j) => curStatus(j) === "Production");
+  const releaseSo = jobs.filter((j) => curStatus(j) === "Release SO");
   const cancelled = jobs.filter((j) => curSub(j) === "Cancelled");
 
   const statusRows = STATUS_LIST.map((s) => {
@@ -66,7 +69,7 @@ export function computeOverallDashboard(
     return { s, n: L.length, it: sumItems(L) };
   });
 
-  const allPendingSubs: SubStatus[] = [...STEP_SUBS, "In Production"];
+  const allPendingSubs: SubStatus[] = [...STEP_SUBS, "In Production", "Release SO"];
   const subBottlenecks = allPendingSubs
     .map((s) => ({
       s,
@@ -120,6 +123,8 @@ export function computeOverallDashboard(
     pendingItems: sumItems(pending),
     prodCount: prod.length,
     prodItems: sumItems(prod),
+    releaseSoCount: releaseSo.length,
+    releaseSoItems: sumItems(releaseSo),
     grCount: gr.length,
     grItems: sumItems(gr),
     cancelledCount: cancelled.length,

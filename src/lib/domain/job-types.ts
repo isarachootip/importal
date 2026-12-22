@@ -1,6 +1,6 @@
 import type { MainStatus, SubStatus } from "./aw-constants";
 
-export type HistoryMark = "create" | "info" | "fail" | "confirm" | "final" | "gr";
+export type HistoryMark = "create" | "info" | "fail" | "confirm" | "final" | "releaseSo" | "gr";
 
 export interface HistoryEntry {
   id?: string;
@@ -77,6 +77,8 @@ export interface JobRecord {
   photo: boolean;
   leadtime?: number | null;
   poNumber?: string | null;
+  soNumber?: string | null;
+  soReleasedDate?: string | null;
   skuFile?: string | null;
   history: HistoryEntry[];
   edits: EditLogEntry[];

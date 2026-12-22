@@ -37,7 +37,7 @@ const DEPTS_DEF: Array<[string, string, Array<[string, string]>]> = [
   ["photographer", "Photographer", [["Photo Shoot", "ถ่ายรูปสินค้า"]]],
   ["mdsg", "Import + MDSG · ตรวจ Draft ร่วม", [["_review", "ตรวจ Draft (Import → MDSG)"], ["_revI", "ส่วนของ Import"], ["_revM", "ส่วนของ MDSG"]]],
   ["evp", "EVP MDSG", [["EVP Review", "พิจารณาอนุมัติ AW"]]],
-  ["factory", "Factory / Logistic", [["In Production", "ผลิต + ขนส่ง (Leadtime + 20)"]]],
+  ["factory", "Factory / Logistic", [["In Production", "ผลิต (Leadtime)"], ["Release SO", "ปล่อยตู้ / ขนส่ง (Release SO)"]]],
 ];
 
 export function computeImprovementDashboard(
@@ -67,7 +67,7 @@ export function computeImprovementDashboard(
       if (n1 && e.sub !== "Import Review" && e.sub !== "MDSG Review") {
         const def = SUB_MAP[e.sub as SubStatus];
         if (def && (def.sla != null || e.sub === "In Production")) {
-          const sla = e.sub === "In Production" ? (j.leadtime ?? 55) + 20 : def.sla;
+          const sla = e.sub === "In Production" ? (j.leadtime ?? 55) : def.sla;
           add(e.sub, diffWorkingDays(e.d, n1.d, holidays), sla, e.d);
         }
       }

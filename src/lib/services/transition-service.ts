@@ -9,6 +9,7 @@ import { todayBangkok } from "@/lib/domain/working-days";
 import type { TransitionActionSchema } from "@/lib/validations/aw-schemas";
 import { dispatchJobNotification } from "./email-service";
 import { fetchHolidaySet, getJobByIdOrCode, JOB_INCLUDE, mapDbJobToRecord } from "./job-service";
+import { executeUpdateReleaseSo } from "./release-so-service";
 
 function toDomainFiles(
   files: Array<{ name: string; storageKey?: string | null; mimeType?: string | null; sizeBytes?: number | null }>,
@@ -38,11 +39,19 @@ export async function executeJobTransition(
   const draftKeyBefore = `act:${existing.id}:${currentSub}`;
   const today = todayBangkok();
 
+  if (action.kind === "updateReleaseSo") {
+    return executeUpdateReleaseSo(existing, action, session, today);
+  }
+
   if (action.kind === "cancel") {
     if (session.role !== "import" && session.role !== "mgmt" && session.role !== "admin") {
       throw new Error("ยกเลิกงานได้เฉพาะ Import, ผู้บริหาร หรือ Admin เท่านั้น");
     }
     if (!isOpenJob(existing)) throw new Error("งานนี้ปิดหรือยกเลิกไปแล้ว");
+  } else if (action.kind === "releaseSo") {
+    if (session.role !== "import" && session.role !== "admin") {
+      throw new Error("ขั้นตอนนี้รอ Import ดำเนินการ");
+    }
   } else if (action.kind !== "grSync") {
     const allowedRoles = SUB_MAP[currentSub].roles;
     if (!allowedRoles.includes(session.role)) {
@@ -90,6 +99,14 @@ export async function executeJobTransition(
     case "factory":
       domainInput = { ...action, actorRole: session.role, today };
       break;
+    case "releaseSo":
+      domainInput = {
+        ...action,
+        actorRole: session.role,
+        today,
+        uploadedFiles: toDomainFiles(action.uploadedFiles, session.role, today),
+      };
+      break;
     case "grSync":
       domainInput = { kind: "grSync", actorRole: "system", today };
       break;
@@ -132,6 +149,8 @@ export async function executeJobTransition(
         hasPhotoShoot: result.job.photo,
         leadtimeDays: result.job.leadtime ?? null,
         poNumber: result.job.poNumber ?? null,
+        soNumber: result.job.soNumber ?? null,
+        soReleasedDate: result.job.soReleasedDate ?? null,
         skuFileName: result.job.skuFile ?? null,
         history: {
           create: newHistoryItems.map((h, idx) => ({

@@ -134,6 +134,20 @@ export const TransitionActionSchema = z.discriminatedUnion("kind", [
     skus: z.array(SkuEntrySchema).min(1, "กรุณา Upload SKU number อย่างน้อย 1 รายการ"),
     note: z.string().max(1000).default(""),
   }),
+  z.object({
+    kind: z.literal("releaseSo"),
+    soNumber: z.string().trim().max(80).optional().default(""),
+    soReleasedDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "กรุณาระบุวันที่ปล่อยตู้").optional(),
+    linkUrl: z.string().trim().optional().default(""),
+    uploadedFiles: z.array(UploadedFileMetaSchema).default([]),
+    note: z.string().max(1000).default(""),
+  }),
+  z.object({
+    kind: z.literal("updateReleaseSo"),
+    soNumber: z.string().trim().max(80).optional().default(""),
+    soReleasedDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "กรุณาระบุวันที่ปล่อยตู้"),
+    note: z.string().max(1000).default(""),
+  }),
   z.object({ kind: z.literal("grSync") }),
   z.object({
     kind: z.literal("cancel"),

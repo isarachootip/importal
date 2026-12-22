@@ -47,7 +47,7 @@ export function dayInStage(j: JobRecord, today: string, holidays: ReadonlySet<st
 
 export function slaOf(j: JobRecord, sub?: SubStatus): number | null {
   const target = sub ?? curSub(j);
-  if (target === "In Production") return (j.leadtime ?? 55) + 20;
+  if (target === "In Production") return j.leadtime ?? 55;
   return SUB_MAP[target].sla;
 }
 

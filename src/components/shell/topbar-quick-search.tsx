@@ -50,6 +50,8 @@ export function TopbarQuickSearch() {
         const hay = [
           j.jobNo,
           j.pi,
+          j.poNumber ?? "",
+          j.soNumber ?? "",
           j.brand,
           j.supplier,
           j.importer,
