@@ -40,11 +40,18 @@ export function getFallbackDirectoryUsers(): DirectoryUserRecord[] {
   }));
 }
 
-function findUser(staff: DirectoryUserRecord[], name: string): DirectoryUserRecord | undefined {
-  const exact = staff.find(
-    (u) => formatUniqueUserLabel(u, staff) === name || u.displayName === name || u.nickname === name
-  );
-  return exact;
+function findUser(
+  staff: DirectoryUserRecord[],
+  name: string,
+  preferredRole?: string
+): DirectoryUserRecord | undefined {
+  const matches = (u: DirectoryUserRecord) =>
+    formatUniqueUserLabel(u, staff) === name || u.displayName === name || u.nickname === name;
+  if (preferredRole) {
+    const byRole = staff.find((u) => u.role === preferredRole && matches(u));
+    if (byRole) return byRole;
+  }
+  return staff.find(matches);
 }
 
 function appendUnique(
@@ -81,8 +88,8 @@ export function resolveEventRecipientsFromStaff(
   staffList: DirectoryUserRecord[]
 ): ResolvedEventRecipients {
   const active = staffList.filter((u) => u.isActive);
-  const impUser = findUser(active, j.importer) ?? findUser(staffList, j.importer);
-  const desUser = findUser(active, j.designer) ?? findUser(staffList, j.designer);
+  const impUser = findUser(active, j.importer, "import") ?? findUser(staffList, j.importer, "import");
+  const desUser = findUser(active, j.designer, "designer") ?? findUser(staffList, j.designer, "designer");
 
   const impEmail = impUser?.email ?? "import@chg.co.th";
   const desEmail = desUser?.email ?? "designer@chg.co.th";

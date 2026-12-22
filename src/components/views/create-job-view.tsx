@@ -12,7 +12,7 @@ import { useCreateJobDrafts } from "@/components/forms/use-create-job-drafts";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { DraftBanner, SaveDraftButton } from "@/components/ui/status-badges";
 import { isCreateDraftAuthorizedRole, matchesDraftSearch } from "@/lib/domain/create-drafts";
-import { resolveAllowedSdepts } from "@/lib/domain/team-access";
+import { isAllSdeptImportTeam, resolveAllowedSdepts } from "@/lib/domain/team-access";
 
 export function CreateJobView({ initialDraftKey = null }: { initialDraftKey?: string | null }) {
   const router = useRouter();
@@ -103,12 +103,16 @@ export function CreateJobView({ initialDraftKey = null }: { initialDraftKey?: st
                 </span>
               )}
             </div>
-            {allowedSdepts !== null && (
+            {allowedSdepts !== null ? (
               <div className="info" style={{ marginBottom: 14, padding: "10px 14px" }}>
                 สร้างงานได้เฉพาะกลุ่มสินค้าที่รับผิดชอบ
                 {session.teamName ? <> · ทีม <b>{session.teamName}</b></> : null} ({allowedSdepts.length} Sdept)
               </div>
-            )}
+            ) : session.role === "import" && isAllSdeptImportTeam(session.teamName) ? (
+              <div className="info" style={{ marginBottom: 14, padding: "10px 14px" }}>
+                ทีม <b>{session.teamName}</b> · ดูแลทุกกลุ่มสินค้า (All Sdept)
+              </div>
+            ) : null}
             <JobFormFields
               values={values}
               today={today}

@@ -5,7 +5,7 @@ import React, { useState } from "react";
 import { useTracker } from "@/components/context/tracker-context";
 import { ROLES_META } from "@/lib/domain/aw-constants";
 import type { TrackerRoleKey } from "@/lib/domain/directory-import-design";
-import { formatUniqueUserLabel } from "@/lib/domain/team-access";
+import { formatUniqueUserLabel, isAllSdeptImportTeam } from "@/lib/domain/team-access";
 
 const ROLE_ORDER: TrackerRoleKey[] = ["import", "designer", "mdsg", "evp", "photographer", "mgmt", "admin"];
 
@@ -80,7 +80,13 @@ export function LoginDirectoryView() {
                   <td className="nw"><span className="chip neu">{u.orgLevel}</span></td>
                   <td className="nw">{u.role === "admin" ? <span className="chip ok">Admin</span> : "User"}</td>
                   <td className="hint">{u.teamName || u.jobTitle || "–"}</td>
-                  <td className="hint">{u.sdeptCodes.length > 0 ? u.sdeptCodes.join(", ") : "–"}</td>
+                  <td className="hint">
+                    {u.sdeptCodes.length > 0
+                      ? u.sdeptCodes.join(", ")
+                      : isAllSdeptImportTeam(u.teamName)
+                        ? "All Sdept"
+                        : "–"}
+                  </td>
                   <td className="r">
                     <button
                       type="button"

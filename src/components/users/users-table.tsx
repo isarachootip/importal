@@ -2,6 +2,7 @@
 
 import React from "react";
 import type { StaffClientEntry } from "@/components/context/tracker-context-types";
+import { isAllSdeptImportTeam } from "@/lib/domain/team-access";
 import { ORG_LEVEL_LABELS, ROLE_LABELS } from "./team-style-helpers";
 
 interface UsersTableProps {
@@ -69,12 +70,16 @@ export function UsersTable({
                   </td>
                   <td style={{ fontSize: 12 }}>
                     {u.productGroup && <div>{u.productGroup}</div>}
-                    {u.sdeptCodes.length > 0 && (
+                    {u.sdeptCodes.length > 0 ? (
                       <div className="hint" style={{ fontSize: 11 }}>
                         Sdept: {u.sdeptCodes.join(", ")}
                       </div>
-                    )}
-                    {!u.productGroup && u.sdeptCodes.length === 0 && "–"}
+                    ) : isAllSdeptImportTeam(u.teamName) ? (
+                      <div className="hint" style={{ fontSize: 11 }}>
+                        Sdept: All Sdept
+                      </div>
+                    ) : null}
+                    {!u.productGroup && u.sdeptCodes.length === 0 && !isAllSdeptImportTeam(u.teamName) && "–"}
                   </td>
                   <td className="nw">
                     <span className={`chip ${u.isActive ? "ok" : "bad"}`}>

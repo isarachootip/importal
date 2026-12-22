@@ -3,6 +3,7 @@ import { DESIGNER_STAFF, IMPORT_STAFF, SDEPT_MASTER, SPECIAL_STAFF, type StaffMe
 import { MDSG_STAFF } from "@/lib/domain/directory-mdsg";
 import { generateDemoJobs } from "@/lib/domain/demo-generator";
 import { NOTIF_DEFS } from "@/lib/domain/rules-metadata";
+import { IMPORT_TEAM_HOUSEHOLD } from "@/lib/domain/team-access";
 import { HOL_DEFAULT, todayBangkok } from "@/lib/domain/working-days";
 import { migrateLegacyJobNumbers } from "./pi-migration-service";
 
@@ -78,6 +79,12 @@ export async function seedDatabase(prisma: PrismaClient): Promise<void> {
       },
     });
   }
+
+  // Migrate legacy Household team name for any custom-created users
+  await prisma.user.updateMany({
+    where: { teamName: "Household & Lifestyle" },
+    data: { teamName: IMPORT_TEAM_HOUSEHOLD },
+  });
 
   // Deactivate legacy placeholder import accounts if previously seeded
   await prisma.user.updateMany({

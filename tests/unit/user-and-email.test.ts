@@ -1,11 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { IMPORT_TEAMS } from "@/lib/domain/directory-import-design";
+import { IMPORT_STAFF, IMPORT_TEAMS, SDEPT_MASTER } from "@/lib/domain/directory-import-design";
 import { resolveEventRecipientsFromStaff, type DirectoryUserRecord } from "@/lib/domain/email-recipients";
 import type { JobRecord } from "@/lib/domain/job-types";
 import {
   findTeamLeadByLevel,
   formatUniqueUserLabel,
+  IMPORT_TEAM_CONSTRUCTION,
+  IMPORT_TEAM_HOME_FUR,
+  IMPORT_TEAM_HOUSEHOLD,
   IMPORT_TEAM_SDEPTS,
+  IMPORT_TEAM_TISI,
+  isAllSdeptImportTeam,
+  isSdeptAllowedForUser,
   resolveAllowedSdepts,
 } from "@/lib/domain/team-access";
 import {
@@ -217,13 +223,101 @@ describe("user-schemas & admin permissions", () => {
 });
 
 describe("team-access & level-based Auto-CC", () => {
-  it("uses clean Import team names without head names or colors", () => {
+  it("defines all 4 Import teams including TISI, FDA, ชั่งตวงวัด", () => {
     const names = IMPORT_TEAMS.map((t) => t.name);
     expect(names).toEqual([
       "Construction & Home Solution",
-      "Household & Lifestyle",
+      "Household & Home decor' & Fashion Lifestyle",
       "Home Fur, Gardening & Hardware",
+      "TISI, FDA, ชั่งตวงวัด",
     ]);
+  });
+
+  it("matches Data Review by import directory (26 Import staff, Sdepts, and updated profiles)", () => {
+    expect(IMPORT_STAFF).toHaveLength(26);
+    expect(IMPORT_STAFF.filter((u) => u.teamName === IMPORT_TEAM_CONSTRUCTION)).toHaveLength(8);
+    expect(IMPORT_STAFF.filter((u) => u.teamName === IMPORT_TEAM_HOUSEHOLD)).toHaveLength(8);
+    expect(IMPORT_STAFF.filter((u) => u.teamName === IMPORT_TEAM_HOME_FUR)).toHaveLength(7);
+    expect(IMPORT_STAFF.filter((u) => u.teamName === IMPORT_TEAM_TISI)).toHaveLength(3);
+
+    const pat = IMPORT_STAFF.find((u) => u.email.toLowerCase() === "tepatcharada@chg.co.th");
+    expect(pat?.nickname).toBe("คุณพัด");
+    expect(pat?.orgLevel).toBe("DIV");
+
+    const tum = IMPORT_STAFF.find((u) => u.email.toLowerCase() === "sathanakrit@chg.co.th");
+    expect(tum?.nickname).toBe("คุณตั้ม");
+    expect(tum?.teamName).toBe(IMPORT_TEAM_CONSTRUCTION);
+    expect(tum?.orgLevel).toBe("DM");
+
+    const oil = IMPORT_STAFF.find((u) => u.email.toLowerCase() === "chuchidapha@chg.co.th");
+    expect(oil?.jobTitle).toBe("Global Sourcing Manager");
+    expect(oil?.orgLevel).toBe("DIV");
+
+    const nude = IMPORT_STAFF.find((u) => u.email.toLowerCase() === "phrungnari@chg.co.th");
+    expect(nude?.nickname).toBe("คุณนู้ด");
+    expect(nude?.teamName).toBe(IMPORT_TEAM_HOUSEHOLD);
+
+    const aomTisi = IMPORT_STAFF.find((u) => u.email.toLowerCase() === "thphattrawan@chg.co.th");
+    expect(aomTisi?.nickname).toBe("คุณอ้อม");
+    expect(aomTisi?.teamName).toBe(IMPORT_TEAM_TISI);
+    expect(aomTisi?.orgLevel).toBe("SR_MGR");
+    expect(aomTisi?.sdeptCodes).toEqual([]);
+
+    const sdeptSet = new Set(SDEPT_MASTER.map((s) => s.code));
+    expect(sdeptSet.has(112)).toBe(true);
+    expect(sdeptSet.has(306)).toBe(true);
+    expect(sdeptSet.has(1015)).toBe(true);
+
+    expect(IMPORT_TEAM_SDEPTS[IMPORT_TEAM_CONSTRUCTION]).toEqual([
+      201, 202, 301, 302, 303, 304, 306, 307, 408, 409, 410, 411, 412, 1015,
+    ]);
+    expect(IMPORT_TEAM_SDEPTS[IMPORT_TEAM_HOUSEHOLD]).toEqual([
+      402, 405, 407, 807, 902, 903, 904, 905, 906, 907,
+    ]);
+    expect(IMPORT_TEAM_SDEPTS[IMPORT_TEAM_HOME_FUR]).toEqual([
+      101, 102, 104, 105, 106, 107, 108, 110, 111, 112, 113, 114, 204, 205, 401, 406,
+    ]);
+    expect(IMPORT_TEAM_SDEPTS[IMPORT_TEAM_TISI]).toEqual([]);
+  });
+
+  it("grants All Sdept access and SR_MGR Auto-CC for TISI, FDA, ชั่งตวงวัด team", () => {
+    const tisiStaff: DirectoryUserRecord[] = [
+      {
+        email: "thphattrawan@chg.co.th",
+        fullName: "Phattrawan Thanupong",
+        displayName: "คุณอ้อม",
+        nickname: "คุณอ้อม",
+        role: "import",
+        orgLevel: "SR_MGR",
+        teamName: IMPORT_TEAM_TISI,
+        sdeptCodes: [],
+        isActive: true,
+      },
+      {
+        email: "wokriangkrai@chg.co.th",
+        fullName: "Kriangkai Wonghanasue",
+        displayName: "อาร์ม",
+        nickname: "อาร์ม",
+        role: "import",
+        orgLevel: "DM",
+        teamName: IMPORT_TEAM_TISI,
+        sdeptCodes: [],
+        isActive: true,
+      },
+      ...MOCK_STAFF,
+    ];
+
+    expect(isAllSdeptImportTeam(IMPORT_TEAM_TISI)).toBe(true);
+    expect(isAllSdeptImportTeam(IMPORT_TEAM_CONSTRUCTION)).toBe(false);
+    expect(resolveAllowedSdepts(tisiStaff[1])).toBeNull();
+    expect(isSdeptAllowedForUser(tisiStaff[1], [101, 306, 907, 1015])).toBe(true);
+    expect(findTeamLeadByLevel(tisiStaff[1]!, tisiStaff)?.email).toBe("thphattrawan@chg.co.th");
+
+    const sameNickJob = { ...MOCK_JOB, importer: "คุณอ้อม", designer: "คุณอ้อม" };
+    const impRec = resolveEventRecipientsFromStaff(sameNickJob, "Import Review", tisiStaff);
+    expect(impRec.toEmails).toEqual(["thphattrawan@chg.co.th"]);
+    const desRec = resolveEventRecipientsFromStaff(sameNickJob, "Info Checking", tisiStaff);
+    expect(desRec.toEmails).toEqual(["potanya@chg.co.th"]);
   });
 
   it("finds team lead dynamically by same team and higher OrgLevel (SR_MGR > DIV > DM)", () => {

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import type { StaffClientEntry } from "@/components/context/tracker-context-types";
 import { IMPORT_TEAMS, SDEPT_MASTER } from "@/lib/domain/directory-import-design";
-import { getDefaultSdeptsForTeam } from "@/lib/domain/team-access";
+import { getDefaultSdeptsForTeam, isAllSdeptImportTeam } from "@/lib/domain/team-access";
 import { ORG_LEVEL_VALUES, TRACKER_ROLE_VALUES } from "@/lib/validations/user-schemas";
 import { ORG_LEVEL_LABELS, ROLE_LABELS } from "./team-style-helpers";
 
@@ -31,7 +31,7 @@ export function UserFormPanel({ initial, onCancel, onSaved }: UserFormPanelProps
 
   const handleTeamChange = (nextTeam: string) => {
     setTeamName(nextTeam);
-    if (!isEdit || sdeptCodes.length === 0) {
+    if (!isEdit || sdeptCodes.length === 0 || isAllSdeptImportTeam(nextTeam)) {
       setSdeptCodes(getDefaultSdeptsForTeam(nextTeam));
     }
   };
@@ -147,7 +147,12 @@ export function UserFormPanel({ initial, onCancel, onSaved }: UserFormPanelProps
         {(role === "import" || role === "mdsg") && (
           <div className="fld">
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-              <span>กลุ่มสินค้าที่รับผิดชอบ (Sdept) · เลือกแล้ว {sdeptCodes.length} รายการ</span>
+              <span>
+                กลุ่มสินค้าที่รับผิดชอบ (Sdept) ·{" "}
+                {role === "import" && isAllSdeptImportTeam(teamName) && sdeptCodes.length === 0
+                  ? "All Sdept (ดูแลทุกกลุ่มสินค้า)"
+                  : `เลือกแล้ว ${sdeptCodes.length} รายการ`}
+              </span>
               {role === "import" && teamName && (
                 <button
                   type="button"

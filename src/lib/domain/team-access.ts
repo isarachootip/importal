@@ -1,26 +1,33 @@
 export const IMPORT_TEAM_CONSTRUCTION = "Construction & Home Solution";
-export const IMPORT_TEAM_HOUSEHOLD = "Household & Lifestyle";
+export const IMPORT_TEAM_HOUSEHOLD = "Household & Home decor' & Fashion Lifestyle";
 export const IMPORT_TEAM_HOME_FUR = "Home Fur, Gardening & Hardware";
+export const IMPORT_TEAM_TISI = "TISI, FDA, ชั่งตวงวัด";
 
 export const IMPORT_TEAM_NAMES = [
   IMPORT_TEAM_CONSTRUCTION,
   IMPORT_TEAM_HOUSEHOLD,
   IMPORT_TEAM_HOME_FUR,
+  IMPORT_TEAM_TISI,
 ] as const;
 
 export type ImportTeamName = (typeof IMPORT_TEAM_NAMES)[number];
 
 export const IMPORT_TEAM_SDEPTS: Record<ImportTeamName, number[]> = {
   [IMPORT_TEAM_CONSTRUCTION]: [
-    102, 114, 116, 201, 202, 203, 204, 205, 301, 302, 306, 307, 406, 408, 409, 410, 411, 412, 413,
+    201, 202, 301, 302, 303, 304, 306, 307, 408, 409, 410, 411, 412, 1015,
   ],
   [IMPORT_TEAM_HOUSEHOLD]: [
-    303, 304, 402, 405, 407, 804, 807, 808, 902, 903, 904, 905, 906, 907,
+    402, 405, 407, 807, 902, 903, 904, 905, 906, 907,
   ],
   [IMPORT_TEAM_HOME_FUR]: [
-    101, 104, 105, 106, 107, 108, 109, 110, 111, 113, 401,
+    101, 102, 104, 105, 106, 107, 108, 110, 111, 112, 113, 114, 204, 205, 401, 406,
   ],
+  [IMPORT_TEAM_TISI]: [],
 };
+
+export function isAllSdeptImportTeam(teamName?: string | null): boolean {
+  return teamName === IMPORT_TEAM_TISI;
+}
 
 export const ORG_LEVEL_RANK: Record<string, number> = {
   EVP: 6,
@@ -85,6 +92,7 @@ export function resolveAllowedSdepts(user?: TeamAccessUserLike | null): number[]
   if (user.role === "admin" || user.role === "mgmt") return null;
   if (user.role !== "import") return null;
   if (user.sdeptCodes.length > 0) return [...user.sdeptCodes];
+  if (isAllSdeptImportTeam(user.teamName)) return null;
   const teamSdepts = user.teamName
     ? (IMPORT_TEAM_SDEPTS as Record<string, number[] | undefined>)[user.teamName]
     : undefined;
