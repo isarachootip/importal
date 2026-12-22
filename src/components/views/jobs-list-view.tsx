@@ -6,6 +6,7 @@ import { useTracker } from "@/components/context/tracker-context";
 import { GlobalFilterBar } from "@/components/ui/global-filter-bar";
 import { StatusPill } from "@/components/ui/status-badges";
 import { sdeptLabel, STATUS_LIST, type MainStatus } from "@/lib/domain/aw-constants";
+import { formatExcludeSlaRemark } from "@/lib/domain/exclude-sla";
 import { curStatus, curSub, dayInStage, isOpenJob, isOverdue, ownerLabel, roundsCount, slaOf } from "@/lib/domain/sla-engine";
 import { fmtThaiDate } from "@/lib/domain/working-days";
 
@@ -39,7 +40,9 @@ export function JobsListView() {
     else if (jobsTab) F = F.filter((j) => curStatus(j) === jobsTab);
     if (jobsQuery.trim()) {
       const q = jobsQuery.trim().toLowerCase();
-      F = F.filter((j) => (j.jobNo + j.pi + (j.poNumber ?? "") + (j.soNumber ?? "") + j.brand + j.supplier + j.importer + j.designer).toLowerCase().includes(q));
+      F = F.filter((j) =>
+        (j.jobNo + j.pi + (j.poNumber ?? "") + (j.soNumber ?? "") + (j.excludeSlaRemark ?? "") + (j.excludeSlaNote ?? "") + j.brand + j.supplier + j.importer + j.designer).toLowerCase().includes(q)
+      );
     }
     return F.sort((a, b) => b.piDate.localeCompare(a.piDate));
   }, [baseFiltered, jobsTab, jobsQuery, today, holidaySet]);
@@ -47,7 +50,7 @@ export function JobsListView() {
   function handleExportExcel() {
     if (!displayed.length) { showToast("ไม่มีงานให้ Export"); return; }
     const params = new URLSearchParams();
-    Object.entries(filter).forEach(([k, v]) => { if (v) params.set(k, v); });
+    Object.entries(filter).forEach(([k, v]) => { if (typeof v === "string" && v) params.set(k, v); });
     if (jobsTab) params.set("tab", jobsTab);
     if (jobsQuery.trim()) params.set("q", jobsQuery.trim());
     window.location.href = `/api/jobs/export?${params.toString()}`;
@@ -85,10 +88,11 @@ export function JobsListView() {
                 <th className="r" style={{ width: "5%" }}>Items</th>
                 <th style={{ width: "9%" }}>Status</th>
                 <th style={{ width: "13%" }}>Sub Status</th>
-                <th style={{ width: "9%" }}>ค้างที่</th>
-                <th className="r" style={{ width: "7%" }}>วัน / SLA</th>
-                <th style={{ width: "8%" }}>Designer</th>
-                <th style={{ width: "8%" }}>Import</th>
+                <th style={{ width: "8%" }}>ค้างที่</th>
+                <th className="r" style={{ width: "6%" }}>วัน / SLA</th>
+                <th style={{ width: "12%" }}>Exclude SLA Remark</th>
+                <th style={{ width: "7%" }}>Designer</th>
+                <th style={{ width: "7%" }}>Import</th>
               </tr>
             </thead>
             <tbody>
@@ -96,6 +100,7 @@ export function JobsListView() {
                 const open = isOpenJob(j);
                 const over = isOverdue(j, today, holidaySet);
                 const rds = roundsCount(j);
+                const remarkText = formatExcludeSlaRemark(j.excludeSlaRemark, j.excludeSlaNote);
                 return (
                   <tr key={j.id} className="click" onClick={() => router.push(`/jobs/${j.id}`)}>
                     <td className="nw"><a href={`/jobs/${j.id}`} onClick={(e) => e.preventDefault()}>{j.jobNo}</a></td>
@@ -112,11 +117,12 @@ export function JobsListView() {
                     </td>
                     <td className="nw">{ownerLabel(j)}</td>
                     <td className="r">{open ? <span style={{ color: over ? "var(--org-d)" : "inherit", fontWeight: over ? 700 : 400 }}>{dayInStage(j, today, holidaySet)} / {slaOf(j)}</span> : "–"}</td>
+                    <td style={{ fontSize: 12.5 }}>{remarkText || "–"}</td>
                     <td className="nw">{j.designer}</td>
                     <td className="nw">{j.importer}</td>
                   </tr>
                 );
-              }) : <tr><td colSpan={13} className="hint">ไม่พบงานตามเงื่อนไข</td></tr>}
+              }) : <tr><td colSpan={14} className="hint">ไม่พบงานตามเงื่อนไข</td></tr>}
             </tbody>
           </table>
         </div>

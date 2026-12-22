@@ -9,6 +9,7 @@ import { todayBangkok } from "@/lib/domain/working-days";
 import type { TransitionActionSchema } from "@/lib/validations/aw-schemas";
 import { dispatchJobNotification } from "./email-service";
 import { fetchHolidaySet, getJobByIdOrCode, JOB_INCLUDE, mapDbJobToRecord } from "./job-service";
+import { executeUpdateExcludeSla } from "./exclude-sla-service";
 import { executeUpdateReleaseSo } from "./release-so-service";
 
 function toDomainFiles(
@@ -41,6 +42,9 @@ export async function executeJobTransition(
 
   if (action.kind === "updateReleaseSo") {
     return executeUpdateReleaseSo(existing, action, session, today);
+  }
+  if (action.kind === "updateExcludeSla") {
+    return executeUpdateExcludeSla(existing, action, session, today);
   }
 
   if (action.kind === "cancel") {
@@ -151,6 +155,8 @@ export async function executeJobTransition(
         poNumber: result.job.poNumber ?? null,
         soNumber: result.job.soNumber ?? null,
         soReleasedDate: result.job.soReleasedDate ?? null,
+        excludeSlaRemark: result.job.excludeSlaRemark ?? null,
+        excludeSlaNote: result.job.excludeSlaNote ?? null,
         skuFileName: result.job.skuFile ?? null,
         history: {
           create: newHistoryItems.map((h, idx) => ({

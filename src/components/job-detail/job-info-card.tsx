@@ -11,6 +11,7 @@ import {
 } from "@/components/forms/job-form-fields";
 import { DraftBanner, SaveDraftButton } from "@/components/ui/status-badges";
 import { ROLE_TH, sdeptLabel } from "@/lib/domain/aw-constants";
+import { formatExcludeSlaRemark } from "@/lib/domain/exclude-sla";
 import { resolveSubDrafts } from "@/lib/domain/folder-links";
 import type { JobRecord } from "@/lib/domain/job-types";
 import { briefLabelTh, curSub, jobPattern } from "@/lib/domain/sla-engine";
@@ -104,6 +105,7 @@ export function JobInfoCard({ job }: { job: JobRecord }) {
         {job.poNumber && itemCell("PO Number", job.poNumber)}
         {job.soNumber && itemCell("SO Number", job.soNumber)}
         {job.soReleasedDate && itemCell("วันที่ปล่อยตู้ (Release SO)", fmtThaiDate(job.soReleasedDate))}
+        {job.excludeSlaRemark && itemCell("Exclude SLA Remark", <span className="chip bad">{formatExcludeSlaRemark(job.excludeSlaRemark, job.excludeSlaNote)}</span>)}
         {itemCell(
           "ร่างย่อย & Link Share Folder · Data for designing Packaging",
           (() => {

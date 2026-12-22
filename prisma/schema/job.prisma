@@ -19,10 +19,12 @@ model PackagingJob {
   subDrafts     Json     @default("[]")
   hasPhotoShoot Boolean  @default(false)
   leadtimeDays   Int?
-  poNumber       String?
-  soNumber       String?
-  soReleasedDate String?
-  skuFileName    String?
+  poNumber         String?
+  soNumber         String?
+  soReleasedDate   String?
+  excludeSlaRemark String?
+  excludeSlaNote   String?
+  skuFileName      String?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 

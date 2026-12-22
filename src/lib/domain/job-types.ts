@@ -79,6 +79,8 @@ export interface JobRecord {
   poNumber?: string | null;
   soNumber?: string | null;
   soReleasedDate?: string | null;
+  excludeSlaRemark?: string | null;
+  excludeSlaNote?: string | null;
   skuFile?: string | null;
   history: HistoryEntry[];
   edits: EditLogEntry[];

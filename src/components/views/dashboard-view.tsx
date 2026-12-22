@@ -5,12 +5,17 @@ import React, { useMemo } from "react";
 import { useTracker } from "@/components/context/tracker-context";
 import { DashDesignerPart1 } from "@/components/dashboard/dash-designer-part1";
 import { DashDesignerPart2 } from "@/components/dashboard/dash-designer-part2";
+import {
+  DashExcludeSlaSummaryCard,
+  ExcludeSlaActiveBanner,
+} from "@/components/dashboard/dash-exclude-sla-card";
 import { DashImprovementSection } from "@/components/dashboard/dash-improvement-section";
 import { DashOverallSection } from "@/components/dashboard/dash-overall-section";
 import { GlobalFilterBar } from "@/components/ui/global-filter-bar";
 import { computeDesignerDashboard } from "@/lib/domain/dashboard-designer";
 import { computeImprovementDashboard } from "@/lib/domain/dashboard-improvement";
 import { computeOverallDashboard } from "@/lib/domain/dashboard-overall";
+import { computeExcludeSlaSummary, filterJobsByExcludeSla } from "@/lib/domain/exclude-sla";
 
 type DashboardTabKey = "1" | "2" | "3";
 
@@ -29,7 +34,7 @@ export function DashboardView() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const activeTab = parseTabParam(searchParams.get("tab"));
-  const { jobs, filter, dash2Filter, today, holidaySet } = useTracker();
+  const { jobs, filter, setFilter, dash2Filter, today, holidaySet } = useTracker();
 
   const handleSelectTab = (next: DashboardTabKey) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -37,7 +42,7 @@ export function DashboardView() {
     router.replace(`/dashboard?${params.toString()}`, { scroll: false });
   };
 
-  const filteredJobs = useMemo(
+  const baseFilteredJobs = useMemo(
     () =>
       jobs.filter(
         (j) =>
@@ -48,7 +53,17 @@ export function DashboardView() {
           (!filter.designer || j.designer === filter.designer) &&
           (!filter.brand || j.brand === filter.brand)
       ),
-    [jobs, filter]
+    [jobs, filter.year, filter.month, filter.sdept, filter.importer, filter.designer, filter.brand]
+  );
+
+  const excludeSummary = useMemo(
+    () => computeExcludeSlaSummary(baseFilteredJobs, filter.excludeSlaRemarks),
+    [baseFilteredJobs, filter.excludeSlaRemarks]
+  );
+
+  const filteredJobs = useMemo(
+    () => filterJobsByExcludeSla(baseFilteredJobs, filter.excludeSlaRemarks),
+    [baseFilteredJobs, filter.excludeSlaRemarks]
   );
 
   const overallData = useMemo(
@@ -68,7 +83,7 @@ export function DashboardView() {
 
   return (
     <>
-      <GlobalFilterBar />
+      <GlobalFilterBar showExcludeSla />
 
       <div
         role="tablist"
@@ -106,7 +121,19 @@ export function DashboardView() {
         })}
       </div>
 
-      {activeTab === "1" && overallData && <DashOverallSection data={overallData} />}
+      <ExcludeSlaActiveBanner
+        selectedRemarks={filter.excludeSlaRemarks}
+        excludedCount={excludeSummary.totalExcluded}
+        totalBaseCount={baseFilteredJobs.length}
+        onClear={() => setFilter((prev) => ({ ...prev, excludeSlaRemarks: [] }))}
+      />
+
+      {activeTab === "1" && overallData && (
+        <>
+          <DashOverallSection data={overallData} />
+          <DashExcludeSlaSummaryCard summary={excludeSummary} />
+        </>
+      )}
 
       {activeTab === "2" && designerData && (
         <>
@@ -116,10 +143,13 @@ export function DashboardView() {
       )}
 
       {activeTab === "3" && improvementData && (
-        <DashImprovementSection
-          phases={improvementData.phases}
-          departments={improvementData.departments}
-        />
+        <>
+          <DashImprovementSection
+            phases={improvementData.phases}
+            departments={improvementData.departments}
+          />
+          <DashExcludeSlaSummaryCard summary={excludeSummary} />
+        </>
       )}
     </>
   );

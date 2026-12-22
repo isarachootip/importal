@@ -2,7 +2,9 @@
 
 import React, { useState } from "react";
 import { SaveDraftButton } from "@/components/ui/status-badges";
+import { EXCLUDE_SLA_OTHER, PRODUCTION_SLA_STANDARD_DAYS } from "@/lib/domain/exclude-sla";
 import type { DraftData, JobRecord, JobSkuEntry } from "@/lib/domain/job-types";
+import { ExcludeSlaRemarkFields } from "./exclude-sla-remark-fields";
 import { ProductionAndGrStatusView, SkuListTable } from "./sku-list-and-gr-status";
 
 export function ActionFactoryAndGrView({
@@ -13,11 +15,13 @@ export function ActionFactoryAndGrView({
   draft,
   busy,
   canEditSo = false,
+  canEditExcludeSla = false,
   showToast,
   onSaveDraft,
   onSubmitFactory,
   onTriggerGrSync,
   onUpdateReleaseSo,
+  onUpdateExcludeSla,
 }: {
   job: JobRecord;
   mode: "Send to Factory" | "In Production" | "Release SO" | "Goods Received";
@@ -26,6 +30,7 @@ export function ActionFactoryAndGrView({
   draft: DraftData | undefined;
   busy: boolean;
   canEditSo?: boolean;
+  canEditExcludeSla?: boolean;
   showToast: (msg: string) => void;
   onSaveDraft: (values: Record<string, string | boolean>, fileNames: string[]) => void;
   onSubmitFactory: (payload: {
@@ -34,14 +39,23 @@ export function ActionFactoryAndGrView({
     skuFileName: string;
     skuStorageKey: string | null;
     skus: JobSkuEntry[];
+    excludeSlaRemark: string | null;
+    excludeSlaNote: string;
     note: string;
   }) => void;
   onTriggerGrSync: () => void;
   onUpdateReleaseSo?: (payload: { soNumber: string; soReleasedDate: string; note: string }) => Promise<void> | void;
+  onUpdateExcludeSla?: (payload: { excludeSlaRemark: string | null; excludeSlaNote: string }) => Promise<void> | void;
 }) {
   const [sentChecked, setSentChecked] = useState(() => draft?.v.sentChecked !== false);
   const [leadtime, setLeadtime] = useState<number>(() => (draft?.v.leadtime ? Number(draft.v.leadtime) || 55 : 55));
   const [poNumber, setPoNumber] = useState<string>(() => (typeof draft?.v.poNumber === "string" ? draft.v.poNumber : job.poNumber ?? ""));
+  const [excludeSlaRemark, setExcludeSlaRemark] = useState<string>(() =>
+    typeof draft?.v.excludeSlaRemark === "string" ? draft.v.excludeSlaRemark : job.excludeSlaRemark ?? ""
+  );
+  const [excludeSlaNote, setExcludeSlaNote] = useState<string>(() =>
+    typeof draft?.v.excludeSlaNote === "string" ? draft.v.excludeSlaNote : job.excludeSlaNote ?? ""
+  );
   const [note, setNote] = useState<string>(() => (typeof draft?.v.note === "string" ? draft.v.note : ""));
   const [skuDraft, setSkuDraft] = useState<{ file: string; storageKey: string | null; list: JobSkuEntry[]; warn: string[] } | null>(null);
 
@@ -54,8 +68,10 @@ export function ActionFactoryAndGrView({
         holidays={holidays}
         busy={busy}
         canEditSo={canEditSo}
+        canEditExcludeSla={canEditExcludeSla}
         onTriggerGrSync={onTriggerGrSync}
         onUpdateReleaseSo={onUpdateReleaseSo}
+        onUpdateExcludeSla={onUpdateExcludeSla}
       />
     );
   }
@@ -104,6 +120,22 @@ export function ActionFactoryAndGrView({
         </label>
       </div>
 
+      {leadtime > PRODUCTION_SLA_STANDARD_DAYS && (
+        <div className="notice" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div>
+            <b>Production Leadtime เกินมาตรฐาน {PRODUCTION_SLA_STANDARD_DAYS} วัน</b>{" "}
+            <span className="hint">(ไม่บังคับ · แนะนำระบุเหตุผล Exclude SLA Remark เพื่อใช้กรองบน Dashboard)</span>
+          </div>
+          <ExcludeSlaRemarkFields
+            remark={excludeSlaRemark}
+            note={excludeSlaNote}
+            notePlaceholder="เช่น รอวัตถุดิบพิเศษจากต่างประเทศ"
+            onChangeRemark={setExcludeSlaRemark}
+            onChangeNote={setExcludeSlaNote}
+          />
+        </div>
+      )}
+
       <div className="fld">
         <span>SKU number</span>
         <div className="drop" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -133,7 +165,7 @@ export function ActionFactoryAndGrView({
       <label className="fld">หมายเหตุ<textarea rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} /></label>
 
       <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", flexWrap: "wrap" }}>
-        <SaveDraftButton onClick={() => onSaveDraft({ sentChecked, leadtime: String(leadtime), poNumber, note }, skuDraft ? [skuDraft.file] : [])} />
+        <SaveDraftButton onClick={() => onSaveDraft({ sentChecked, leadtime: String(leadtime), poNumber, excludeSlaRemark, excludeSlaNote, note }, skuDraft ? [skuDraft.file] : [])} />
         <button
           type="button"
           className="btn pri"
@@ -143,7 +175,21 @@ export function ActionFactoryAndGrView({
               showToast("กรุณา Upload SKU number (ดาวน์โหลดแบบฟอร์ม แล้วกรอกเลข SKU ใน Column A)");
               return;
             }
-            onSubmitFactory({ leadtime, poNumber, skuFileName: skuDraft.file, skuStorageKey: skuDraft.storageKey, skus: skuDraft.list, note });
+            const activeRemark = leadtime > PRODUCTION_SLA_STANDARD_DAYS ? excludeSlaRemark : "";
+            if (activeRemark === EXCLUDE_SLA_OTHER && !excludeSlaNote.trim()) {
+              showToast("กรุณาระบุรายละเอียดเพิ่มเติมเมื่อเลือกเหตุผล อื่นๆ");
+              return;
+            }
+            onSubmitFactory({
+              leadtime,
+              poNumber,
+              skuFileName: skuDraft.file,
+              skuStorageKey: skuDraft.storageKey,
+              skus: skuDraft.list,
+              excludeSlaRemark: activeRemark || null,
+              excludeSlaNote: activeRemark === EXCLUDE_SLA_OTHER ? excludeSlaNote.trim() : "",
+              note,
+            });
           }}
         >
           บันทึก

@@ -23,6 +23,7 @@ export function InProductionActionPanel({
   onSwitchRole,
   onSubmitReleaseSo,
   onTriggerGrSync,
+  onUpdateExcludeSla,
 }: {
   job: JobRecord;
   today: string;
@@ -44,6 +45,7 @@ export function InProductionActionPanel({
     note: string;
   }) => Promise<void>;
   onTriggerGrSync: () => void;
+  onUpdateExcludeSla: (payload: { excludeSlaRemark: string | null; excludeSlaNote: string }) => Promise<void>;
 }) {
   const canReleaseSo = role === "import" || role === "admin";
   return (
@@ -55,10 +57,12 @@ export function InProductionActionPanel({
         holidays={holidays}
         draft={activeDraft}
         busy={busy}
+        canEditExcludeSla={canReleaseSo}
         showToast={showToast}
         onSaveDraft={onSaveDraft}
         onSubmitFactory={() => {}}
         onTriggerGrSync={onTriggerGrSync}
+        onUpdateExcludeSla={onUpdateExcludeSla}
       />
       {canReleaseSo ? (
         <>

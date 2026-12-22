@@ -73,12 +73,16 @@ export function JobActionPanel({ job }: { job: JobRecord }) {
           draft={activeDraft}
           busy={busy}
           canEditSo={session.role === "import" || session.role === "admin"}
+          canEditExcludeSla={session.role === "import" || session.role === "admin"}
           showToast={showToast}
           onSaveDraft={(v, fn) => void saveDraftRemote(draftKey, v, fn)}
           onSubmitFactory={() => {}}
           onTriggerGrSync={() => void postTransition({ kind: "grSync" })}
           onUpdateReleaseSo={async (p) => {
             await postTransition({ kind: "updateReleaseSo", ...p });
+          }}
+          onUpdateExcludeSla={async (p) => {
+            await postTransition({ kind: "updateExcludeSla", ...p });
           }}
         />
       </>
@@ -118,6 +122,9 @@ export function JobActionPanel({ job }: { job: JobRecord }) {
             });
           }}
           onTriggerGrSync={() => void postTransition({ kind: "grSync" })}
+          onUpdateExcludeSla={async (p) => {
+            await postTransition({ kind: "updateExcludeSla", ...p });
+          }}
         />
       </>
     );

@@ -1,4 +1,5 @@
 import type { SubStatus } from "./aw-constants";
+import { formatExcludeSlaRemark, normalizeExcludeSla } from "./exclude-sla";
 import type { HistoryMark, JobFileEntry, JobRecord, JobSkuEntry } from "./job-types";
 import { curSub, importReviewResult, roundsCount } from "./sla-engine";
 import { appendFilesOrLink, applyReleaseSoTransition, type ReleaseSoInput } from "./workflow-release-so";
@@ -14,7 +15,19 @@ export type TransitionInput =
   | { kind: "evp"; actorRole: string; today: string; result: "pass" | "fail"; reason?: string; linkUrl?: string; uploadedFiles: JobFileEntry[]; note: string }
   | { kind: "evpfix"; actorRole: string; today: string; linkUrl?: string; uploadedFiles: JobFileEntry[]; note: string }
   | { kind: "final"; actorRole: string; today: string; uploadedFiles: JobFileEntry[]; note: string }
-  | { kind: "factory"; actorRole: string; today: string; leadtime: number; poNumber?: string; skuFileName: string; skuStorageKey?: string | null; skus: JobSkuEntry[]; note: string }
+  | {
+      kind: "factory";
+      actorRole: string;
+      today: string;
+      leadtime: number;
+      poNumber?: string;
+      skuFileName: string;
+      skuStorageKey?: string | null;
+      skus: JobSkuEntry[];
+      excludeSlaRemark?: string | null;
+      excludeSlaNote?: string | null;
+      note: string;
+    }
   | ReleaseSoInput
   | { kind: "grSync"; actorRole: string; today: string }
   | { kind: "cancel"; actorRole: string; today: string; reason: string; note: string };
@@ -122,13 +135,18 @@ export function applyJobTransition(source: JobRecord, input: TransitionInput): T
     case "factory": {
       if (!input.leadtime || input.leadtime < 1) throw new Error("กรุณาใส่ Production Leadtime");
       if (!input.skus.length) throw new Error("กรุณา Upload SKU number (ดาวน์โหลดแบบฟอร์ม แล้วกรอกเลข SKU ใน Column A)");
+      const normalizedExclude = normalizeExcludeSla(input.excludeSlaRemark, input.excludeSlaNote);
       job.leadtime = input.leadtime;
       job.poNumber = input.poNumber?.trim() || null;
+      job.excludeSlaRemark = normalizedExclude.remark;
+      job.excludeSlaNote = normalizedExclude.note;
       job.skuFile = input.skuFileName;
       job.skus = input.skus;
       job.files.push({ name: input.skuFileName, storageKey: input.skuStorageKey ?? null, by: "import", d: input.today });
       const poTxt = job.poNumber ? ` · PO ${job.poNumber}` : "";
-      pushMove("In Production", `ส่ง Final AW ให้โรงงาน · Leadtime ${input.leadtime} วัน${poTxt} · SKU ${job.skus.length} รายการ`, input.note);
+      const remTxt = formatExcludeSlaRemark(normalizedExclude.remark, normalizedExclude.note);
+      const excludeTxt = remTxt ? ` · Exclude SLA: ${remTxt}` : "";
+      pushMove("In Production", `ส่ง Final AW ให้โรงงาน · Leadtime ${input.leadtime} วัน${poTxt} · SKU ${job.skus.length} รายการ${excludeTxt}`, input.note);
       return { job, nextSub: "In Production", notifyEventKey: "In Production", toastMessage: `บันทึกแล้ว · ${job.skus.length} SKU · เมื่อพร้อมปล่อยตู้ให้ Import กด Release SO` };
     }
     case "releaseSo": {

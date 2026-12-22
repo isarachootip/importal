@@ -1,0 +1,111 @@
+.wrap {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.trigger {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #d8ccd0;
+  border-radius: 8px;
+  padding: 8px 30px 8px 10px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  text-align: left;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trigger:hover {
+  border-color: var(--accent);
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--tint-border);
+  outline-offset: 0;
+  border-color: var(--accent);
+}
+
+.triggerActive {
+  border-color: var(--accent);
+  background: var(--tint);
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.trigger::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid #64585d;
+  border-bottom: 2px solid #64585d;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.popover {
+  position: absolute;
+  z-index: 35;
+  right: 0;
+  top: calc(100% + 5px);
+  min-width: max(100%, 250px);
+  background: #fff;
+  border: 1px solid #d8ccd0;
+  border-radius: 10px;
+  box-shadow: 0 10px 26px rgba(123, 17, 32, 0.16);
+  padding: 8px 0 10px;
+  font-weight: 400;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 0 6px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 6px;
+  font-size: 13.5px;
+  color: var(--ink);
+  cursor: pointer;
+  user-select: none;
+}
+
+.option:hover {
+  background: var(--tint);
+}
+
+.option input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--navy);
+  cursor: pointer;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 10px 0;
+  border-top: 1px solid var(--line);
+}

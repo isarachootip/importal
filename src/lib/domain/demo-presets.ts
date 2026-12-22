@@ -73,6 +73,8 @@ export interface SampleJobSpec {
   leadtime?: number;
   poNumber?: string;
   soNumber?: string;
+  excludeSlaRemark?: string;
+  excludeSlaNote?: string;
 }
 
 export const SAMPLE_JOB_SPECS: readonly SampleJobSpec[] = [
@@ -165,7 +167,7 @@ export const SAMPLE_JOB_SPECS: readonly SampleJobSpec[] = [
     bu: "PWB", supplier: "Supplier F (TW)", brand: "Smart", pattern: 5, sdepts: [411],
     items: 10, license: "TISI (มอก.)", packages: ["Color Box", "คู่มือ"],
     importer: "คุณหมู", designer: "คุณเบนซ์", brief: "Y", leadPiDays: 5, ageDays: 18,
-    leadtime: 45, poNumber: "PO-2026-0812",
+    leadtime: 65, poNumber: "PO-2026-0812", excludeSlaRemark: "สินค้าพิเศษ Leadtime เกิน 55 วัน",
     steps: [["confirmInfo", 2], ["draft1", 8], ["importPass", 1], ["mdsgConfirm", 1], ["presentAw", 1], ["evpApprove", 1], ["submitFinal", 1], ["sendFactory", 1]],
   },
   {
@@ -173,7 +175,7 @@ export const SAMPLE_JOB_SPECS: readonly SampleJobSpec[] = [
     bu: "TWD", supplier: "Supplier A (CN)", brand: "Kassa Hotel", pattern: 4, sdepts: [401],
     items: 12, license: "ไม่มี", packages: ["Color Box", "Sticker"],
     importer: "คุณหมู", designer: "คุณพีท", brief: "N", leadPiDays: 3, ageDays: 6,
-    leadtime: 45, poNumber: "PO-2026-0719", soNumber: "SO-2026-0412",
+    leadtime: 45, poNumber: "PO-2026-0719", soNumber: "SO-2026-0412", excludeSlaRemark: "มอก.ไม่ผ่าน",
     steps: [["confirmInfo", 2], ["draft1", 7], ["importPass", 1], ["mdsgConfirm", 1], ["presentAw", 1], ["evpApprove", 1], ["submitFinal", 1], ["sendFactory", 1], ["releaseSo", 38]],
   },
   {
@@ -181,7 +183,7 @@ export const SAMPLE_JOB_SPECS: readonly SampleJobSpec[] = [
     bu: "TWD", supplier: "Supplier A (CN)", brand: "Kassa", pattern: 2, sdepts: [102],
     items: 8, license: "ไม่มี", packages: ["Color Box", "Sticker"],
     importer: "คุณหมู", designer: "คุณพีท", brief: "N", leadPiDays: 2, ageDays: 5,
-    leadtime: 45, poNumber: "PO-2026-0601", soNumber: "SO-2026-0305",
+    leadtime: 45, poNumber: "PO-2026-0601", soNumber: "SO-2026-0305", excludeSlaRemark: "QC ไม่ผ่าน",
     steps: [["confirmInfo", 2], ["draft1", 6], ["importPass", 1], ["mdsgConfirm", 1], ["presentAw", 1], ["evpFail", 1], ["evpResend", 1], ["evpApprove", 1], ["submitFinal", 1], ["sendFactory", 1], ["releaseSo", 42], ["goodsReceived", 18]],
   },
   {

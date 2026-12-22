@@ -6,6 +6,7 @@ import {
   SUB_MAP,
   type SubStatus,
 } from "./aw-constants";
+import { formatExcludeSlaRemark } from "./exclude-sla";
 import { formatSubDraftsForText, resolveSubDrafts } from "./folder-links";
 import type { JobRecord } from "./job-types";
 import {
@@ -76,7 +77,7 @@ export async function buildJobsReportXlsx(
   const D = (d: string | null | undefined): XlsxCellValue => (d ? { d } : "");
   const sg = (n: number | null, good?: boolean): XlsxCellValue => (n == null ? "" : { v: n, s: n > 0 ? 5 : good ? 6 : 11 });
 
-  const H2 = ["Job No.", "PI No.", "PI อนุมัติ", "House Brand", "Supplier", "Sdept 1", "Sdept 2", "Sdept 3", "Pattern", "Items", "License", "ประชุม Brief", "Status", "Sub Status", "ค้างที่ (ผู้รับผิดชอบ)", "เริ่มขั้นนี้", "วันในขั้นนี้", "SLA ขั้นนี้", "ผล SLA ขั้นนี้", "รอบแก้ Draft", "วันรวมตั้งแต่ PI อนุมัติ", "ครบกำหนด Final AW", "+/- วัน Final AW", "วันที่ Final AW จริง", "ครบกำหนดสินค้าเข้า", "+/- วัน สินค้าเข้า", "วันที่สินค้าเข้า (SKU แรก)", "On-time Overall", "PO Number", "SO Number", "วันที่ปล่อยตู้ (Release SO)", "Designer", "Import", "Link Share Folder"];
+  const H2 = ["Job No.", "PI No.", "PI อนุมัติ", "House Brand", "Supplier", "Sdept 1", "Sdept 2", "Sdept 3", "Pattern", "Items", "License", "ประชุม Brief", "Status", "Sub Status", "ค้างที่ (ผู้รับผิดชอบ)", "เริ่มขั้นนี้", "วันในขั้นนี้", "SLA ขั้นนี้", "ผล SLA ขั้นนี้", "Exclude SLA Remark", "รอบแก้ Draft", "วันรวมตั้งแต่ PI อนุมัติ", "ครบกำหนด Final AW", "+/- วัน Final AW", "วันที่ Final AW จริง", "ครบกำหนดสินค้าเข้า", "+/- วัน สินค้าเข้า", "วันที่สินค้าเข้า (SKU แรก)", "On-time Overall", "PO Number", "SO Number", "วันที่ปล่อยตู้ (Release SO)", "Designer", "Import", "Link Share Folder"];
   const r2: XlsxCellValue[][] = [H2.map(H)];
   F.forEach((j) => {
     const sd = j.sdepts;
@@ -95,7 +96,7 @@ export async function buildJobsReportXlsx(
       sd[0] ? sdeptLabel(sd[0]) : "", sd[1] ? sdeptLabel(sd[1]) : "", sd[2] ? sdeptLabel(sd[2]) : "",
       jobPattern(j).name, j.items, j.license, j.brief, curStatus(j), s, open ? ownerLabel(j) : "",
       open ? D(stageStart(j)) : "", di, open ? sla : "",
-      res ? { v: res, s: res === "ทัน" ? 14 : 4 } : "", roundsCount(j),
+      res ? { v: res, s: res === "ทัน" ? 14 : 4 } : "", formatExcludeSlaRemark(j.excludeSlaRemark, j.excludeSlaNote), roundsCount(j),
       diffWorkingDays(j.piDate, gr ?? today, holidays), D(awD),
       fin || !open ? "" : sg(diffWorkingDays(awD, today, holidays)), D(fin),
       s === "Cancelled" ? "" : D(grD), gr || !open ? "" : sg(diffWorkingDays(grD, today, holidays)),
@@ -167,11 +168,12 @@ export async function buildJobsReportXlsx(
     ["ครบกำหนด Final AW", "PI อนุมัติ + เตรียมข้อมูล + ตรวจข้อมูล & Brief 2 วัน + SLA AW (+7 ถ่ายรูปใหม่, +7 ทุก 30 SKUs ที่เกิน 30)"],
     ["ครบกำหนดสินค้าเข้า", "PI อนุมัติ + SLA รวมตาม Pattern + ส่วนเพิ่ม (Items / ถ่ายรูปใหม่ / TISI +90 / อย. +60)"],
     ["On-time Overall", "ทัน / ช้า = เทียบวันสินค้าเข้าจริงกับ SLA รวม · Pending = สินค้ายังไม่เข้า"],
+    ["Exclude SLA Remark", "เหตุผลกรณีผลิต/สินค้าเข้าเกินมาตรฐาน SLA 55 วัน (ใช้สำหรับเลือกยกเว้นรายการบนหน้า Dashboard)"],
   ];
 
   return buildXlsxWorkbookBuffer([
     { name: "สรุป", rows: r1, cols: [34, 18, 14, 18, 18, 18], hts: { 1: 26 } },
-    { name: "รายการงาน", rows: r2, cols: [16, 16, 11, 16, 18, 24, 22, 22, 30, 8, 13, 11, 13, 16, 20, 11, 10, 9, 13, 9, 12, 13, 10, 13, 13, 10, 14, 20, 16, 16, 14, 16, 16, 36], freeze: [1, 1], filter: 1, hts: { 1: 36 } },
+    { name: "รายการงาน", rows: r2, cols: [16, 16, 11, 16, 18, 24, 22, 22, 30, 8, 13, 11, 13, 16, 20, 11, 10, 9, 13, 28, 9, 12, 13, 10, 13, 13, 10, 14, 20, 16, 16, 14, 16, 16, 36], freeze: [1, 1], filter: 1, hts: { 1: 36 } },
     { name: "วันในแต่ละขั้น", rows: r3, cols: [16, 16, 16, 16, 13, 16, 12, ...PHASES.map(() => 14), 12, 10, 18], freeze: [1, 1], filter: 1, hts: { 1: 44 } },
     { name: "ประวัติขั้นตอน", rows: r4, cols: [16, 16, 16, 16, 16, 7, 22, 12, 16, 11, 11, 10, 8, 10, 10, 34, 40], freeze: [1, 1], filter: 1, hts: { 1: 32 } },
     { name: "คำอธิบาย", rows: r5, cols: [28, 100] },

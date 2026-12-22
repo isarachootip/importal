@@ -1,6 +1,12 @@
 import { z } from "zod";
 import { BU_LIST, LICENSE_LIST } from "@/lib/domain/aw-constants";
 import { HTTP_URL_REGEX, MAX_FOLDER_LINKS } from "@/lib/domain/folder-links";
+import {
+  OptionalExcludeSlaNoteSchema,
+  OptionalExcludeSlaRemarkSchema,
+  refineExcludeSlaFields,
+  UpdateExcludeSlaActionObjectSchema,
+} from "./exclude-sla-schema";
 import { TRACKER_ROLE_VALUES } from "./user-schemas";
 
 const FolderUrlSchema = z
@@ -132,6 +138,8 @@ export const TransitionActionSchema = z.discriminatedUnion("kind", [
     skuFileName: z.string().trim().min(1),
     skuStorageKey: z.string().nullable().optional(),
     skus: z.array(SkuEntrySchema).min(1, "กรุณา Upload SKU number อย่างน้อย 1 รายการ"),
+    excludeSlaRemark: OptionalExcludeSlaRemarkSchema,
+    excludeSlaNote: OptionalExcludeSlaNoteSchema,
     note: z.string().max(1000).default(""),
   }),
   z.object({
@@ -148,13 +156,18 @@ export const TransitionActionSchema = z.discriminatedUnion("kind", [
     soReleasedDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "กรุณาระบุวันที่ปล่อยตู้"),
     note: z.string().max(1000).default(""),
   }),
+  UpdateExcludeSlaActionObjectSchema,
   z.object({ kind: z.literal("grSync") }),
   z.object({
     kind: z.literal("cancel"),
     reason: z.string().trim().min(1),
     note: z.string().max(1000).default(""),
   }),
-]);
+]).superRefine((val, ctx) => {
+  if (val.kind === "factory" || val.kind === "updateExcludeSla") {
+    refineExcludeSlaFields(val, ctx);
+  }
+});
 
 export const SessionSwitchSchema = z.object({
   role: z.enum(TRACKER_ROLE_VALUES),

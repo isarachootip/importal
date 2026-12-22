@@ -18,7 +18,7 @@ import type {
 
 export type { BootstrapPayload, GlobalFilterState, MailModalState, StaffClientEntry } from "./tracker-context-types";
 
-const DEFAULT_FILTER: GlobalFilterState = { year: "", month: "", sdept: "", importer: "", designer: "", brand: "" };
+const DEFAULT_FILTER: GlobalFilterState = { year: "", month: "", sdept: "", importer: "", designer: "", brand: "", excludeSlaRemarks: [] };
 const TrackerContext = createContext<TrackerContextValue | null>(null);
 
 export function TrackerProvider({ initial, children }: { initial: BootstrapPayload; children: React.ReactNode }) {

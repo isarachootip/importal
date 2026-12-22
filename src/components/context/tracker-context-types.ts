@@ -28,6 +28,7 @@ export interface GlobalFilterState {
   importer: string;
   designer: string;
   brand: string;
+  excludeSlaRemarks: string[];
 }
 
 export interface TasksFilterState {

@@ -5,6 +5,7 @@ import type { JobRecord, JobSkuEntry } from "@/lib/domain/job-types";
 import { curEntry, dateOfMark, slaOf, totalSla } from "@/lib/domain/sla-engine";
 import { addWorkingDays, diffWorkingDays, fmtThaiDate } from "@/lib/domain/working-days";
 import { EditReleaseSoInlineForm } from "./edit-release-so-form";
+import { ExcludeSlaRemarkCard } from "./exclude-sla-remark-card";
 
 export function SkuListTable({ list, showGr }: { list: JobSkuEntry[]; showGr: boolean }) {
   return (
@@ -37,8 +38,10 @@ export function ProductionAndGrStatusView({
   holidays,
   busy,
   canEditSo = false,
+  canEditExcludeSla = false,
   onTriggerGrSync,
   onUpdateReleaseSo,
+  onUpdateExcludeSla,
 }: {
   job: JobRecord;
   mode: "In Production" | "Release SO" | "Goods Received";
@@ -46,8 +49,10 @@ export function ProductionAndGrStatusView({
   holidays: ReadonlySet<string>;
   busy: boolean;
   canEditSo?: boolean;
+  canEditExcludeSla?: boolean;
   onTriggerGrSync: () => void;
   onUpdateReleaseSo?: (payload: { soNumber: string; soReleasedDate: string; note: string }) => Promise<void> | void;
+  onUpdateExcludeSla?: (payload: { excludeSlaRemark: string | null; excludeSlaNote: string }) => Promise<void> | void;
 }) {
   const [editingSo, setEditingSo] = useState(false);
 
@@ -71,6 +76,7 @@ export function ProductionAndGrStatusView({
             วันที่สินค้าเข้า = วันที่ SKU แรกเข้า{job.skus.length > 0 ? ` · รับแล้ว ${receivedSkus}/${job.skus.length} SKU` : ""}
           </div>
         </div>
+        <ExcludeSlaRemarkCard job={job} today={today} holidays={holidays} busy={busy} canEdit={canEditExcludeSla} onSave={onUpdateExcludeSla} />
         {job.skus.length > 0 && <div style={{ marginTop: 12 }}><SkuListTable list={job.skus} showGr /></div>}
         {job.skus.some((x) => !x.gr) && (
           <div style={{ marginTop: 10 }}>
@@ -121,7 +127,8 @@ export function ProductionAndGrStatusView({
         <div className="hint" style={{ margin: "12px 0" }}>
           สินค้าปล่อยตู้แล้ว อยู่ระหว่างขนส่ง · ระบบจะเรียก API ดึงสถานะ Goods Received ด้วยเลข PI + SKU (วันที่สินค้าเข้าของ PI = วันที่ SKU แรกเข้า)
         </div>
-        {job.skus.length > 0 && <SkuListTable list={job.skus} showGr />}
+        <ExcludeSlaRemarkCard job={job} today={today} holidays={holidays} busy={busy} canEdit={canEditExcludeSla} onSave={onUpdateExcludeSla} />
+        {job.skus.length > 0 && <div style={{ marginTop: 12 }}><SkuListTable list={job.skus} showGr /></div>}
         <div style={{ marginTop: 12 }}>
           <button type="button" className="btn pri" disabled={busy} onClick={onTriggerGrSync}>
             จำลองเรียก API Goods Received (Demo)
@@ -139,6 +146,7 @@ export function ProductionAndGrStatusView({
         ส่ง AW ให้โรงงานแล้ว · Production Leadtime <b>{job.leadtime ?? 55} วัน</b> (+ Inspection/Logistic 20 วันหลังปล่อยตู้){job.poNumber ? ` · PO: ${job.poNumber}` : ""}
         <br />คาดว่าผลิตเสร็จพร้อมปล่อยตู้ <b>{fmtThaiDate(prodEta)}</b> · SKU {job.skus.length} รายการ · <b>รับแล้ว {received}/{job.skus.length}</b>
       </div>
+      <ExcludeSlaRemarkCard job={job} today={today} holidays={holidays} busy={busy} canEdit={canEditExcludeSla} onSave={onUpdateExcludeSla} />
       {job.skus.length > 0 && <div style={{ marginTop: 12 }}><SkuListTable list={job.skus} showGr /></div>}
     </>
   );

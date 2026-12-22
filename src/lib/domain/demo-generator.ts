@@ -55,6 +55,8 @@ function buildSampleJob(
     designer: spec.designer,
     brief: spec.brief,
     photo: spec.steps.some(([key]) => key === "photo"),
+    excludeSlaRemark: spec.excludeSlaRemark ?? null,
+    excludeSlaNote: spec.excludeSlaNote ?? null,
     history: [
       {
         sub: "Info Checking",
